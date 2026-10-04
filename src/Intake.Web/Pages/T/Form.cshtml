@@ -1,162 +1,284 @@
 @page "/t/{slug}/mine/{id:guid}"
 @model Intake.Web.Pages.T.FormModel
+@using Intake.Rules
 @{
     ViewData["Title"] = "Your application";
+    ViewData["MainClass"] = "wide";
     var file = Model.Opened;
+    var home = Model.Home;
+    var slug = ViewContext.RouteData.Values["slug"]?.ToString() ?? "";
+    string Friendly(string error)
+    {
+        const string prefix = "Still needed: ";
+        return error.StartsWith(prefix, StringComparison.Ordinal)
+            ? prefix + GistRules.LabelFor(error[prefix.Length..])
+            : error;
+    }
+    string Count(ApplicantSection section) => section.Id == "documents"
+        ? section.Answered + " of " + section.Total + " uploaded"
+        : section.Answered + " of " + section.Total + " answered";
 }
-@if (file is null)
+@section Head {
+    <link rel="stylesheet" href="~/css/desk.css" />
+    <link rel="stylesheet" href="~/css/ask.css" />
+}
+@if (file is null || home is null)
 {
     <p class="errors" role="alert">That file was not found.</p>
 }
 else
 {
-    <h1>@(file.Program == "study" ? "Study permit" : "Visitor visa")</h1>
-    <p class="meta"><span class="phase">@file.Phase</span> @file.RequiredFilled of @file.RequiredTotal required items</p>
-    <div class="progress" aria-hidden="true"><span style="width:@(file.RequiredTotal == 0 ? 0 : (100 * file.RequiredFilled / file.RequiredTotal))%"></span></div>
-    @if (file.Provisional)
-    {
-        <p class="banner">@file.Disclaimer</p>
-    }
-    @if (Model.Errors.Count > 0)
-    {
-        <div class="errors" role="alert">
-            <ul>
-                @foreach (var error in Model.Errors)
-                {
-                    <li>@error</li>
-                }
-            </ul>
-        </div>
-    }
-    @if (Model.Saved)
-    {
-        <p class="banner" role="status">Saved. You can close the phone and come back.</p>
-    }
-    @if (file.Changes.Any(item => item.Status == "Open"))
-    {
-        <section class="card">
-            <h2>The firm asked for changes</h2>
-            @foreach (var change in file.Changes.Where(item => item.Status == "Open"))
-            {
-                <p><strong>@Intake.Rules.GistRules.LabelFor(change.TargetKey)</strong></p>
-                <p>@change.Note</p>
-            }
-        </section>
-    }
-    <form method="post" class="card">
-        @foreach (var group in file.Questions.GroupBy(question => question.Section))
+    var open = Model.Section is null ? null : home.Sections.Single(item => item.Id == Model.Section);
+    var pageFields = open is null ? Array.Empty<ApplicantField>() : ApplicantBoard.Page(open, Model.Step);
+    var pageCount = open is null ? 1 : ApplicantBoard.PageCount(open);
+    var forward = open is null ? (Section: (string?)null, Step: 0) : ApplicantBoard.Move(home, open.Id, Model.Step, 1);
+    var back = open is null ? (Section: (string?)null, Step: 0) : ApplicantBoard.Move(home, open.Id, Model.Step, -1);
+    var from = pageFields.Count == 0 ? 0 : Model.Step * ApplicantBoard.PageSize + 1;
+    var to = from + pageFields.Count - 1;
+    <div class="ask">
+        <p class="meta"><span class="phase">@file.Phase</span> @(file.Program == "study" ? "Study permit" : "Visitor visa")</p>
+        @if (Model.Saved)
         {
-            <fieldset>
-                <legend>@group.Key</legend>
-                @foreach (var question in group)
+            <p class="meta" role="status">Saved. You can close the phone and come back.</p>
+        }
+        @if (file.Provisional)
+        {
+            <details class="info-strip">
+                <summary>Notes</summary>
+                <p>@file.Disclaimer</p>
+            </details>
+        }
+        @if (Model.Errors.Count > 0)
+        {
+            <div class="errors" role="alert">
+                <ul>
+                    @foreach (var error in Model.Errors)
+                    {
+                        <li>@Friendly(error)</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <section class="ask-summary @(home.NextTitle is null ? "pace-complete" : "")" aria-label="Overall progress">
+            <div class="ring-wrap" aria-label="@home.Percent percent answered">
+                <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+                    <circle class="ring-track" cx="18" cy="18" r="15.5" pathLength="100"></circle>
+                    <circle class="ring-value" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="@home.Percent 100"></circle>
+                </svg>
+                <span class="ring-num">@home.Percent<span class="ring-unit">%</span></span>
+            </div>
+            <div>
+                <p class="assistant-kicker">Your file</p>
+                <h1>@file.ApplicantName</h1>
+                <p class="ask-line">@home.Line</p>
+                <p class="meta">@home.Answered of @home.Total answered.</p>
+            </div>
+        </section>
+
+        <div class="ask-board">
+            @foreach (var card in home.Sections)
+            {
+                <a class="ask-card pace-@card.Pace.ToString().ToLowerInvariant()" asp-page="Form" asp-route-slug="@slug" asp-route-id="@file.Id" asp-route-section="@card.Id" asp-route-step="0" aria-label="@card.Title, @card.PaceLabel, @Count(card)">
+                    <span class="ask-status"><span class="tone-icon pace-@card.Pace.ToString().ToLowerInvariant()" aria-hidden="true"></span> @card.PaceLabel</span>
+                    <span class="ring-wrap small" aria-hidden="true">
+                        <svg class="ring" viewBox="0 0 36 36">
+                            <circle class="ring-track" cx="18" cy="18" r="15.5" pathLength="100"></circle>
+                            <circle class="ring-value" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="@card.Percent 100"></circle>
+                        </svg>
+                        <span class="ring-num">@card.Percent<span class="ring-unit">%</span></span>
+                    </span>
+                    <span class="card-title">@card.Title</span>
+                    <span class="meta">@Count(card)</span>
+                </a>
+            }
+        </div>
+
+        @if (file.CanEdit)
+        {
+            <form method="post" asp-page-handler="Submit" class="row">
+                <button type="submit">Submit to the firm</button>
+            </form>
+        }
+
+        <details class="info-strip">
+            <summary>Messages (@file.Messages.Count)</summary>
+            @foreach (var message in file.Messages)
+            {
+                <p><strong>@message.AuthorName</strong> @message.Body</p>
+            }
+            <form method="post" asp-page-handler="Message">
+                <label for="body">Message the firm</label>
+                <textarea id="body" name="body"></textarea>
+                <p class="row"><button type="submit">Send</button></p>
+            </form>
+        </details>
+    </div>
+
+    @if (open is not null)
+    {
+        <dialog class="sheet" id="sheet-@open.Id" aria-labelledby="sheet-title">
+            <div class="sheet-bar">
+                <span class="tone-icon pace-@open.Pace.ToString().ToLowerInvariant()" aria-hidden="true"></span>
+                <h2 id="sheet-title">@open.Title</h2>
+                <a class="button secondary sheet-close" asp-page="Form" asp-route-slug="@slug" asp-route-id="@file.Id">Close</a>
+            </div>
+            <p class="meta"><span class="ask-status">@open.PaceLabel</span> @Count(open).</p>
+            @if (pageCount > 1)
+            {
+                <p class="ask-pages meta">@(open.Id == "documents" ? "Documents" : "Questions") @from to @to of @open.Fields.Count.</p>
+            }
+            @if (open.Id == "documents")
+            {
+                @foreach (var field in pageFields)
                 {
-                    <label for="@question.Key">@question.Prompt @(question.Required ? "" : "(optional)")</label>
-                    @if (question.Kind == Intake.Rules.AnswerKind.LongText)
+                    var ask = open.Asks.FirstOrDefault(item => item.Key == field.Key);
+                    <div class="qa @(ask is null ? "" : "ask-field line-change")" id="field-@field.Key.Replace('.', '-')">
+                        <p class="prompt">@field.Prompt @(field.Required ? "" : "(optional)")</p>
+                        <p class="answer @(field.FileName is null ? "blank" : "")">@(field.FileName is null ? "Not uploaded" : field.FileName)</p>
+                        @if (ask is not null)
+                        {
+                            <div class="ask-note">
+                                <p><strong>The firm asked for a change</strong></p>
+                                <p>@ask.Note</p>
+                            </div>
+                        }
+                        @if (file.CanEdit)
+                        {
+                            <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+                                <input type="hidden" name="requirementKey" value="@field.Key" />
+                                <label for="cam-@field.Key">Take a photo</label>
+                                <input id="cam-@field.Key" type="file" name="file" accept="image/*" capture="environment" />
+                                <button type="submit">Upload photo</button>
+                            </form>
+                            <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+                                <input type="hidden" name="requirementKey" value="@field.Key" />
+                                <label for="file-@field.Key">Or choose a PDF, JPEG, or PNG</label>
+                                <input id="file-@field.Key" type="file" name="file" accept="image/jpeg,image/png,application/pdf" />
+                                <button type="submit">Upload file</button>
+                            </form>
+                        }
+                    </div>
+                }
+                @if (file.CanEdit)
+                {
+                    <form method="post" asp-page-handler="Save" class="cta-row">
+                        <input type="hidden" name="section" value="@open.Id" />
+                        <input type="hidden" name="step" value="@Model.Step" />
+                        <button type="submit" name="go" value="back" class="secondary">@(back.Section is null ? "Your file" : "Back")</button>
+                        <button type="submit" name="go" value="next">@(forward.Section is null ? "Done" : "Next")</button>
+                    </form>
+                }
+            }
+            else if (file.CanEdit)
+            {
+                <form method="post" asp-page-handler="Save">
+                    <input type="hidden" name="section" value="@open.Id" />
+                    <input type="hidden" name="step" value="@Model.Step" />
+                    @foreach (var field in pageFields)
                     {
-                        <textarea id="@question.Key" name="q.@question.Key">@question.Value</textarea>
-                    }
-                    else if (question.Kind == Intake.Rules.AnswerKind.Choice)
-                    {
-                        <select id="@question.Key" name="q.@question.Key">
-                            <option value="">Choose</option>
-                            @foreach (var option in question.Options)
+                        var ask = open.Asks.FirstOrDefault(item => item.Key == field.Key);
+                        <div class="qa @(ask is null ? "" : "ask-field line-change")">
+                            <label for="@field.Key">@field.Prompt @(field.Required ? "" : "(optional)")</label>
+                            @if (ask is not null)
                             {
-                                if (question.Value == option)
-                                {
-                                    <option value="@option" selected>@option</option>
-                                }
-                                else
-                                {
-                                    <option value="@option">@option</option>
-                                }
+                                <div class="ask-note">
+                                    <p>The firm asked for a change. @ask.Note</p>
+                                </div>
                             }
-                        </select>
-                    }
-                    else if (question.Kind == Intake.Rules.AnswerKind.YesNo)
-                    {
-                        <div class="choices">
-                            @if (question.Value == "yes")
+                            @if (field.Kind == AnswerKind.LongText)
                             {
-                                <label><input type="radio" name="q.@question.Key" value="yes" checked /> Yes</label>
+                                <textarea id="@field.Key" name="q.@field.Key">@field.Value</textarea>
+                            }
+                            else if (field.Kind == AnswerKind.Choice)
+                            {
+                                <select id="@field.Key" name="q.@field.Key">
+                                    <option value="">Choose</option>
+                                    @foreach (var option in field.Options)
+                                    {
+                                        if (field.Value == option)
+                                        {
+                                            <option value="@option" selected>@option</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@option">@option</option>
+                                        }
+                                    }
+                                </select>
+                            }
+                            else if (field.Kind == AnswerKind.YesNo)
+                            {
+                                <div class="choices">
+                                    @if (field.Value == "yes")
+                                    {
+                                        <label><input type="radio" name="q.@field.Key" value="yes" checked /> Yes</label>
+                                    }
+                                    else
+                                    {
+                                        <label><input type="radio" name="q.@field.Key" value="yes" /> Yes</label>
+                                    }
+                                    @if (field.Value == "no")
+                                    {
+                                        <label><input type="radio" name="q.@field.Key" value="no" checked /> No</label>
+                                    }
+                                    else
+                                    {
+                                        <label><input type="radio" name="q.@field.Key" value="no" /> No</label>
+                                    }
+                                </div>
                             }
                             else
                             {
-                                <label><input type="radio" name="q.@question.Key" value="yes" /> Yes</label>
-                            }
-                            @if (question.Value == "no")
-                            {
-                                <label><input type="radio" name="q.@question.Key" value="no" checked /> No</label>
-                            }
-                            else
-                            {
-                                <label><input type="radio" name="q.@question.Key" value="no" /> No</label>
+                                var type = field.Kind switch
+                                {
+                                    AnswerKind.Date => "date",
+                                    AnswerKind.Number => "number",
+                                    AnswerKind.Email => "email",
+                                    _ => "text"
+                                };
+                                <input id="@field.Key" name="q.@field.Key" type="@type" value="@field.Value" />
                             }
                         </div>
                     }
-                    else
-                    {
-                        var type = question.Kind switch
-                        {
-                            Intake.Rules.AnswerKind.Date => "date",
-                            Intake.Rules.AnswerKind.Number => "number",
-                            Intake.Rules.AnswerKind.Email => "email",
-                            _ => "text"
-                        };
-                        <input id="@question.Key" name="q.@question.Key" type="@type" value="@question.Value" />
+                    @{
+                        var pageAsk = open.Asks.FirstOrDefault(item => pageFields.Any(field => field.Key == item.Key));
                     }
+                    @if (pageAsk is not null)
+                    {
+                        <label for="response">Reply to the firm</label>
+                        <textarea id="response" name="response"></textarea>
+                        <input type="hidden" name="requestId" value="@pageAsk.Id" />
+                        <p class="row"><button type="submit" asp-page-handler="Reply">Send this update</button></p>
+                    }
+                    <p class="cta-row">
+                        <button type="submit" name="go" value="back" class="secondary">@(back.Section is null ? "Your file" : "Back")</button>
+                        <button type="submit" name="go" value="stay" class="secondary">Save</button>
+                        <button type="submit" name="go" value="next">@(forward.Section is null ? "Done" : "Next")</button>
+                    </p>
+                </form>
+            }
+            else
+            {
+                @foreach (var field in pageFields)
+                {
+                    <div class="qa">
+                        <p class="prompt">@field.Prompt</p>
+                        <p class="answer @(string.IsNullOrWhiteSpace(field.Value) && field.FileName is null ? "blank" : "")">@(field.Document ? (field.FileName ?? "Not uploaded") : (string.IsNullOrWhiteSpace(field.Value) ? "Not answered" : field.Value))</p>
+                    </div>
                 }
-            </fieldset>
-        }
-        @if (file.CanEdit)
-        {
-            var open = file.Changes.FirstOrDefault(item => item.Status == "Open");
-            if (open is not null)
-            {
-                <label for="response">Reply to the firm</label>
-                <textarea id="response" name="response"></textarea>
-                <input type="hidden" name="requestId" value="@open.Id" />
-                <p class="row"><button type="submit" asp-page-handler="Reply">Send this update</button></p>
+                <p class="cta-row">
+                    @if (back.Section is not null)
+                    {
+                        <a class="button secondary" asp-page="Form" asp-route-slug="@slug" asp-route-id="@file.Id" asp-route-section="@back.Section" asp-route-step="@back.Step">Back</a>
+                    }
+                    @if (forward.Section is not null)
+                    {
+                        <a class="button" asp-page="Form" asp-route-slug="@slug" asp-route-id="@file.Id" asp-route-section="@forward.Section" asp-route-step="@forward.Step">Next</a>
+                    }
+                </p>
             }
-            <p class="row">
-                <button type="submit" asp-page-handler="Save">Save and continue later</button>
-                <button type="submit" asp-page-handler="Submit">Submit to the firm</button>
-            </p>
-        }
-    </form>
-    <section class="card">
-        <h2>Documents</h2>
-        @foreach (var doc in file.Documents)
-        {
-            var stored = file.Files.FirstOrDefault(item => item.Key == doc.Key);
-            <h3>@doc.Prompt</h3>
-            <p class="meta">@(doc.Required ? "Required. " : "Optional. ")@(stored is null ? "Not uploaded." : "Uploaded " + stored.DisplayName + ".")</p>
-            @if (file.CanEdit)
-            {
-                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
-                    <input type="hidden" name="requirementKey" value="@doc.Key" />
-                    <label for="cam-@doc.Key">Take a photo</label>
-                    <input id="cam-@doc.Key" type="file" name="file" accept="image/*" capture="environment" />
-                    <button type="submit">Upload photo</button>
-                </form>
-                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
-                    <input type="hidden" name="requirementKey" value="@doc.Key" />
-                    <label for="file-@doc.Key">Or choose a PDF, JPEG, or PNG</label>
-                    <input id="file-@doc.Key" type="file" name="file" accept="image/jpeg,image/png,application/pdf" />
-                    <button type="submit">Upload file</button>
-                </form>
-            }
-        }
-    </section>
-    <section class="card">
-        <h2>Messages</h2>
-        @foreach (var message in file.Messages)
-        {
-            <p><strong>@message.AuthorName</strong> @message.Body</p>
-        }
-        <form method="post" asp-page-handler="Message">
-            <label for="body">Message the firm</label>
-            <textarea id="body" name="body"></textarea>
-            <p class="row"><button type="submit">Send</button></p>
-        </form>
-    </section>
+        </dialog>
+        <script src="~/js/ask.js"></script>
+    }
 }

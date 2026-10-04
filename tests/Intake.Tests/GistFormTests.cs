@@ -167,6 +167,75 @@ public class GistFormTests
     }
 
     [Fact]
+    public void The_applicant_home_follows_the_program_and_ignores_review_flags()
+    {
+        var answers = new Dictionary<string, string>
+        {
+            ["person.given_names"] = "Mei",
+            ["person.family_name"] = "Nguyen",
+            ["person.date_of_birth"] = "1992-03-14",
+            ["person.citizenship"] = "Vietnam",
+            ["address.country"] = "Vietnam",
+            ["person.marital_status"] = "single",
+            ["passport.expiry_date"] = "2020-01-01",
+            ["study.school_name"] = "Example College",
+            ["study.province"] = "ON"
+        };
+        var study = CatalogueRules.Compose(Release(), "study", answers, new HashSet<string>(), Day, true);
+        var change = new ApplicantChange(Guid.NewGuid(), "study.dli_number", "Add the DLI number.", "Open");
+        var home = ApplicantBoard.Build(study.Questions, study.Documents, Array.Empty<StoredName>(), new[] { change });
+        var ids = home.Sections.Select(section => section.Id).ToArray();
+        Assert.Equal(new[] { "applicant", "passport", "family", "education", "documents", "representative" }, ids);
+        Assert.DoesNotContain("flags", ids);
+        Assert.DoesNotContain("travel", ids);
+        Assert.DoesNotContain("finances", ids);
+        var education = home.Sections.Single(section => section.Id == "education");
+        Assert.Equal(ApplicantPace.ChangesRequested, education.Pace);
+        Assert.Equal("Changes requested", education.PaceLabel);
+        Assert.Equal("The firm asked for a change. Next up: Education and work.", home.Line);
+        Assert.DoesNotContain("Risk", home.Line);
+        Assert.DoesNotContain("passport.expiry_date", home.Line);
+        var documents = home.Sections.Single(section => section.Id == "documents");
+        Assert.Equal(0, documents.Answered);
+        Assert.True(documents.Total > 0);
+        Assert.Equal(ApplicantPace.NotStarted, documents.Pace);
+        Assert.Equal(ApplicantPace.InProgress, home.Sections.Single(section => section.Id == "passport").Pace);
+
+        var visitorAnswers = new Dictionary<string, string>
+        {
+            ["person.given_names"] = "Mei",
+            ["person.family_name"] = "Nguyen",
+            ["person.date_of_birth"] = "1992-03-14",
+            ["visit.purpose"] = "tourism",
+            ["family.package"] = "5707"
+        };
+        var visitor = CatalogueRules.Compose(Release(), "visitor", visitorAnswers, new HashSet<string>(), Day, false);
+        var visitorHome = ApplicantBoard.Build(visitor.Questions, visitor.Documents, Array.Empty<StoredName>(), Array.Empty<ApplicantChange>());
+        Assert.Contains(visitorHome.Sections, section => section.Id == "travel");
+        Assert.DoesNotContain(visitorHome.Sections, section => section.Id == "representative");
+        Assert.DoesNotContain(visitorHome.Sections, section => section.Id == "education" && section.Fields.Any(field => field.Key.StartsWith("study.")));
+    }
+
+    [Fact]
+    public void Next_moves_through_a_section_then_into_the_next_one()
+    {
+        var questions = new List<AskedQuestion>();
+        for (var i = 0; i < 5; i++)
+            questions.Add(new AskedQuestion("person.field_" + i, "Personal details", 1, i, "Field " + i, AnswerKind.Text, true, null, Array.Empty<string>()));
+        questions.Add(new AskedQuestion("passport.number", "Passport", 2, 1, "Passport number", AnswerKind.Text, true, null, Array.Empty<string>()));
+        var home = ApplicantBoard.Build(questions, Array.Empty<AskedDocument>(), Array.Empty<StoredName>(), Array.Empty<ApplicantChange>());
+        var applicant = home.Sections.Single(section => section.Id == "applicant");
+        Assert.Equal(2, ApplicantBoard.PageCount(applicant));
+        Assert.Equal(4, ApplicantBoard.Page(applicant, 0).Count);
+        Assert.Single(ApplicantBoard.Page(applicant, 1));
+        Assert.Equal(("applicant", 1), ApplicantBoard.Move(home, "applicant", 0, 1));
+        Assert.Equal(("passport", 0), ApplicantBoard.Move(home, "applicant", 1, 1));
+        Assert.Equal((null, 0), ApplicantBoard.Move(home, "passport", 0, 1));
+        Assert.Equal(("applicant", 1), ApplicantBoard.Move(home, "passport", 0, -1));
+        Assert.Contains("Next up: Applicant.", home.Line);
+    }
+
+    [Fact]
     public void Xfa_bytes_stay_out_of_the_acroform_path()
     {
         Assert.Equal("xfa", PdfKinds.Classify(Encoding.ASCII.GetBytes("%PDF-1.4 /XFA <<>>")));

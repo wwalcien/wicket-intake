@@ -18,27 +18,44 @@ public class FormModel : PageModel
     }
 
     public CaseFile? Opened { get; private set; }
+    public ApplicantHome? Home { get; private set; }
     public IReadOnlyList<string> Errors { get; private set; } = Array.Empty<string>();
     public bool Saved { get; private set; }
+    public string? Section { get; private set; }
+    public int Step { get; private set; }
 
-    public async Task<IActionResult> OnGet(Guid id, bool saved = false)
+    public async Task<IActionResult> OnGet(Guid id, bool saved = false, string? section = null, int step = 0)
     {
         if (_tenant.Role != FirmRole.Applicant)
             return RedirectToPage("Login", new { slug = _tenant.Slug });
         Saved = saved;
-        Opened = await _desk.OpenAsync(id);
-        return Page();
+        Section = section;
+        Step = step;
+        return await Show(id);
     }
 
-    public async Task<IActionResult> OnPostSave(string slug, Guid id)
+    public async Task<IActionResult> OnPostSave(string slug, Guid id, string? section, int step, string? go)
     {
         if (_tenant.Role != FirmRole.Applicant)
             return RedirectToPage("Login", new { slug });
         Errors = await _desk.SaveAsync(id, Posts.Answers(Request.Form));
-        if (Errors.Count == 0)
+        Section = section;
+        Step = step;
+        if (Errors.Count > 0)
+            return await Show(id);
+        var file = await _desk.OpenAsync(id);
+        if (file is null)
+            return await Show(id);
+        var home = Build(file);
+        var moved = go switch
+        {
+            "next" => ApplicantBoard.Move(home, section, step, 1),
+            "back" => ApplicantBoard.Move(home, section, step, -1),
+            _ => (Section: section, Step: step)
+        };
+        if (moved.Section is null)
             return RedirectToPage(new { slug, id, saved = true });
-        Opened = await _desk.OpenAsync(id);
-        return Page();
+        return RedirectToPage(new { slug, id, saved = true, section = moved.Section, step = moved.Step });
     }
 
     public async Task<IActionResult> OnPostSubmit(string slug, Guid id)
@@ -47,19 +64,19 @@ public class FormModel : PageModel
             return RedirectToPage("Login", new { slug });
         await _desk.SaveAsync(id, Posts.Answers(Request.Form));
         Errors = await _desk.SubmitAsync(id);
-        Opened = await _desk.OpenAsync(id);
         Saved = Errors.Count == 0;
-        return Page();
+        return await Show(id);
     }
 
-    public async Task<IActionResult> OnPostReply(string slug, Guid id, Guid requestId, string response)
+    public async Task<IActionResult> OnPostReply(string slug, Guid id, Guid requestId, string response, string? section, int step)
     {
         if (_tenant.Role != FirmRole.Applicant)
             return RedirectToPage("Login", new { slug });
         Errors = await _desk.AnswerChangeAsync(id, requestId, response, Posts.Answers(Request.Form));
-        Opened = await _desk.OpenAsync(id);
         Saved = Errors.Count == 0;
-        return Page();
+        Section = section;
+        Step = step;
+        return await Show(id);
     }
 
     public async Task<IActionResult> OnPostUpload(string slug, Guid id, string requirementKey, IFormFile? file)
@@ -69,16 +86,18 @@ public class FormModel : PageModel
         if (file is null)
         {
             Errors = new[] { "Choose a file first." };
+            Section = "documents";
+            return await Show(id);
         }
-        else
-        {
-            await using var stream = new MemoryStream();
-            await file.CopyToAsync(stream);
-            var error = await _desk.UploadAsync(id, requirementKey, file.FileName, stream.ToArray());
-            Errors = error is null ? Array.Empty<string>() : new[] { error };
-        }
-        Opened = await _desk.OpenAsync(id);
-        return Page();
+
+        await using var stream = new MemoryStream();
+        await file.CopyToAsync(stream);
+        var error = await _desk.UploadAsync(id, requirementKey, file.FileName, stream.ToArray());
+        if (error is null)
+            return RedirectToPage(new { slug, id, saved = true, section = "documents" });
+        Errors = new[] { error };
+        Section = "documents";
+        return await Show(id);
     }
 
     public async Task<IActionResult> OnPostMessage(string slug, Guid id, string body)
@@ -86,8 +105,37 @@ public class FormModel : PageModel
         if (_tenant.Role != FirmRole.Applicant)
             return RedirectToPage("Login", new { slug });
         var error = await _desk.MessageAsync(id, body);
-        Errors = error is null ? Array.Empty<string>() : new[] { error };
+        if (error is null)
+            return RedirectToPage(new { slug, id, saved = true });
+        Errors = new[] { error };
+        return await Show(id);
+    }
+
+    private async Task<IActionResult> Show(Guid id)
+    {
         Opened = await _desk.OpenAsync(id);
+        if (Opened is not null)
+            Home = Build(Opened);
+        if (Home is null || Section is null || Home.Sections.All(item => item.Id != Section))
+            Section = null;
+        else
+        {
+            var count = ApplicantBoard.PageCount(Home.Sections.Single(item => item.Id == Section));
+            if (Step < 0)
+                Step = 0;
+            if (Step >= count)
+                Step = count - 1;
+        }
+
         return Page();
+    }
+
+    private static ApplicantHome Build(CaseFile file)
+    {
+        return ApplicantBoard.Build(
+            file.Questions,
+            file.Documents,
+            file.Files.Select(item => new StoredName(item.Key, item.DisplayName)).ToArray(),
+            file.Changes.Select(item => new ApplicantChange(item.Id, item.TargetKey, item.Note, item.Status)).ToArray());
     }
 }
