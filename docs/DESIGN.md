@@ -152,10 +152,12 @@ A custom hostname is an edge mapping onto `/t/{slug}`. The MVP does not store a 
 
 `ReleaseCodec.Parse` is the boundary. Bad JSON throws. After that, keys, expressions, and placements are typed.
 
-The seed release covers two programs.
+The seed release covers two programs, plus the forms those programs pull in.
 
-- Visitor visa, form IMM 5257. Purpose, dates, funds, host, occupation, prior refusal.
-- Study permit, form IMM 1294. School, DLI number, level, dates, province, and a CAQ slot when the province is Quebec.
+- Visitor visa, IMM 5257. Purpose, dates, funds, host, occupation, prior refusal.
+- Study permit, IMM 1294. School, DLI number, level, dates, province, and a CAQ slot when the province is Quebec.
+- Family information. Guide 5256 says an applicant who is 18 or older completes the form named in the country package, IMM 5645 or IMM 5707. A missing date of birth keeps IMM 5645 in the list, because the app does not yet know the person is a minor. Choosing 5707 on `family.package` swaps the two. A parsed age under 18 drops both.
+- IMM 5476 Use of a Representative. Included for every case when `RepresentsApplicants` is true, which is the default. The applicant answers consent and the signature date. The representative's name, membership number, body, email, phone, and paid or unpaid flag live on the firm profile, not in the applicant interview.
 
 Shared keys include identity, contact, passport, and address. Spouse keys appear only when marital status is married or common-law. Tourism asks for funds and hides the host. A family visit does the opposite. Quebec asks for a CAQ. Ontario does not.
 
@@ -188,6 +190,42 @@ Northline has review on. Harbour has it off. A disabled firm writes no `AiRun` r
 
 The production reviewer is Azure OpenAI with a structured output of the same suggestion records. The app does not call it until `Ai:Provider` is `azure` and the deployment is configured. Switching a firm off is the `AiReviewEnabled` column. No code change.
 
+A suggestion that cites one answer sits beside that answer. The badge is the severity. The title is the summary. The detail opens on click, because a phone has no hover. A suggestion that cites a document, or more than one field, stays in "Flags that span fields" and links to every cited key. The top of the file counts risks and warnings and links to those keys.
+
+## Client gist
+
+`GistRules.FromAnswers` builds the introduction from stored answers, the program, the phase, and the missing keys. Each sentence is a `GistClause` with the key it used. Age is computed from `person.date_of_birth` and the review date. A blank answer produces no sentence. Spouse text appears only when a spouse answer exists.
+
+`KeepGrounded` drops a clause whose key has no stored value, or whose sentence does not contain that value, or whose remaining words are not in a small allowed list. "Family name Nguyen and a brother in Toronto" is dropped. "Family name Nguyen." stays. The reviewer draft is the same function, run by `FakeCaseReviewer` and stored on the `AiRun`. The page shows the template immediately and the reviewer draft after a review. The draft is grounded again when the file is opened, so a later edit of an answer removes a sentence that no longer matches.
+
+## Official forms and the fill path
+
+`FormRules.Progress` is the forms panel. Each row has the code, title, edition, PDF kind, filled count, total, and the missing prompts. `pdfField` on each placement is the later mapping into the official file.
+
+The official PDFs were downloaded from canada.ca and were not committed. Measured with pypdf on 4 October 2026.
+
+| File | Result |
+| --- | --- |
+| IMM 5257, path `01-09-2023` | XFA. pypdf exposed 2 AcroForm names, the shell, not the data fields. |
+| IMM 5645, path `01-01-2021` | XFA. 173 names in the XFA tree. |
+| IMM 5476, path `01-11-2021` | XFA. Name fields are XHTML in the dataset, not plain text. The public page also announces a November 2025 edition. This probe used the 2021 file the URL returned. |
+| IMM 5707, path `01-01-2023` | XFA. One wrapper page. |
+
+IMM 1294's binary URL was not retrieved in this run. Its catalogue kind is `unverified`. The instruction page tells the reader to open the file in Acrobat Reader, which is the same pattern as the XFA forms above.
+
+iText's XFA add-on is a paid product. The open libraries that set AcroForm values do not update the XFA dataset Acrobat draws, and they do not produce the 2D barcode. This machine has no Acrobat Reader, so a hand-edited dataset was not treated as a filled form. The app does not write into the official PDF.
+
+Generate field plans downloads a zip. Each required form contributes a JSON field plan and a plain data sheet. The plan is the ordered list of visible placements, with the question, the legal label, `pdfField`, the stored value or null, and the source (`answer` or `representative`). Hidden placements, such as a spouse when the applicant is single, are absent. `fillMode` is `desktop-agent` unless the catalogue says `acroform`.
+
+Two ways to use that plan, neither of which submits anything.
+
+- Desktop agent. A small Windows helper, not built in this repo, runs on the professional's computer. It opens the official PDF in Acrobat Reader and types each step. Acrobat generates the barcode when the professional validates. The professional reviews and signs.
+- Field by field. The same JSON is the checklist a person can follow, or the script the agent follows. The data sheet is the paper copy of that list.
+
+The agent never submits. There is no IRCC send action in this app.
+
+The zip contains applicant answers. The server writes an access event `field-plan` and then the bytes go to the professional's browser. They stay on that machine. The server does not post the plan to Azure OpenAI or any other model. A desktop agent that calls a cloud model would break that rule, so the helper has to run its model locally or not at all. Do not paste the plan into a chat tool.
+
 ## Security and privacy
 
 Auth is ASP.NET Core Identity with TOTP for staff. RFC 6238, SHA-1, 30 seconds, 6 digits, drift of one step. Applicants use a password only. Staff must pass the second step before the cookie is issued.
@@ -196,7 +234,7 @@ Entra External ID is the later option if Web wants Microsoft to host the directo
 
 Uploads are untrusted. The desk sniffs PDF, JPEG, and PNG magic bytes, rejects everything else including HEIC, and stops at 10 MB. The display name is a sanitized basename. The blob name is `{tenant}/{case}/{document}` and contains no filename. The container is private. A download is a five-minute read SAS, and the desk writes an access event first.
 
-Access to a case is logged on view, export, download, accept, and erase. Consent is a row with the policy version, collected before an applicant account is created.
+Access to a case is logged on view, export, download, accept, erase, and field-plan. Consent is a row with the policy version, collected before an applicant account is created. The applicant also records IMM 5476 consent and a signature date on the file.
 
 Retention defaults to 24 months on the tenant. Erase is firm-admin only, and only after the file is accepted or withdrawn. It deletes answers, documents and blobs, messages, change requests, and AI runs. It clears the name and email, sets `ErasedAt`, and keeps the case row and the access log.
 
@@ -226,7 +264,7 @@ The web app's SQL setting is `Authentication=Active Directory Default`. No SQL p
 ## Roadmap
 
 1. MVP, this repo. Two Canadian programs, shared questions, conditions, documents, branding, invite, review suggestions, change requests, JSON and CSV export.
-2. PDF fill. Walk `pdfField` on the pinned release and write the official IMM PDF. The field names are already on each placement. Do this only after a licensee checks the mapping.
+2. Desktop fill helper. The field plan is the contract. The helper opens Acrobat on the professional's machine, types the plan, and stops before validate and sign. A licensee still has to check every `pdfField` before that helper is trusted.
 3. Australia. Add a Home Affairs release under jurisdiction `AU`, watch those URLs, and deploy the same template to Australia East. No new tables.
 4. Billing. Read `SubscriptionStatus`. Add a plan and an invoice when Web is ready to charge. The column is already the gate.
 

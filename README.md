@@ -46,4 +46,4 @@ The tenancy tests create a database on `127.0.0.1,14333` and drop it. Override t
 
 ## What is intentionally absent
 
-No billing. `SubscriptionStatus` is the seam. No official PDF fill. `pdfField` is the seam. No email sender. An invite is a link the professional copies. No Azure deploy from this repo. The template is `infra/main.bicep`.
+No billing. `SubscriptionStatus` is the seam. Official IMM PDFs checked in this repo are XFA, so Generate downloads a field plan and a data sheet instead of a filled official file. No email sender. An invite is a link the professional copies. No Azure deploy from this repo. The template is `infra/main.bicep`.

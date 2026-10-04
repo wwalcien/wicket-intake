@@ -137,6 +137,14 @@ legend { font-family: Georgia, Palatino, serif; font-size: 1.3rem; }
 .count { background: var(--card); border-radius: 10px; padding: 0.7rem; border: 1px solid var(--line); }
 .count b { display: block; font-size: 1.4rem; }
 .choices { display: flex; gap: 1rem; }
+.gist { font-size: 1.05rem; }
+.qa { margin: 0.9rem 0 1.1rem; }
+.prompt { color: var(--muted); margin: 0; font-weight: 500; }
+.answer { margin: 0.15rem 0 0; font-size: 1.15rem; font-weight: 700; }
+.answer.blank, strong.blank { font-weight: 700; border-bottom: 2px solid var(--risk); }
+.form-need { border-top: 1px solid var(--line); padding-top: 0.6rem; margin-top: 0.6rem; }
+details.flag summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 0.4rem; }
+.nav a { white-space: nowrap; }
 .choices label { font-weight: 500; }
 *:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 640px) {

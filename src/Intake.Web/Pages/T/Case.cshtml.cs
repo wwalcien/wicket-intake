@@ -1,3 +1,4 @@
+using System.Text;
 using Intake.Data;
 using Intake.Rules;
 using Microsoft.AspNetCore.Mvc;
@@ -71,6 +72,34 @@ public class CaseModel : PageModel
         Notice = await _desk.EraseAsync(id) ?? "Applicant answers, documents, and messages were erased. The case row and access log remain.";
         Opened = await _desk.OpenAsync(id);
         return Page();
+    }
+
+    public async Task<IActionResult> OnGetPlans(string slug, Guid id)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        var plans = await _desk.PlansAsync(id);
+        if (plans is null)
+            return NotFound();
+        var note = new StringBuilder();
+        note.AppendLine("These files contain applicant answers.");
+        note.AppendLine("Keep them on this computer. Do not paste them into a cloud chat.");
+        note.AppendLine("A desktop agent may type the field plan into Adobe Acrobat Reader on this machine.");
+        note.AppendLine("The professional reviews every field, validates the barcode, and signs.");
+        note.AppendLine("The agent does not submit the form.");
+        var files = new List<(string Name, byte[] Bytes)>
+        {
+            ("READ-ME.txt", Encoding.UTF8.GetBytes(note.ToString()))
+        };
+        foreach (var plan in plans)
+        {
+            note.AppendLine(plan.FormCode + " kind " + plan.PdfKind + " mode " + plan.FillMode);
+            files.Add((plan.FormCode + "-field-plan.json", Encoding.UTF8.GetBytes(FormRules.PlanJson(plan))));
+            files.Add((plan.FormCode + "-data-sheet.pdf", DataSheet.Pdf(plan)));
+        }
+
+        files[0] = ("READ-ME.txt", Encoding.UTF8.GetBytes(note.ToString()));
+        return File(DataSheet.Zip(files), "application/zip", "field-plans.zip");
     }
 
     public async Task<IActionResult> OnGetExport(string slug, Guid id, string form, string format)

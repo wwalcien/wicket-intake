@@ -58,6 +58,7 @@ public abstract record Expr
     public sealed record All(IReadOnlyList<Expr> Rules) : Expr;
     public sealed record Any(IReadOnlyList<Expr> Rules) : Expr;
     public sealed record Not(Expr Rule) : Expr;
+    public sealed record AgeAtLeast(string Key, int Years) : Expr;
 }
 
 public sealed record QuestionDef(string Key, AnswerKind Kind, string Prompt, IReadOnlyList<string> Options);
@@ -71,7 +72,8 @@ public sealed record QuestionPlacement(
     Expr RequiredWhen,
     string LegalLabel,
     string CsvColumn,
-    string? PdfField);
+    string? PdfField,
+    string Source = "answer");
 
 public sealed record DocumentPlacement(
     string Key,
@@ -86,7 +88,12 @@ public sealed record FormDef(
     string Program,
     string Title,
     IReadOnlyList<QuestionPlacement> Questions,
-    IReadOnlyList<DocumentPlacement> Documents);
+    IReadOnlyList<DocumentPlacement> Documents,
+    string Edition = "",
+    string? PdfUrl = null,
+    Expr? IncludeWhen = null,
+    bool Representative = false,
+    string PdfKind = "unknown");
 
 public sealed record ReleaseBody(
     string Jurisdiction,
@@ -141,37 +148,66 @@ public sealed class CatalogueException : Exception
 
 public static class CatalogueRules
 {
-    public static bool IsTrue(Expr expr, IReadOnlyDictionary<string, string> answers)
+    public static bool IsTrue(Expr expr, IReadOnlyDictionary<string, string> answers, DateOnly? asOf = null)
     {
+        var day = asOf ?? DateOnly.FromDateTime(DateTime.UtcNow);
         return expr switch
         {
             Expr.Always => true,
             Expr.Equal eq => answers.TryGetValue(eq.Key, out var value) && value == eq.Expected,
             Expr.AnyOf any => answers.TryGetValue(any.Key, out var value) && any.Expected.Contains(value),
-            Expr.All all => all.Rules.All(rule => IsTrue(rule, answers)),
-            Expr.Any any => any.Rules.Any(rule => IsTrue(rule, answers)),
-            Expr.Not not => !IsTrue(not.Rule, answers),
+            Expr.All all => all.Rules.All(rule => IsTrue(rule, answers, day)),
+            Expr.Any any => any.Rules.Any(rule => IsTrue(rule, answers, day)),
+            Expr.Not not => !IsTrue(not.Rule, answers, day),
+            Expr.AgeAtLeast age => AgeIs(answers, age.Key, age.Years, day),
             _ => false
         };
+    }
+
+    public static bool AgeIs(IReadOnlyDictionary<string, string> answers, string key, int years, DateOnly day)
+    {
+        if (!answers.TryGetValue(key, out var raw) || !DateOnly.TryParse(raw, out var born))
+            return true;
+        var age = day.Year - born.Year;
+        if (born > day.AddYears(-age))
+            age--;
+        return age >= years;
+    }
+
+    public static IEnumerable<FormDef> FormsFor(
+        ReleaseBody release,
+        string program,
+        IReadOnlyDictionary<string, string> answers,
+        DateOnly? asOf = null,
+        bool represented = true)
+    {
+        return release.Forms.Where(form =>
+            (form.Program == program || form.Program == "shared")
+            && (!form.Representative || represented)
+            && IsTrue(form.IncludeWhen ?? new Expr.Always(), answers, asOf));
     }
 
     public static Interview Compose(
         ReleaseBody release,
         string program,
         IReadOnlyDictionary<string, string> answers,
-        IReadOnlySet<string> uploadedDocuments)
+        IReadOnlySet<string> uploadedDocuments,
+        DateOnly? asOf = null,
+        bool represented = true)
     {
         var defs = IndexQuestions(release);
         var questions = new Dictionary<string, AskedQuestion>(StringComparer.Ordinal);
         var documents = new Dictionary<string, AskedDocument>(StringComparer.Ordinal);
-        foreach (var form in release.Forms.Where(form => form.Program == program))
+        foreach (var form in FormsFor(release, program, answers, asOf, represented))
         {
             foreach (var placement in form.Questions)
             {
-                if (!IsTrue(placement.VisibleWhen, answers))
+                if (placement.Source == "representative")
+                    continue;
+                if (!IsTrue(placement.VisibleWhen, answers, asOf))
                     continue;
                 var definition = defs[placement.Key];
-                var required = IsTrue(placement.RequiredWhen, answers);
+                var required = IsTrue(placement.RequiredWhen, answers, asOf);
                 answers.TryGetValue(placement.Key, out var value);
                 if (questions.TryGetValue(placement.Key, out var existing))
                 {
@@ -199,9 +235,9 @@ public static class CatalogueRules
 
             foreach (var placement in form.Documents)
             {
-                if (!IsTrue(placement.VisibleWhen, answers))
+                if (!IsTrue(placement.VisibleWhen, answers, asOf))
                     continue;
-                var required = IsTrue(placement.RequiredWhen, answers);
+                var required = IsTrue(placement.RequiredWhen, answers, asOf);
                 var uploaded = uploadedDocuments.Contains(placement.Key);
                 if (documents.TryGetValue(placement.Key, out var existing))
                 {
@@ -231,34 +267,40 @@ public static class CatalogueRules
         ReleaseBody release,
         string program,
         IReadOnlyDictionary<string, string> answers,
-        IReadOnlySet<string> uploadedDocuments)
+        IReadOnlySet<string> uploadedDocuments,
+        DateOnly? asOf = null,
+        bool represented = true,
+        IReadOnlyDictionary<string, string>? representative = null)
     {
         var exports = new List<FormExport>();
-        foreach (var form in release.Forms.Where(form => form.Program == program))
+        foreach (var form in FormsFor(release, program, answers, asOf, represented))
         {
             var fields = new List<ExportField>();
             foreach (var placement in form.Questions.OrderBy(q => q.SectionOrder).ThenBy(q => q.Order))
             {
-                if (!IsTrue(placement.VisibleWhen, answers))
+                if (!IsTrue(placement.VisibleWhen, answers, asOf))
                     continue;
-                answers.TryGetValue(placement.Key, out var value);
+                var bag = placement.Source == "representative" ? representative : answers;
+                string? value = null;
+                if (bag is not null && bag.TryGetValue(placement.Key, out var stored) && stored.Length > 0)
+                    value = stored;
                 fields.Add(new ExportField(
                     placement.Key,
                     placement.LegalLabel,
                     placement.CsvColumn,
                     placement.PdfField,
-                    string.IsNullOrEmpty(value) ? null : value));
+                    value));
             }
 
             var docs = new List<ExportDocument>();
             foreach (var placement in form.Documents.OrderBy(d => d.Order))
             {
-                if (!IsTrue(placement.VisibleWhen, answers))
+                if (!IsTrue(placement.VisibleWhen, answers, asOf))
                     continue;
                 docs.Add(new ExportDocument(
                     placement.Key,
                     placement.Prompt,
-                    IsTrue(placement.RequiredWhen, answers),
+                    IsTrue(placement.RequiredWhen, answers, asOf),
                     uploadedDocuments.Contains(placement.Key)));
             }
 
@@ -387,6 +429,13 @@ public static class ReleaseCodec
                 var code = RequiredString(node, "code");
                 var program = RequiredString(node, "program");
                 var title = RequiredString(node, "title");
+                var edition = OptionalString(node, "edition");
+                var pdfUrl = OptionalString(node, "pdfUrl");
+                var pdfKind = OptionalString(node, "pdfKind");
+                if (pdfKind.Length == 0)
+                    pdfKind = "unknown";
+                var representative = node.TryGetProperty("representative", out var representativeNode) && representativeNode.ValueKind == JsonValueKind.True;
+                Expr? includeWhen = node.TryGetProperty("includeWhen", out var includeNode) ? ReadExpr(includeNode) : null;
                 var placements = new List<QuestionPlacement>();
                 foreach (var placement in Array(node, "questions"))
                 {
@@ -402,7 +451,8 @@ public static class ReleaseCodec
                         ReadExpr(placement.GetProperty("requiredWhen")),
                         RequiredString(placement, "legalLabel"),
                         RequiredString(placement, "csvColumn"),
-                        placement.TryGetProperty("pdfField", out var pdf) && pdf.ValueKind == JsonValueKind.String ? pdf.GetString() : null));
+                        placement.TryGetProperty("pdfField", out var pdf) && pdf.ValueKind == JsonValueKind.String ? pdf.GetString() : null,
+                        OptionalString(placement, "source") == "representative" ? "representative" : "answer"));
                 }
 
                 var documents = new List<DocumentPlacement>();
@@ -420,7 +470,7 @@ public static class ReleaseCodec
                         RequiredString(placement, "prompt")));
                 }
 
-                forms.Add(new FormDef(code, program, title, placements, documents));
+                forms.Add(new FormDef(code, program, title, placements, documents, edition, pdfUrl.Length == 0 ? null : pdfUrl, includeWhen, representative, pdfKind));
             }
 
             if (forms.Count == 0)
@@ -440,6 +490,7 @@ public static class ReleaseCodec
             "all" => new Expr.All(node.GetProperty("rules").EnumerateArray().Select(ReadExpr).ToArray()),
             "any" => new Expr.Any(node.GetProperty("rules").EnumerateArray().Select(ReadExpr).ToArray()),
             "not" => new Expr.Not(ReadExpr(node.GetProperty("rule"))),
+            "ageAtLeast" => new Expr.AgeAtLeast(RequiredString(node, "key"), RequiredInt(node, "years")),
             _ => throw new CatalogueException("Unknown rule op. " + op)
         };
     }
@@ -449,6 +500,13 @@ public static class ReleaseCodec
         if (!node.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Array)
             throw new CatalogueException("The catalogue needs an array named " + name + ".");
         return value.EnumerateArray().ToArray();
+    }
+
+    private static string OptionalString(JsonElement node, string name)
+    {
+        if (!node.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.String)
+            return "";
+        return value.GetString() ?? "";
     }
 
     private static string RequiredString(JsonElement node, string name)

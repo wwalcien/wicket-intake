@@ -23,6 +23,13 @@ public sealed class TenantRecord
     public int RetentionMonths { get; set; } = 24;
     public string PolicyVersion { get; set; } = "2026-10";
     public string LogoPath { get; set; } = "";
+    public bool RepresentsApplicants { get; set; } = true;
+    public string RepName { get; set; } = "";
+    public string RepMembershipId { get; set; } = "";
+    public string RepBody { get; set; } = "";
+    public string RepEmail { get; set; } = "";
+    public string RepPhone { get; set; } = "";
+    public string RepFee { get; set; } = "";
 }
 
 public sealed class AppUser : IdentityUser<Guid>

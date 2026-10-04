@@ -2,7 +2,7 @@
   "jurisdiction": "CA",
   "label": "Canada MVP, provisional, October 2026",
   "provisional": true,
-  "disclaimer": "Provisional study aid. The prompts paraphrase public IRCC instruction pages for IMM 5257 and IMM 1294. They are not the official forms. A licensed RCIC or lawyer must verify every prompt, rule, and document slot before anyone relies on this catalogue.",
+  "disclaimer": "Provisional study aid. The prompts paraphrase public IRCC instruction pages. They are not the official forms. Guide 5256 says the country package names either IMM 5645 or IMM 5707 for an applicant 18 or older. A licensed RCIC or lawyer must verify every prompt, rule, edition date, and document slot before anyone relies on this catalogue.",
   "questions": [
     {
       "key": "person.family_name",
@@ -223,6 +223,79 @@
       "key": "study.caq_number",
       "kind": "text",
       "prompt": "Quebec Acceptance Certificate number, when the school is in Quebec."
+    },
+    {
+      "key": "family.package",
+      "kind": "choice",
+      "prompt": "Which family information form does the country package name? Guide 5256 says the package lists either IMM 5645 or IMM 5707.",
+      "options": [
+        "5645",
+        "5707"
+      ]
+    },
+    {
+      "key": "family.mother_name",
+      "kind": "text",
+      "prompt": "Mother's family name and given names, as the family information form asks."
+    },
+    {
+      "key": "family.father_name",
+      "kind": "text",
+      "prompt": "Father's family name and given names, as the family information form asks."
+    },
+    {
+      "key": "family.has_children",
+      "kind": "yesNo",
+      "prompt": "Does the applicant have any children, including those who will not travel?"
+    },
+    {
+      "key": "family.has_siblings",
+      "kind": "yesNo",
+      "prompt": "Does the applicant have brothers or sisters, including half and step siblings?"
+    },
+    {
+      "key": "representation.consent",
+      "kind": "yesNo",
+      "prompt": "Does the applicant appoint this firm as their representative on IMM 5476?"
+    },
+    {
+      "key": "representation.signature_date",
+      "kind": "date",
+      "prompt": "Date the applicant signed the appointment of the representative."
+    },
+    {
+      "key": "representative.name",
+      "kind": "text",
+      "prompt": "Representative's full name."
+    },
+    {
+      "key": "representative.membership_id",
+      "kind": "text",
+      "prompt": "CICC membership number or law society number."
+    },
+    {
+      "key": "representative.body",
+      "kind": "text",
+      "prompt": "Membership body, such as CICC or a law society."
+    },
+    {
+      "key": "representative.email",
+      "kind": "email",
+      "prompt": "Representative's email."
+    },
+    {
+      "key": "representative.phone",
+      "kind": "text",
+      "prompt": "Representative's phone number."
+    },
+    {
+      "key": "representative.fee",
+      "kind": "choice",
+      "prompt": "Is the representative paid or unpaid?",
+      "options": [
+        "paid",
+        "unpaid"
+      ]
     }
   ],
   "forms": [
@@ -658,6 +731,26 @@
           "legalLabel": "Prior refusal",
           "csvColumn": "visa_refused",
           "pdfField": "PriorRefusal"
+        },
+        {
+          "key": "family.package",
+          "section": "Family information",
+          "sectionOrder": 8,
+          "order": 1,
+          "visibleWhen": {
+            "op": "ageAtLeast",
+            "key": "person.date_of_birth",
+            "years": 18
+          },
+          "requiredWhen": {
+            "op": "ageAtLeast",
+            "key": "person.date_of_birth",
+            "years": 18
+          },
+          "legalLabel": "Family information form",
+          "csvColumn": "family_package",
+          "pdfField": "FamilyForm",
+          "source": "answer"
         }
       ],
       "documents": [
@@ -717,7 +810,14 @@
           },
           "prompt": "Invitation letter from the host in Canada."
         }
-      ]
+      ],
+      "edition": "2023-09",
+      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5257/01-09-2023/imm5257e.pdf",
+      "pdfKind": "xfa",
+      "includeWhen": {
+        "op": "always"
+      },
+      "representative": false
     },
     {
       "code": "IMM1294",
@@ -1177,6 +1277,26 @@
           "legalLabel": "Prior refusal",
           "csvColumn": "visa_refused",
           "pdfField": "PriorRefusal"
+        },
+        {
+          "key": "family.package",
+          "section": "Family information",
+          "sectionOrder": 8,
+          "order": 1,
+          "visibleWhen": {
+            "op": "ageAtLeast",
+            "key": "person.date_of_birth",
+            "years": 18
+          },
+          "requiredWhen": {
+            "op": "ageAtLeast",
+            "key": "person.date_of_birth",
+            "years": 18
+          },
+          "legalLabel": "Family information form",
+          "csvColumn": "family_package",
+          "pdfField": "FamilyForm",
+          "source": "answer"
         }
       ],
       "documents": [
@@ -1244,7 +1364,470 @@
           },
           "prompt": "Quebec Acceptance Certificate."
         }
-      ]
+      ],
+      "edition": "",
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm1294.html",
+      "pdfKind": "unverified",
+      "includeWhen": {
+        "op": "always"
+      },
+      "representative": false
+    },
+    {
+      "code": "IMM5645",
+      "program": "shared",
+      "title": "Family Information, visitors, students and workers",
+      "edition": "2021-01",
+      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5645/01-01-2021/imm5645e.pdf",
+      "pdfKind": "xfa",
+      "representative": false,
+      "includeWhen": {
+        "op": "all",
+        "rules": [
+          {
+            "op": "ageAtLeast",
+            "key": "person.date_of_birth",
+            "years": 18
+          },
+          {
+            "op": "not",
+            "rule": {
+              "op": "eq",
+              "key": "family.package",
+              "value": "5707"
+            }
+          }
+        ]
+      },
+      "questions": [
+        {
+          "key": "person.family_name",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Family name",
+          "csvColumn": "family_name",
+          "pdfField": "FamilyName",
+          "source": "answer"
+        },
+        {
+          "key": "person.given_names",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Given names",
+          "csvColumn": "given_names",
+          "pdfField": "GivenNames",
+          "source": "answer"
+        },
+        {
+          "key": "person.date_of_birth",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Date of birth",
+          "csvColumn": "date_of_birth",
+          "pdfField": "DOB",
+          "source": "answer"
+        },
+        {
+          "key": "family.mother_name",
+          "section": "Parents",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Mother",
+          "csvColumn": "mother_name",
+          "pdfField": "MotherName",
+          "source": "answer"
+        },
+        {
+          "key": "family.father_name",
+          "section": "Parents",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Father",
+          "csvColumn": "father_name",
+          "pdfField": "FatherName",
+          "source": "answer"
+        },
+        {
+          "key": "family.has_children",
+          "section": "Children",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Children",
+          "csvColumn": "has_children",
+          "pdfField": "HasChildren",
+          "source": "answer"
+        },
+        {
+          "key": "family.has_siblings",
+          "section": "Siblings",
+          "sectionOrder": 4,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Siblings",
+          "csvColumn": "has_siblings",
+          "pdfField": "HasSiblings",
+          "source": "answer"
+        }
+      ],
+      "documents": []
+    },
+    {
+      "code": "IMM5707",
+      "program": "shared",
+      "title": "Family Information, visitors, students and workers",
+      "edition": "2023-01",
+      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5707/01-01-2023/imm5707e.pdf",
+      "pdfKind": "xfa",
+      "representative": false,
+      "includeWhen": {
+        "op": "all",
+        "rules": [
+          {
+            "op": "ageAtLeast",
+            "key": "person.date_of_birth",
+            "years": 18
+          },
+          {
+            "op": "eq",
+            "key": "family.package",
+            "value": "5707"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "key": "person.family_name",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Family name",
+          "csvColumn": "family_name",
+          "pdfField": "FamilyName",
+          "source": "answer"
+        },
+        {
+          "key": "person.given_names",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Given names",
+          "csvColumn": "given_names",
+          "pdfField": "GivenNames",
+          "source": "answer"
+        },
+        {
+          "key": "person.date_of_birth",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Date of birth",
+          "csvColumn": "date_of_birth",
+          "pdfField": "DOB",
+          "source": "answer"
+        },
+        {
+          "key": "family.mother_name",
+          "section": "Parents",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Mother",
+          "csvColumn": "mother_name",
+          "pdfField": "MotherName",
+          "source": "answer"
+        },
+        {
+          "key": "family.father_name",
+          "section": "Parents",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Father",
+          "csvColumn": "father_name",
+          "pdfField": "FatherName",
+          "source": "answer"
+        },
+        {
+          "key": "family.has_children",
+          "section": "Children",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Children",
+          "csvColumn": "has_children",
+          "pdfField": "HasChildren",
+          "source": "answer"
+        }
+      ],
+      "documents": []
+    },
+    {
+      "code": "IMM5476",
+      "program": "shared",
+      "title": "Use of a Representative",
+      "edition": "2021-11",
+      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5476/01-11-2021/imm5476e.pdf",
+      "pdfKind": "xfa",
+      "representative": true,
+      "includeWhen": {
+        "op": "always"
+      },
+      "questions": [
+        {
+          "key": "person.family_name",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Family name",
+          "csvColumn": "family_name",
+          "pdfField": "FamilyName",
+          "source": "answer"
+        },
+        {
+          "key": "person.given_names",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Given names",
+          "csvColumn": "given_names",
+          "pdfField": "GivenNames",
+          "source": "answer"
+        },
+        {
+          "key": "person.date_of_birth",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Date of birth",
+          "csvColumn": "date_of_birth",
+          "pdfField": "DOB",
+          "source": "answer"
+        },
+        {
+          "key": "representation.consent",
+          "section": "Appointment",
+          "sectionOrder": 1,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Appoints the firm",
+          "csvColumn": "consent",
+          "pdfField": "AppointRepresentative",
+          "source": "answer"
+        },
+        {
+          "key": "representation.signature_date",
+          "section": "Appointment",
+          "sectionOrder": 1,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Applicant signature date",
+          "csvColumn": "signature_date",
+          "pdfField": "ApplicantSigned",
+          "source": "answer"
+        },
+        {
+          "key": "representative.name",
+          "section": "Representative",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Representative name",
+          "csvColumn": "rep_name",
+          "pdfField": "RepFamilyName",
+          "source": "representative"
+        },
+        {
+          "key": "representative.membership_id",
+          "section": "Representative",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Membership number",
+          "csvColumn": "rep_membership",
+          "pdfField": "MembershipId",
+          "source": "representative"
+        },
+        {
+          "key": "representative.body",
+          "section": "Representative",
+          "sectionOrder": 2,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Membership body",
+          "csvColumn": "rep_body",
+          "pdfField": "MembershipBody",
+          "source": "representative"
+        },
+        {
+          "key": "representative.email",
+          "section": "Representative",
+          "sectionOrder": 2,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Representative email",
+          "csvColumn": "rep_email",
+          "pdfField": "RepEmail",
+          "source": "representative"
+        },
+        {
+          "key": "representative.phone",
+          "section": "Representative",
+          "sectionOrder": 2,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Representative phone",
+          "csvColumn": "rep_phone",
+          "pdfField": "RepPhone",
+          "source": "representative"
+        },
+        {
+          "key": "representative.fee",
+          "section": "Representative",
+          "sectionOrder": 2,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Paid or unpaid",
+          "csvColumn": "rep_fee",
+          "pdfField": "Compensated",
+          "source": "representative"
+        }
+      ],
+      "documents": []
     }
   ]
 }

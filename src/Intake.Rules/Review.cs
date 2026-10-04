@@ -27,7 +27,7 @@ public sealed record ReviewPacket(
     IReadOnlyList<PacketQuestion> Questions,
     IReadOnlyList<PacketDocument> Documents);
 
-public sealed record ReviewResult(IReadOnlyList<Suggestion> Suggestions);
+public sealed record ReviewResult(IReadOnlyList<Suggestion> Suggestions, ClientGist? Gist = null);
 
 public interface ICaseReviewer
 {
@@ -46,7 +46,7 @@ public static class ReviewRules
         var kept = raw.Suggestions
             .Where(suggestion => suggestion.Citations.Count > 0 && suggestion.Citations.All(citation => known.Contains(citation.Key)))
             .ToArray();
-        return new ReviewResult(kept);
+        return new ReviewResult(kept, raw.Gist);
     }
 
     public static string Hash(ReviewPacket packet)
@@ -124,7 +124,16 @@ public sealed class FakeCaseReviewer : ICaseReviewer
                 new[] { new Citation("answer", question.Key, "empty") }));
         }
 
-        return ReviewRules.KeepCited(packet, new ReviewResult(suggestions));
+        var answers = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var question in packet.Questions)
+        {
+            if (!string.IsNullOrWhiteSpace(question.Value))
+                answers[question.Key] = question.Value!;
+        }
+
+        var missing = packet.Questions.Where(question => question.Required && string.IsNullOrWhiteSpace(question.Value)).Select(question => question.Key).ToArray();
+        var gist = GistRules.FromAnswers(packet.Program, answers, DateOnly.FromDateTime(packet.AsOf.UtcDateTime), null, missing);
+        return ReviewRules.KeepCited(packet, new ReviewResult(suggestions, gist));
     }
 
     private static void FlagDateOrder(ReviewPacket packet, List<Suggestion> suggestions, string startKey, string endKey, string detail)
@@ -146,5 +155,16 @@ public sealed class FakeCaseReviewer : ICaseReviewer
                 new Citation("answer", startKey, start.Value),
                 new Citation("answer", endKey, end.Value)
             }));
+    }
+}
+
+public static class ReviewPlacement
+{
+    public static string? SingleAnswerKey(Suggestion suggestion)
+    {
+        if (suggestion.Citations.Count != 1)
+            return null;
+        var citation = suggestion.Citations[0];
+        return citation.Source == "answer" ? citation.Key : null;
     }
 }

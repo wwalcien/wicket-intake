@@ -39,6 +39,20 @@ public static class IntakeSeeder
         var northline = Firm(DemoIds.Northline, "northline", "Northline Immigration", "#0F3D3E", "#C4A574", "hello@northline.example", "+1 604 555 0142", true, "/brand/northline.svg");
         var harbour = Firm(DemoIds.Harbour, "harbour", "Harbour & Co.", "#1B2A4A", "#8C3A3A", "desk@harbour.example", "+61 2 5550 0142", false, "/brand/harbour.svg");
         harbour.DataRegion = "AustraliaEast";
+        northline.RepresentsApplicants = true;
+        northline.RepName = "Rita Chen";
+        northline.RepMembershipId = "DEMO-R000";
+        northline.RepBody = "CICC";
+        northline.RepEmail = "rita@northline.example";
+        northline.RepPhone = "+1 604 555 0148";
+        northline.RepFee = "paid";
+        harbour.RepresentsApplicants = true;
+        harbour.RepName = "Leo Marsh";
+        harbour.RepMembershipId = "DEMO-L000";
+        harbour.RepBody = "CICC";
+        harbour.RepEmail = "leo@harbour.example";
+        harbour.RepPhone = "+61 2 5550 0190";
+        harbour.RepFee = "unpaid";
         db.Tenants.AddRange(northline, harbour);
         await db.SaveChangesAsync(cancellationToken);
 
@@ -75,10 +89,16 @@ public static class IntakeSeeder
         db.Cases.Add(Case(DemoIds.StudyCase, "study", hash, CasePhase.ChangesRequested, "Mei Nguyen", "mei@northline.example", DateTimeOffset.UtcNow.AddDays(-1)));
         Answer(db, DemoIds.VisitorCase, "person.family_name", "Nguyen");
         Answer(db, DemoIds.VisitorCase, "person.given_names", "Mei");
+        Answer(db, DemoIds.VisitorCase, "person.date_of_birth", "1992-03-14");
+        Answer(db, DemoIds.VisitorCase, "person.citizenship", "Vietnam");
         Answer(db, DemoIds.VisitorCase, "person.marital_status", "single");
         Answer(db, DemoIds.VisitorCase, "visit.purpose", "tourism");
+        Answer(db, DemoIds.VisitorCase, "family.package", "5707");
         Answer(db, DemoIds.StudyCase, "person.family_name", "Nguyen");
         Answer(db, DemoIds.StudyCase, "person.given_names", "Mei");
+        Answer(db, DemoIds.StudyCase, "person.date_of_birth", "1992-03-14");
+        Answer(db, DemoIds.StudyCase, "person.citizenship", "Vietnam");
+        Answer(db, DemoIds.StudyCase, "address.country", "Vietnam");
         Answer(db, DemoIds.StudyCase, "person.marital_status", "single");
         Answer(db, DemoIds.StudyCase, "passport.expiry_date", "2020-01-01");
         Answer(db, DemoIds.StudyCase, "study.school_name", "Example College");

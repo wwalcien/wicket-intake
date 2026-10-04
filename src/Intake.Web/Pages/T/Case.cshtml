@@ -1,8 +1,10 @@
 @page "/t/{slug}/cases/{id:guid}"
 @model Intake.Web.Pages.T.CaseModel
+@using Intake.Rules
 @{
     ViewData["Title"] = "File";
     var file = Model.Opened;
+    string Anchor(string key) => "field-" + key.Replace('.', '-');
 }
 @if (file is null)
 {
@@ -10,19 +12,38 @@
 }
 else
 {
+    var inline = file.Suggestions.Where(item => ReviewPlacement.SingleAnswerKey(item) is not null).ToArray();
+    var general = file.Suggestions.Where(item => ReviewPlacement.SingleAnswerKey(item) is null).ToArray();
+    var risks = file.Suggestions.Count(item => item.Severity == Severity.Risk);
+    var warnings = file.Suggestions.Count(item => item.Severity == Severity.Warning);
+    var flagged = file.Suggestions.SelectMany(item => item.Citations).Select(item => item.Key).Distinct().ToArray();
     <h1>@file.ApplicantName</h1>
     <p class="meta">@file.ApplicantEmail · @file.Program · <span class="phase">@file.Phase</span></p>
-    <p class="meta">Catalogue @file.ReleaseHash[..12] · @file.RequiredFilled of @file.RequiredTotal required items filled</p>
     @if (file.Provisional)
     {
-        <p class="banner">@file.Disclaimer Suggestions below are for the professional. They are not shown to the applicant as advice.</p>
+        <p class="banner">@file.Disclaimer Suggestions are for the professional. They are not shown to the applicant as advice.</p>
     }
     @if (Model.Notice is not null)
     {
         <p class="banner" role="status">@Model.Notice</p>
     }
-    <section class="card">
-        <h2>Review suggestions</h2>
+    <section class="card" id="gist">
+        <h2>Client</h2>
+        <p class="gist">@file.Gist.Text</p>
+        <p class="meta">Facts used: @string.Join(", ", file.Gist.Clauses.Select(clause => clause.Key))</p>
+        @if (file.AiEnabled && file.ReviewerGist is not null && file.ReviewerGist.Clauses.Count > 0)
+        {
+            <h3>Reviewer draft</h3>
+            <p class="gist">@file.ReviewerGist.Text</p>
+            <p class="meta">Kept only where the sentence contains the stored answer. It does not add facts.</p>
+        }
+        else if (file.AiEnabled)
+        {
+            <p class="meta">Run the review for a second draft. It is checked against the same answers.</p>
+        }
+    </section>
+    <section class="card" aria-label="Review summary">
+        <h2>Flags</h2>
         @if (!file.AiEnabled)
         {
             <p>Automated review is off for this firm.</p>
@@ -30,65 +51,104 @@ else
         else
         {
             <form method="post" asp-page-handler="Review"><button type="submit">Run review</button></form>
-            @if (file.Suggestions.Count == 0)
-            {
-                <p class="meta">No suggestions from the latest run.</p>
-            }
-            @foreach (var suggestion in file.Suggestions)
-            {
-                <article class="flag flag-@suggestion.Severity">
-                    <p class="sev">@suggestion.Severity</p>
-                    <h3>@suggestion.Title</h3>
-                    <p>@suggestion.Detail</p>
+            <p class="meta">@risks risks. @warnings warnings.</p>
+            <p class="row">
+                @foreach (var key in flagged)
+                {
+                    <a href="#@Anchor(key)">@key</a>
+                }
+            </p>
+        }
+    </section>
+    <section class="card">
+        <h2>Forms required</h2>
+        <p class="meta">IMM 5476 is included when this firm represents the applicant. The official files probed so far are XFA, so Generate downloads a field plan and a data sheet. It does not fill or submit the official PDF.</p>
+        <p class="row"><a class="button" asp-page-handler="Plans">Generate field plans</a></p>
+        @foreach (var form in file.Forms)
+        {
+            var percent = form.Total == 0 ? 0 : (100 * form.Filled / form.Total);
+            <article class="form-need">
+                <h3>@form.Code</h3>
+                <p>@form.Title</p>
+                <p class="meta">Edition @(string.IsNullOrWhiteSpace(form.Edition) ? "not recorded" : form.Edition). @form.PdfKind. @form.Filled of @form.Total fields. @percent%.</p>
+                @if (form.Missing.Count > 0)
+                {
                     <ul>
-                        @foreach (var citation in suggestion.Citations)
+                        @foreach (var gap in form.Missing.Take(6))
                         {
-                            <li>@citation.Source @citation.Key, @citation.Note</li>
+                            <li><a href="#@Anchor(gap.Key)">@gap.Label</a></li>
                         }
                     </ul>
-                </article>
-            }
+                }
+            </article>
         }
     </section>
     <section class="card">
         <h2>Answers</h2>
+        <p class="meta">@file.RequiredFilled of @file.RequiredTotal required items filled. Catalogue @file.ReleaseHash[..12].</p>
         @foreach (var group in file.Questions.GroupBy(question => question.Section))
         {
             <h3>@group.Key</h3>
-            <dl>
-                @foreach (var question in group)
-                {
-                    <dt>@question.Prompt</dt>
-                    <dd>@(string.IsNullOrWhiteSpace(question.Value) ? "Empty" : question.Value)</dd>
-                }
-            </dl>
+            @foreach (var question in group)
+            {
+                <div class="qa" id="@Anchor(question.Key)">
+                    <p class="prompt">@question.Prompt</p>
+                    @if (string.IsNullOrWhiteSpace(question.Value))
+                    {
+                        <p class="answer blank">Not answered</p>
+                    }
+                    else
+                    {
+                        <p class="answer">@question.Value</p>
+                    }
+                    @foreach (var suggestion in inline.Where(item => ReviewPlacement.SingleAnswerKey(item) == question.Key))
+                    {
+                        <details class="flag flag-@suggestion.Severity">
+                            <summary><span class="sev">@suggestion.Severity</span> @suggestion.Title</summary>
+                            <p>@suggestion.Detail</p>
+                        </details>
+                    }
+                </div>
+            }
         }
         <h3>Documents</h3>
         <ul>
             @foreach (var doc in file.Documents)
             {
                 var stored = file.Files.FirstOrDefault(item => item.Key == doc.Key);
-                <li>
-                    @doc.Prompt
+                <li id="@Anchor(doc.Key)">
+                    <span class="prompt">@doc.Prompt</span>
                     @if (stored is null)
                     {
-                        <span>Missing</span>
+                        <strong class="blank">Not answered</strong>
                     }
                     else
                     {
-                        <a asp-page-handler="Document" asp-route-docId="@stored.Id">@stored.DisplayName</a>
+                        <a asp-page-handler="Document" asp-route-docId="@stored.Id"><strong>@stored.DisplayName</strong></a>
                     }
                 </li>
             }
         </ul>
-        <p class="row">
-            @foreach (var code in file.FormCodes)
-            {
-                <a class="button secondary" asp-page-handler="Export" asp-route-form="@code" asp-route-format="json">@code JSON</a>
-                <a class="button secondary" asp-page-handler="Export" asp-route-form="@code" asp-route-format="csv">@code CSV</a>
-            }
-        </p>
     </section>
+    @if (general.Length > 0)
+    {
+        <section class="card">
+            <h2>Flags that span fields</h2>
+            @foreach (var suggestion in general)
+            {
+                <details class="flag flag-@suggestion.Severity">
+                    <summary><span class="sev">@suggestion.Severity</span> @suggestion.Title</summary>
+                    <p>@suggestion.Detail</p>
+                    <p class="row">
+                        @foreach (var citation in suggestion.Citations)
+                        {
+                            <a href="#@Anchor(citation.Key)">@citation.Key</a>
+                        }
+                    </p>
+                </details>
+            }
+        </section>
+    }
     @if (file.CanRequestChanges)
     {
         <form method="post" class="card" asp-page-handler="Request">
@@ -97,11 +157,11 @@ else
             <select id="targetKey" name="targetKey">
                 @foreach (var question in file.Questions)
                 {
-                    <option value="@question.Key">@question.Key</option>
+                    <option value="@question.Key">@question.Prompt</option>
                 }
                 @foreach (var doc in file.Documents)
                 {
-                    <option value="@doc.Key">@doc.Key</option>
+                    <option value="@doc.Key">@doc.Prompt</option>
                 }
             </select>
             <label for="note">What should change</label>

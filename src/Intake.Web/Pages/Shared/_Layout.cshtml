@@ -37,6 +37,10 @@
             {
                 <a href="/t/@Firm.Slug/work">Files</a>
             }
+            @if (branded && Firm.IsMember && Firm.Role is Intake.Rules.FirmRole.Professional or Intake.Rules.FirmRole.FirmAdmin)
+            {
+                <a href="/t/@Firm.Slug/profile">Representative</a>
+            }
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <form method="post" action="/logout">

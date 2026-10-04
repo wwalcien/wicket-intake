@@ -1,0 +1,55 @@
+@page "/t/{slug}/profile"
+@model Intake.Web.Pages.T.ProfileModel
+@{
+    ViewData["Title"] = "Representative";
+}
+<h1>Representative</h1>
+<p class="lede">These details print on IMM 5476. The applicant still signs the appointment.</p>
+@if (Model.Saved)
+{
+    <p class="banner" role="status">Saved.</p>
+}
+<form method="post" class="card">
+    <label>
+        @if (Model.Represents)
+        {
+            <input type="checkbox" name="Represents" value="true" checked />
+        }
+        else
+        {
+            <input type="checkbox" name="Represents" value="true" />
+        }
+        This firm represents applicants
+    </label>
+    <label for="repName">Full name</label>
+    <input id="repName" name="RepName" value="@Model.RepName" />
+    <label for="membership">CICC or law society number</label>
+    <input id="membership" name="RepMembershipId" value="@Model.RepMembershipId" />
+    <label for="body">Membership body</label>
+    <input id="body" name="RepBody" value="@Model.RepBody" />
+    <label for="email">Email</label>
+    <input id="email" name="RepEmail" type="email" value="@Model.RepEmail" />
+    <label for="phone">Phone</label>
+    <input id="phone" name="RepPhone" value="@Model.RepPhone" />
+    <label for="fee">Paid or unpaid</label>
+    <select id="fee" name="RepFee">
+        <option value="">Choose</option>
+        @if (Model.RepFee == "paid")
+        {
+            <option value="paid" selected>Paid</option>
+        }
+        else
+        {
+            <option value="paid">Paid</option>
+        }
+        @if (Model.RepFee == "unpaid")
+        {
+            <option value="unpaid" selected>Unpaid</option>
+        }
+        else
+        {
+            <option value="unpaid">Unpaid</option>
+        }
+    </select>
+    <p class="row"><button type="submit">Save the profile</button></p>
+</form>

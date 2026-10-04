@@ -20,8 +20,8 @@ public class CatalogueTests
         Assert.Equal("Nguyen", visitor.Questions.Single(q => q.Key == "person.family_name").Value);
         Assert.Equal("Nguyen", study.Questions.Single(q => q.Key == "person.family_name").Value);
 
-        var visa = CatalogueRules.Project(release, "visitor", answers, NoDocs).Single();
-        var permit = CatalogueRules.Project(release, "study", answers, NoDocs).Single();
+        var visa = CatalogueRules.Project(release, "visitor", answers, NoDocs).Single(form => form.FormCode == "IMM5257");
+        var permit = CatalogueRules.Project(release, "study", answers, NoDocs).Single(form => form.FormCode == "IMM1294");
         Assert.Equal("IMM5257", visa.FormCode);
         Assert.Equal("IMM1294", permit.FormCode);
         Assert.Equal("Nguyen", Field(visa, "person.family_name").Value);
@@ -88,8 +88,8 @@ public class CatalogueTests
         var fromLatest = CatalogueRules.Compose(latest, "visitor", answers, NoDocs);
         Assert.Equal("Family name, exactly as it appears on the passport.", fromPin.Questions.Single(q => q.Key == "person.family_name").Prompt);
         Assert.Equal("Surname on the passport.", fromLatest.Questions.Single(q => q.Key == "person.family_name").Prompt);
-        Assert.Equal("Nguyen", CatalogueRules.Project(pinned, "study", answers, NoDocs).Single().Fields.Single(f => f.Key == "person.family_name").Value);
-        Assert.Equal("Nguyen", CatalogueRules.Project(latest, "study", answers, NoDocs).Single().Fields.Single(f => f.Key == "person.family_name").Value);
+        Assert.Equal("Nguyen", CatalogueRules.Project(pinned, "study", answers, NoDocs).Single(form => form.FormCode == "IMM1294").Fields.Single(f => f.Key == "person.family_name").Value);
+        Assert.Equal("Nguyen", CatalogueRules.Project(latest, "study", answers, NoDocs).Single(form => form.FormCode == "IMM1294").Fields.Single(f => f.Key == "person.family_name").Value);
     }
 
     [Fact]
@@ -106,8 +106,8 @@ public class CatalogueTests
         Assert.True(spouse.Required);
         Assert.Contains("spouse.family_name", CatalogueRules.Missing(shown));
 
-        var visa = CatalogueRules.Project(release, "visitor", single, NoDocs).Single();
-        Assert.DoesNotContain(visa.Fields, field => field.Key == "spouse.family_name");
+        var visa = CatalogueRules.Project(release, "visitor", single, NoDocs);
+        Assert.All(visa, export => Assert.DoesNotContain(export.Fields, field => field.Key == "spouse.family_name"));
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public class CatalogueTests
     {
         var release = ReleaseCodec.Parse(File.ReadAllText(SeedPath()));
         var answers = new Dictionary<string, string> { ["person.family_name"] = "Nguyen" };
-        var json = CatalogueRules.Json(CatalogueRules.Project(release, "visitor", answers, NoDocs).Single());
+        var json = CatalogueRules.Json(CatalogueRules.Project(release, "visitor", answers, NoDocs).Single(form => form.FormCode == "IMM5257"));
         using var doc = JsonDocument.Parse(json);
         var field = doc.RootElement.GetProperty("fields").EnumerateArray().Single(item => item.GetProperty("key").GetString() == "person.family_name");
         Assert.Equal("Nguyen", field.GetProperty("value").GetString());

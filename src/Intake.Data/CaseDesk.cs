@@ -37,7 +37,9 @@ public sealed record CaseFile(
     IReadOnlyList<ChangeItem> Changes,
     IReadOnlyList<MessageItem> Messages,
     IReadOnlyList<Suggestion> Suggestions,
-    IReadOnlyList<string> FormCodes);
+    ClientGist Gist,
+    ClientGist? ReviewerGist,
+    IReadOnlyList<FormProgress> Forms);
 
 public sealed record ReviewOutcome(bool Ran, string Message, IReadOnlyList<Suggestion> Suggestions);
 
@@ -189,6 +191,12 @@ public sealed class CaseDesk
             return new ReviewOutcome(false, ex.Message, Array.Empty<Suggestion>());
         }
         var kept = ReviewRules.KeepCited(packet, result);
+        var packetAnswers = packet.Questions
+            .Where(question => !string.IsNullOrWhiteSpace(question.Value))
+            .ToDictionary(question => question.Key, question => question.Value!, StringComparer.Ordinal);
+        var gist = kept.Gist is null
+            ? null
+            : GistRules.KeepGrounded(kept.Gist, packetAnswers, DateOnly.FromDateTime(packet.AsOf.UtcDateTime));
         _db.AiRuns.Add(new AiRunRecord
         {
             Id = Guid.NewGuid(),
@@ -196,7 +204,7 @@ public sealed class CaseDesk
             PromptVersion = _reviewer.PromptVersion,
             Model = _reviewer.ModelName,
             InputsHash = ReviewRules.Hash(packet),
-            OutputJson = JsonSerializer.Serialize(kept.Suggestions, JsonOptions),
+            OutputJson = JsonSerializer.Serialize(new ReviewLog { Suggestions = kept.Suggestions.ToArray(), Gist = gist }, JsonOptions),
             CreatedAt = DateTimeOffset.UtcNow
         });
         await LogAsync(caseId, "ai-review", ct);
@@ -215,8 +223,10 @@ public sealed class CaseDesk
             return null;
         var answers = await AnswerMap(caseId, ct);
         var docs = await DocKeys(caseId, ct);
-        var stored = await _db.Documents.AsNoTracking().Where(d => d.CaseId == caseId).ToListAsync(ct);
-        var export = CatalogueRules.Project(release, row.Program, answers, docs).FirstOrDefault(item => item.FormCode == formCode);
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        var export = CatalogueRules.Project(
+            release, row.Program, answers, docs, day, await Represents(ct), await RepresentativeMap(ct))
+            .FirstOrDefault(item => item.FormCode == formCode);
         if (export is null)
             return null;
         await LogAsync(caseId, "export", ct);
@@ -535,13 +545,18 @@ public sealed class CaseDesk
         var answers = await AnswerMap(row.Id, ct);
         var docs = await DocKeys(row.Id, ct);
         var stored = await _db.Documents.AsNoTracking().Where(d => d.CaseId == row.Id).ToListAsync(ct);
-        var interview = CatalogueRules.Compose(release, row.Program, answers, docs);
+        var represented = await Represents(ct);
+        var representative = await RepresentativeMap(ct);
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        var interview = CatalogueRules.Compose(release, row.Program, answers, docs, day, represented);
         var changes = await _db.ChangeRequests.Where(item => item.CaseId == row.Id).OrderBy(item => item.CreatedAt).ToListAsync(ct);
         var messages = await _db.Messages.Where(item => item.CaseId == row.Id).OrderBy(item => item.CreatedAt).ToListAsync(ct);
         var runs = await _db.AiRuns.Where(item => item.CaseId == row.Id).OrderByDescending(item => item.CreatedAt).Take(1).ToListAsync(ct);
-        var suggestions = runs.Count == 0
-            ? Array.Empty<Suggestion>()
-            : JsonSerializer.Deserialize<Suggestion[]>(runs[0].OutputJson, JsonOptions) ?? Array.Empty<Suggestion>();
+        var (suggestions, reviewerGist) = runs.Count == 0
+            ? (Array.Empty<Suggestion>(), (ClientGist?)null)
+            : ReadRun(runs[0].OutputJson);
+        if (reviewerGist is not null)
+            reviewerGist = GistRules.KeepGrounded(reviewerGist, answers, day);
         var required = interview.Questions.Where(q => q.Required).ToList();
         var requiredDocs = interview.Documents.Where(d => d.Required).ToList();
         var filled = required.Count(q => !string.IsNullOrWhiteSpace(q.Value)) + requiredDocs.Count(d => d.Uploaded);
@@ -570,7 +585,74 @@ public sealed class CaseDesk
             changes.Select(item => new ChangeItem(item.Id, item.TargetKey, item.Note, item.Status, item.Response)).ToArray(),
             messages.Select(item => new MessageItem(item.AuthorName, item.Body, item.CreatedAt, item.AuthorUserId == _tenant.UserId)).ToArray(),
             suggestions,
-            CatalogueRules.Project(release, row.Program, answers, docs).Select(form => form.FormCode).ToArray());
+            GistRules.FromAnswers(row.Program, answers, day, phase.ToString(), CatalogueRules.Missing(interview)),
+            reviewerGist,
+            FormRules.Progress(release, row.Program, answers, representative, represented, day));
+    }
+
+    public async Task<IReadOnlyList<FieldPlan>?> PlansAsync(Guid caseId, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return null;
+        var release = await ReleaseAsync(row.ReleaseHash, ct);
+        if (release is null)
+            return null;
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        var answers = await AnswerMap(caseId, ct);
+        var representative = await RepresentativeMap(ct);
+        var represented = await Represents(ct);
+        var plans = new List<FieldPlan>();
+        foreach (var form in FormRules.Progress(release, row.Program, answers, representative, represented, day))
+        {
+            var plan = FormRules.Plan(release, row.Program, form.Code, answers, representative, represented, day);
+            if (plan is not null)
+                plans.Add(plan);
+        }
+
+        await LogAsync(caseId, "field-plan", ct);
+        await _db.SaveChangesAsync(ct);
+        return plans;
+    }
+
+    private async Task<Dictionary<string, string>> RepresentativeMap(CancellationToken ct)
+    {
+        var tenant = await _db.Tenants.AsNoTracking().FirstAsync(item => item.Id == _tenant.TenantId, ct);
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        void put(string key, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                map[key] = value.Trim();
+        }
+
+        put("representative.name", tenant.RepName);
+        put("representative.membership_id", tenant.RepMembershipId);
+        put("representative.body", tenant.RepBody);
+        put("representative.email", tenant.RepEmail);
+        put("representative.phone", tenant.RepPhone);
+        put("representative.fee", tenant.RepFee);
+        return map;
+    }
+
+    private async Task<bool> Represents(CancellationToken ct)
+    {
+        var tenant = await _db.Tenants.AsNoTracking().FirstAsync(item => item.Id == _tenant.TenantId, ct);
+        return tenant.RepresentsApplicants;
+    }
+
+    private (Suggestion[] Suggestions, ClientGist? Gist) ReadRun(string json)
+    {
+        if (json.TrimStart().StartsWith('['))
+            return (JsonSerializer.Deserialize<Suggestion[]>(json, JsonOptions) ?? Array.Empty<Suggestion>(), null);
+        var log = JsonSerializer.Deserialize<ReviewLog>(json, JsonOptions);
+        return (log?.Suggestions ?? Array.Empty<Suggestion>(), log?.Gist);
+    }
+
+    private sealed class ReviewLog
+    {
+        public Suggestion[]? Suggestions { get; set; }
+        public ClientGist? Gist { get; set; }
     }
 
     private static ReviewPacket Packet(CaseRecord row, CaseFile file)
