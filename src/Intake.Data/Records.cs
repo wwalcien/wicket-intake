@@ -84,7 +84,25 @@ public sealed class DocumentRecord : ITenantOwned
     public string DisplayName { get; set; } = "";
     public string ContentType { get; set; } = "";
     public long Size { get; set; }
+    public bool Locked { get; set; }
     public DateTimeOffset UploadedAt { get; set; }
+}
+
+public sealed class DocumentVersionRecord : ITenantOwned
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CaseId { get; set; }
+    public Guid DocumentId { get; set; }
+    public string RequirementKey { get; set; } = "";
+    public string BlobName { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+    public string ContentType { get; set; } = "";
+    public long Size { get; set; }
+    public Guid UploadedByUserId { get; set; }
+    public string UploadedByName { get; set; } = "";
+    public DateTimeOffset UploadedAt { get; set; }
+    public bool IsCurrent { get; set; }
 }
 
 public sealed class ChangeRequestRecord : ITenantOwned

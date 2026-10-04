@@ -238,15 +238,17 @@ Auth is ASP.NET Core Identity with TOTP for staff. RFC 6238, SHA-1, 30 seconds, 
 
 Entra External ID is the later option if Web wants Microsoft to host the directory. This slice uses Identity because the app has to run with no Entra tenant and no client secret. The user store is real. Demo passwords are demo data.
 
-Uploads are untrusted. The desk sniffs PDF, JPEG, and PNG magic bytes, rejects everything else including HEIC, and stops at 10 MB. The display name is a sanitized basename. The blob name is `{tenant}/{case}/{document}` and contains no filename. The container is private. A download is a five-minute read SAS, and the desk writes an access event first.
+Uploads are untrusted. The desk sniffs PDF, JPEG, and PNG magic bytes, rejects everything else including HEIC, and stops at 10 MB. The display name is a sanitized basename. Each version is its own blob, `{tenant}/{case}/{version}`, with no filename in the name. The container is private and is created if it is missing. A download is a five-minute read SAS. A connection string uses an account SAS. `Blob:AccountUrl` with no connection string uses the managed identity and a user-delegation SAS. An empty configuration keeps the in-memory store.
 
-Access to a case is logged on view, export, download, accept, erase, field-plan, and a change of family form (`family-form:5645` or `family-form:5707`). Consent is a row with the policy version, collected before an applicant account is created. The applicant also records IMM 5476 consent and a signature date on the file.
+Replace uploads a new current version and keeps the earlier ones. The access log records `replace:{key}`. The professional sees uploader, time, and size for every version. The applicant sees only the current file. Replacing removes review suggestions that cite that document until the next review run. A professional can accept a document, which locks it. The applicant cannot replace a locked document unless that slot has an open change request, or the professional reopens it. The professional can still replace it.
+
+Access to a case is logged on view, export, download, accept, erase, field-plan, a change of family form (`family-form:5645` or `family-form:5707`), document replace, and document lock or reopen. Consent is a row with the policy version, collected before an applicant account is created. The applicant also records IMM 5476 consent and a signature date on the file.
 
 Retention defaults to 24 months on the tenant. Erase is firm-admin only, and only after the file is accepted or withdrawn. It deletes answers, documents and blobs, messages, change requests, and AI runs. It clears the name and email, sets `ErasedAt`, and keeps the case row and the access log.
 
 PIPEDA is the current duty. The Australian Privacy Act is the same shape once a tenant's region is Australia East. Data for that tenant lives in the Australia East deployment, not in the Canada database. TLS is required on every Azure service in the template. SQL and storage encrypt at rest by platform default. The local demo uses `Encrypt=True` against the Docker SQL instance.
 
-Development shows the current TOTP code when `Demo:ShowMfaCode` is true. Production config leaves that false. No secret belongs in the repo. The Azurite key in `appsettings.Development.json` is the public Azurite well-known key.
+Development shows the current TOTP code when `Demo:ShowMfaCode` is true. Production config leaves that false. No secret belongs in the repo. Development blob storage is `UseDevelopmentStorage=true`, which selects the Azurite emulator account.
 
 ## Azure topology
 
@@ -261,7 +263,7 @@ Internet
        -> Application Insights on a Log Analytics workspace
 ```
 
-The web app's SQL setting is `Authentication=Active Directory Default`. No SQL password is stored. Blob access for production should move to the same identity. Until that code lands, the blob connection string is a Key Vault reference, not a file in git.
+The web app's SQL setting is `Authentication=Active Directory Default`. No SQL password is stored. Production blob access is `Blob__AccountUrl` plus the app identity (`AZURE_CLIENT_ID` for the user-assigned identity). The Bicep grants that identity Storage Blob Data Contributor on the account. Local Azurite uses `Blob__ConnectionString=UseDevelopmentStorage=true`.
 
 `infra/sql/rls.sql` is applied by a non-owner login after the schema exists. `infra/sql/identity.sql` creates the contained user for the web app's managed identity.
 

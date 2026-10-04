@@ -143,20 +143,25 @@ else
                                 <p>@ask.Note</p>
                             </div>
                         }
-                        @if (file.CanEdit)
+                        @if (file.CanEdit && (!field.Locked || ask is not null))
                         {
+                            var verb = field.FileName is null ? "Upload" : "Replace";
                             <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
                                 <input type="hidden" name="requirementKey" value="@field.Key" />
                                 <label for="cam-@field.Key">Take a photo</label>
                                 <input id="cam-@field.Key" type="file" name="file" accept="image/*" capture="environment" />
-                                <button type="submit">Upload photo</button>
+                                <button type="submit">@verb photo</button>
                             </form>
                             <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
                                 <input type="hidden" name="requirementKey" value="@field.Key" />
                                 <label for="file-@field.Key">Or choose a PDF, JPEG, or PNG</label>
                                 <input id="file-@field.Key" type="file" name="file" accept="image/jpeg,image/png,application/pdf" />
-                                <button type="submit">Upload file</button>
+                                <button type="submit">@verb</button>
                             </form>
+                        }
+                        else if (field.Locked)
+                        {
+                            <p class="meta">The firm has accepted this document.</p>
                         }
                     </div>
                 }

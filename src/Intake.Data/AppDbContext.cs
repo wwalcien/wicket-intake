@@ -19,6 +19,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<CaseRecord> Cases => Set<CaseRecord>();
     public DbSet<AnswerRecord> Answers => Set<AnswerRecord>();
     public DbSet<DocumentRecord> Documents => Set<DocumentRecord>();
+    public DbSet<DocumentVersionRecord> DocumentVersions => Set<DocumentVersionRecord>();
     public DbSet<ChangeRequestRecord> ChangeRequests => Set<ChangeRequestRecord>();
     public DbSet<MessageRecord> Messages => Set<MessageRecord>();
     public DbSet<AiRunRecord> AiRuns => Set<AiRunRecord>();
@@ -43,6 +44,12 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         builder.Entity<CaseRecord>().HasIndex(c => new { c.TenantId, c.Phase });
         builder.Entity<AnswerRecord>().HasIndex(a => new { a.CaseId, a.Key }).IsUnique();
         builder.Entity<DocumentRecord>().HasIndex(d => new { d.CaseId, d.RequirementKey }).IsUnique();
+        builder.Entity<DocumentVersionRecord>().Property(v => v.RequirementKey).HasMaxLength(200);
+        builder.Entity<DocumentVersionRecord>().Property(v => v.BlobName).HasMaxLength(400);
+        builder.Entity<DocumentVersionRecord>().Property(v => v.DisplayName).HasMaxLength(200);
+        builder.Entity<DocumentVersionRecord>().Property(v => v.ContentType).HasMaxLength(100);
+        builder.Entity<DocumentVersionRecord>().Property(v => v.UploadedByName).HasMaxLength(200);
+        builder.Entity<DocumentVersionRecord>().HasIndex(v => new { v.CaseId, v.RequirementKey });
         builder.Entity<InviteRecord>().HasIndex(i => i.Token).IsUnique();
         builder.Entity<ReleaseRecord>().HasKey(r => r.Hash);
         builder.Entity<WatchRecord>().HasIndex(w => w.Url).IsUnique();
@@ -51,6 +58,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         builder.Entity<CaseRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         builder.Entity<AnswerRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         builder.Entity<DocumentRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
+        builder.Entity<DocumentVersionRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         builder.Entity<ChangeRequestRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         builder.Entity<MessageRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         builder.Entity<AiRunRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);

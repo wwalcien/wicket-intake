@@ -122,11 +122,42 @@ public class CaseModel : PageModel
         return File(System.Text.Encoding.UTF8.GetBytes(file.Value.Body), file.Value.ContentType, file.Value.FileName);
     }
 
-    public async Task<IActionResult> OnGetDocument(string slug, Guid id, Guid docId)
+    public async Task<IActionResult> OnPostReplace(string slug, Guid id, string requirementKey, IFormFile? file)
     {
         if (!Staff())
             return RedirectToPage("Login", new { slug });
-        var link = await _desk.DownloadAsync(id, docId);
+        if (file is null)
+        {
+            Notice = "Choose a file first.";
+            Opened = await _desk.OpenAsync(id);
+            return Page();
+        }
+
+        await using var stream = new MemoryStream();
+        await file.CopyToAsync(stream);
+        var error = await _desk.UploadAsync(id, requirementKey, file.FileName, stream.ToArray());
+        Notice = error ?? "Document saved. Earlier versions stay on the file.";
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostLock(string slug, Guid id, string requirementKey, bool locked)
+    {
+        if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin))
+            return RedirectToPage("Login", new { slug });
+        var error = await _desk.SetDocumentLockAsync(id, requirementKey, locked);
+        Notice = error ?? (locked ? "Document accepted. The applicant cannot replace it." : "Document reopened.");
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnGetDocument(string slug, Guid id, Guid docId, Guid? copy)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        var link = copy is null
+            ? await _desk.DownloadAsync(id, docId)
+            : await _desk.DownloadVersionAsync(id, copy.Value);
         if (link is null)
             return NotFound();
         return Redirect(link.ToString());

@@ -18,7 +18,8 @@ public sealed record ApplicantField(
     string? Value,
     IReadOnlyList<string> Options,
     bool Document,
-    string? FileName);
+    string? FileName,
+    bool Locked = false);
 
 public sealed record ApplicantAsk(Guid Id, string Key, string Note);
 
@@ -61,7 +62,8 @@ public static class ApplicantBoard
         IReadOnlyList<AskedQuestion> questions,
         IReadOnlyList<AskedDocument> documents,
         IReadOnlyList<StoredName> files,
-        IReadOnlyList<ApplicantChange> changes)
+        IReadOnlyList<ApplicantChange> changes,
+        IReadOnlyDictionary<string, bool>? lockedDocuments = null)
     {
         var open = changes.Where(item => item.Status == "Open").ToArray();
         var claimed = new HashSet<string>(StringComparer.Ordinal);
@@ -74,7 +76,8 @@ public static class ApplicantBoard
                 foreach (var document in documents.OrderBy(item => item.Order))
                 {
                     var stored = files.FirstOrDefault(item => item.Key == document.Key);
-                    fields.Add(new ApplicantField(document.Key, document.Prompt, AnswerKind.Text, document.Required, document.Uploaded ? document.Key : null, Array.Empty<string>(), true, stored?.Name));
+                    var locked = lockedDocuments is not null && lockedDocuments.TryGetValue(document.Key, out var isLocked) && isLocked;
+                    fields.Add(new ApplicantField(document.Key, document.Prompt, AnswerKind.Text, document.Required, document.Uploaded ? document.Key : null, Array.Empty<string>(), true, stored?.Name, locked));
                 }
             }
             else

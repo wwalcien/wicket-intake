@@ -136,6 +136,7 @@ public class FormModel : PageModel
             file.Questions,
             file.Documents,
             file.Files.Select(item => new StoredName(item.Key, item.DisplayName)).ToArray(),
-            file.Changes.Select(item => new ApplicantChange(item.Id, item.TargetKey, item.Note, item.Status)).ToArray());
+            file.Changes.Select(item => new ApplicantChange(item.Id, item.TargetKey, item.Note, item.Status)).ToArray(),
+            file.Files.ToDictionary(item => item.Key, item => item.Locked));
     }
 }

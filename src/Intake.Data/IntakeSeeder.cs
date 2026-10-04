@@ -213,6 +213,39 @@ public static class IntakeSeeder
             cancellationToken);
     }
 
+    public static async Task PatchDocumentsAsync(AppDbContext db, CancellationToken cancellationToken = default)
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            IF COL_LENGTH('Documents', 'Locked') IS NULL
+                ALTER TABLE Documents ADD Locked bit NOT NULL CONSTRAINT DF_Documents_Locked DEFAULT 0;
+            IF OBJECT_ID('DocumentVersions', 'U') IS NULL
+            CREATE TABLE DocumentVersions (
+                Id uniqueidentifier NOT NULL CONSTRAINT PK_DocumentVersions PRIMARY KEY,
+                TenantId uniqueidentifier NOT NULL,
+                CaseId uniqueidentifier NOT NULL,
+                DocumentId uniqueidentifier NOT NULL,
+                RequirementKey nvarchar(200) NOT NULL,
+                BlobName nvarchar(400) NOT NULL,
+                DisplayName nvarchar(200) NOT NULL,
+                ContentType nvarchar(100) NOT NULL,
+                Size bigint NOT NULL,
+                UploadedByUserId uniqueidentifier NOT NULL,
+                UploadedByName nvarchar(200) NOT NULL,
+                UploadedAt datetimeoffset NOT NULL,
+                IsCurrent bit NOT NULL
+            );
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_DocumentVersions_CaseId_RequirementKey' AND object_id = OBJECT_ID('DocumentVersions'))
+                CREATE INDEX IX_DocumentVersions_CaseId_RequirementKey ON DocumentVersions (CaseId, RequirementKey);
+            INSERT INTO DocumentVersions (Id, TenantId, CaseId, DocumentId, RequirementKey, BlobName, DisplayName, ContentType, Size, UploadedByUserId, UploadedByName, UploadedAt, IsCurrent)
+            SELECT NEWID(), d.TenantId, d.CaseId, d.Id, LEFT(d.RequirementKey, 200), LEFT(d.BlobName, 400), LEFT(d.DisplayName, 200), LEFT(d.ContentType, 100), d.Size, c.ApplicantUserId, LEFT(c.ApplicantName, 200), d.UploadedAt, 1
+            FROM Documents d
+            INNER JOIN Cases c ON c.Id = d.CaseId
+            WHERE NOT EXISTS (SELECT 1 FROM DocumentVersions v WHERE v.DocumentId = d.Id);
+            """,
+            cancellationToken);
+    }
+
     private static CaseRecord Case(Guid id, string program, string hash, CasePhase phase, string name, string email, DateTimeOffset created, string familyForm)
     {
         return new CaseRecord

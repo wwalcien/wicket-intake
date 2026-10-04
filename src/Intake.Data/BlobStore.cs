@@ -1,3 +1,4 @@
+using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
@@ -6,40 +7,81 @@ namespace Intake.Data;
 
 public interface IBlobStore
 {
+    Task EnsureAsync(CancellationToken cancellationToken);
     Task SaveAsync(string blobName, byte[] content, string contentType, CancellationToken cancellationToken);
-    Uri ReadLink(string blobName, TimeSpan lifetime);
+    Task<Uri> ReadLinkAsync(string blobName, TimeSpan lifetime, CancellationToken cancellationToken);
     Task DeleteAsync(string blobName, CancellationToken cancellationToken);
+}
+
+public static class BlobStores
+{
+    public static IBlobStore Create(string? connectionString, string? accountUrl, string? container)
+    {
+        var name = string.IsNullOrWhiteSpace(container) ? "intake" : container.Trim();
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            return new AzureBlobStore(new BlobServiceClient(connectionString.Trim()), name);
+        if (!string.IsNullOrWhiteSpace(accountUrl))
+            return new AzureBlobStore(new BlobServiceClient(new Uri(accountUrl.Trim()), new DefaultAzureCredential()), name);
+        return new MemoryBlobStore();
+    }
 }
 
 public sealed class AzureBlobStore : IBlobStore
 {
+    private readonly BlobServiceClient _service;
     private readonly BlobContainerClient _container;
 
-    public AzureBlobStore(BlobContainerClient container)
+    public AzureBlobStore(BlobServiceClient service, string container)
     {
-        _container = container;
+        _service = service;
+        _container = service.GetBlobContainerClient(container);
+    }
+
+    public async Task EnsureAsync(CancellationToken cancellationToken)
+    {
+        await _container.CreateIfNotExistsAsync(PublicAccessType.None, cancellationToken: cancellationToken);
     }
 
     public async Task SaveAsync(string blobName, byte[] content, string contentType, CancellationToken cancellationToken)
     {
-        await _container.CreateIfNotExistsAsync(PublicAccessType.None, cancellationToken: cancellationToken);
+        await EnsureAsync(cancellationToken);
         var blob = _container.GetBlobClient(blobName);
         await using var stream = new MemoryStream(content);
-        await blob.UploadAsync(stream, new BlobHttpHeaders { ContentType = contentType }, cancellationToken: cancellationToken);
+        await blob.UploadAsync(stream, new BlobUploadOptions
+        {
+            HttpHeaders = new BlobHttpHeaders { ContentType = contentType }
+        }, cancellationToken);
     }
 
-    public Uri ReadLink(string blobName, TimeSpan lifetime)
+    public async Task<Uri> ReadLinkAsync(string blobName, TimeSpan lifetime, CancellationToken cancellationToken)
     {
         var blob = _container.GetBlobClient(blobName);
-        var builder = new BlobSasBuilder
+        var expires = DateTimeOffset.UtcNow.Add(lifetime);
+        if (blob.CanGenerateSasUri)
+        {
+            var builder = new BlobSasBuilder
+            {
+                BlobContainerName = _container.Name,
+                BlobName = blobName,
+                Resource = "b",
+                ExpiresOn = expires
+            };
+            builder.SetPermissions(BlobSasPermissions.Read);
+            return blob.GenerateSasUri(builder);
+        }
+
+        var key = await _service.GetUserDelegationKeyAsync(DateTimeOffset.UtcNow.AddMinutes(-5), expires, cancellationToken);
+        var user = new BlobSasBuilder
         {
             BlobContainerName = _container.Name,
             BlobName = blobName,
             Resource = "b",
-            ExpiresOn = DateTimeOffset.UtcNow.Add(lifetime)
+            StartsOn = DateTimeOffset.UtcNow.AddMinutes(-5),
+            ExpiresOn = expires
         };
-        builder.SetPermissions(BlobSasPermissions.Read);
-        return blob.GenerateSasUri(builder);
+        user.SetPermissions(BlobSasPermissions.Read);
+        var sas = user.ToSasQueryParameters(key, _service.AccountName);
+        return new UriBuilder(blob.Uri) { Query = sas.ToString() }.Uri;
     }
 
     public async Task DeleteAsync(string blobName, CancellationToken cancellationToken)
@@ -52,13 +94,18 @@ public sealed class MemoryBlobStore : IBlobStore
 {
     public Dictionary<string, byte[]> Files { get; } = new(StringComparer.Ordinal);
 
+    public Task EnsureAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
     public Task SaveAsync(string blobName, byte[] content, string contentType, CancellationToken cancellationToken)
     {
         Files[blobName] = content;
         return Task.CompletedTask;
     }
 
-    public Uri ReadLink(string blobName, TimeSpan lifetime) => new("https://blobs.invalid/" + blobName);
+    public Task<Uri> ReadLinkAsync(string blobName, TimeSpan lifetime, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(new Uri("https://blobs.invalid/" + blobName));
+    }
 
     public Task DeleteAsync(string blobName, CancellationToken cancellationToken)
     {

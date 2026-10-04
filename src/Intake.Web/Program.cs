@@ -1,4 +1,3 @@
-using Azure.Storage.Blobs;
 using Intake.Data;
 using Intake.Rules;
 using Microsoft.AspNetCore.Identity;
@@ -40,12 +39,10 @@ builder.Services.AddHttpClient("sources", client => client.Timeout = TimeSpan.Fr
 builder.Services.AddHostedService<WatchHostedService>();
 builder.Services.AddRazorPages();
 
-var blobConnection = builder.Configuration["Blob:ConnectionString"];
-var containerName = builder.Configuration["Blob:Container"] ?? "intake";
-if (string.IsNullOrWhiteSpace(blobConnection))
-    builder.Services.AddSingleton<IBlobStore>(new MemoryBlobStore());
-else
-    builder.Services.AddSingleton<IBlobStore>(new AzureBlobStore(new BlobContainerClient(blobConnection, containerName)));
+builder.Services.AddSingleton(BlobStores.Create(
+    builder.Configuration["Blob:ConnectionString"],
+    builder.Configuration["Blob:AccountUrl"],
+    builder.Configuration["Blob:Container"]));
 
 builder.Services.AddSingleton<ICaseReviewer>(_ =>
 {
@@ -77,8 +74,10 @@ using (var scope = app.Services.CreateScope())
     await db.Database.EnsureCreatedAsync();
     var catalogue = FindCatalogue(app);
     await IntakeSeeder.PatchFamilyFormAsync(db);
+    await IntakeSeeder.PatchDocumentsAsync(db);
     await IntakeSeeder.SeedAsync(scope.ServiceProvider, catalogue);
     await IntakeSeeder.PublishCurrentAsync(db, catalogue, repinOpenCases: app.Environment.IsDevelopment());
+    await scope.ServiceProvider.GetRequiredService<IBlobStore>().EnsureAsync(CancellationToken.None);
 }
 
 app.Run();

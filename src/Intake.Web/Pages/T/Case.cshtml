@@ -275,6 +275,62 @@ else
                         </form>
                     }
                 }
+                else if (card.Id == "documents")
+                {
+                    string Bytes(long size) => size < 1024 ? size + " bytes" : (size / 1024.0).ToString("0.#") + " KB";
+                    <p class="meta">Replace keeps the earlier file. You see every version. The applicant sees only the current one.</p>
+                    @foreach (var doc in file.Documents)
+                    {
+                        var copies = file.History.Where(item => item.Key == doc.Key).OrderByDescending(item => item.UploadedAt).ToArray();
+                        var current = copies.FirstOrDefault(item => item.Current);
+                        var slot = file.Files.FirstOrDefault(item => item.Key == doc.Key);
+                        var locked = slot?.Locked == true;
+                        <article class="doc-slot">
+                            <h3>@doc.Prompt</h3>
+                            @if (current is null)
+                            {
+                                <p class="answer blank">Not uploaded</p>
+                            }
+                            else
+                            {
+                                <p class="meta">@(locked ? "Accepted" : "Open")</p>
+                                <ul class="version-list">
+                                    @foreach (var copy in copies)
+                                    {
+                                        <li class="@(copy.Current ? "current" : "")">
+                                            @if (slot is not null)
+                                            {
+                                                <a asp-page-handler="Document" asp-route-docId="@slot.Id" asp-route-copy="@copy.Id">@copy.DisplayName</a>
+                                            }
+                                            else
+                                            {
+                                                @copy.DisplayName
+                                            }
+                                            <span class="meta">@(copy.Current ? "Current" : "Earlier"). @copy.UploadedBy. @copy.UploadedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC. @Bytes(copy.Size).</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            @if (file.CanEdit)
+                            {
+                                <form method="post" enctype="multipart/form-data" asp-page-handler="Replace">
+                                    <input type="hidden" name="requirementKey" value="@doc.Key" />
+                                    <label for="replace-@doc.Key">PDF, JPEG, or PNG</label>
+                                    <input id="replace-@doc.Key" type="file" name="file" accept="image/jpeg,image/png,application/pdf" />
+                                    <button type="submit">@(current is null ? "Upload" : "Replace")</button>
+                                </form>
+                            }
+                            @if (file.CanLockDocuments && slot is not null)
+                            {
+                                <form method="post" asp-page-handler="Lock">
+                                    <input type="hidden" name="requirementKey" value="@doc.Key" />
+                                    <input type="hidden" name="locked" value="@(locked ? "false" : "true")" />
+                                    <button type="submit" class="secondary">@(locked ? "Reopen" : "Accept this document")</button>
+                                </form>
+                            }
+                        </article>
+                    }
+                }
                 else if (card.Fields.Count == 0)
                 {
                     <p>Nothing in this catalogue sits in this section yet.</p>

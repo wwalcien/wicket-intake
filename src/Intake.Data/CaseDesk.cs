@@ -8,7 +8,9 @@ namespace Intake.Data;
 
 public sealed record CaseCard(Guid Id, string Program, string Phase, string ApplicantName, int Missing, string? TopSeverity, int OpenRequests);
 
-public sealed record StoredDoc(Guid Id, string Key, string DisplayName);
+public sealed record StoredDoc(Guid Id, string Key, string DisplayName, bool Locked);
+
+public sealed record DocumentCopy(Guid Id, string Key, string DisplayName, long Size, string UploadedBy, DateTimeOffset UploadedAt, bool Current);
 
 public sealed record ChangeItem(Guid Id, string TargetKey, string Note, string Status, string? Response);
 
@@ -34,6 +36,7 @@ public sealed record CaseFile(
     IReadOnlyList<AskedQuestion> Questions,
     IReadOnlyList<AskedDocument> Documents,
     IReadOnlyList<StoredDoc> Files,
+    IReadOnlyList<DocumentCopy> History,
     IReadOnlyList<ChangeItem> Changes,
     IReadOnlyList<MessageItem> Messages,
     IReadOnlyList<Suggestion> Suggestions,
@@ -42,6 +45,7 @@ public sealed record CaseFile(
     IReadOnlyList<FormProgress> Forms,
     string FamilyForm,
     bool CanSetFamilyForm,
+    bool CanLockDocuments,
     CaseBoard Board);
 
 public sealed record ReviewOutcome(bool Ran, string Message, IReadOnlyList<Suggestion> Suggestions);
@@ -255,33 +259,67 @@ public sealed class CaseDesk
         if (file.Documents.All(doc => doc.Key != requirementKey))
             return "That document is not on the checklist.";
         var existing = await _db.Documents.FirstOrDefaultAsync(doc => doc.CaseId == caseId && doc.RequirementKey == requirementKey, ct);
-        var id = existing?.Id ?? Guid.NewGuid();
-        var blobName = _tenant.CaseTenantId.ToString("N") + "/" + caseId.ToString("N") + "/" + id.ToString("N");
+        var applicant = _tenant.Role == FirmRole.Applicant;
+        if (existing is not null)
+        {
+            var openChange = await _db.ChangeRequests.AnyAsync(
+                item => item.CaseId == caseId && item.TargetKey == requirementKey && item.Status == "Open", ct);
+            if (!DocumentRules.ApplicantMayReplace(existing.Locked, openChange, applicant))
+                return "The firm has accepted this document. They can reopen it, or ask for a change.";
+        }
+
+        var actorId = _tenant.UserId ?? Guid.Empty;
+        var actor = await _users.FindByIdAsync(actorId.ToString());
+        var actorName = string.IsNullOrWhiteSpace(actor?.DisplayName) ? "Member" : actor!.DisplayName.Trim();
+        var now = DateTimeOffset.UtcNow;
+        var versionId = Guid.NewGuid();
+        var blobName = _tenant.CaseTenantId.ToString("N") + "/" + caseId.ToString("N") + "/" + versionId.ToString("N");
         await _blobs.SaveAsync(blobName, content, accepted.ContentType, ct);
+        var documentId = existing?.Id ?? Guid.NewGuid();
         if (existing is null)
         {
             _db.Documents.Add(new DocumentRecord
             {
-                Id = id,
+                Id = documentId,
                 CaseId = caseId,
                 RequirementKey = requirementKey,
                 BlobName = blobName,
                 DisplayName = accepted.DisplayName,
                 ContentType = accepted.ContentType,
                 Size = content.Length,
-                UploadedAt = DateTimeOffset.UtcNow
+                UploadedAt = now
             });
         }
         else
         {
+            var prior = await _db.DocumentVersions.Where(item => item.DocumentId == existing.Id && item.IsCurrent).ToListAsync(ct);
+            foreach (var item in prior)
+                item.IsCurrent = false;
             existing.BlobName = blobName;
             existing.DisplayName = accepted.DisplayName;
             existing.ContentType = accepted.ContentType;
             existing.Size = content.Length;
-            existing.UploadedAt = DateTimeOffset.UtcNow;
+            existing.UploadedAt = now;
         }
-        row.UpdatedAt = DateTimeOffset.UtcNow;
-        await LogAsync(caseId, "upload", ct);
+
+        _db.DocumentVersions.Add(new DocumentVersionRecord
+        {
+            Id = versionId,
+            CaseId = caseId,
+            DocumentId = documentId,
+            RequirementKey = requirementKey,
+            BlobName = blobName,
+            DisplayName = accepted.DisplayName,
+            ContentType = accepted.ContentType,
+            Size = content.Length,
+            UploadedByUserId = actorId,
+            UploadedByName = actorName,
+            UploadedAt = now,
+            IsCurrent = true
+        });
+        row.UpdatedAt = now;
+        await ClearDocumentFlagsAsync(caseId, requirementKey, ct);
+        await LogAsync(caseId, existing is null ? "upload" : "replace:" + requirementKey, ct);
         await _db.SaveChangesAsync(ct);
         return null;
     }
@@ -297,7 +335,41 @@ public sealed class CaseDesk
             return null;
         await LogAsync(caseId, "download", ct);
         await _db.SaveChangesAsync(ct);
-        return _blobs.ReadLink(doc.BlobName, TimeSpan.FromMinutes(5));
+        return await _blobs.ReadLinkAsync(doc.BlobName, TimeSpan.FromMinutes(5), ct);
+    }
+
+    public async Task<Uri?> DownloadVersionAsync(Guid caseId, Guid versionId, CancellationToken ct = default)
+    {
+        RequireMember();
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return null;
+        var version = await _db.DocumentVersions.FirstOrDefaultAsync(item => item.Id == versionId && item.CaseId == caseId, ct);
+        if (version is null)
+            return null;
+        if (_tenant.Role == FirmRole.Applicant && !version.IsCurrent)
+            return null;
+        await LogAsync(caseId, "download", ct);
+        await _db.SaveChangesAsync(ct);
+        return await _blobs.ReadLinkAsync(version.BlobName, TimeSpan.FromMinutes(5), ct);
+    }
+
+    public async Task<string?> SetDocumentLockAsync(Guid caseId, string requirementKey, bool locked, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin);
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return "That file was not found.";
+        var doc = await _db.Documents.FirstOrDefaultAsync(item => item.CaseId == caseId && item.RequirementKey == requirementKey, ct);
+        if (doc is null)
+            return "Upload a file before locking it.";
+        if (doc.Locked == locked)
+            return null;
+        doc.Locked = locked;
+        row.UpdatedAt = DateTimeOffset.UtcNow;
+        await LogAsync(caseId, (locked ? "lock-document:" : "reopen-document:") + requirementKey, ct);
+        await _db.SaveChangesAsync(ct);
+        return null;
     }
 
     public async Task<string?> MessageAsync(Guid caseId, string body, CancellationToken ct = default)
@@ -362,8 +434,19 @@ public sealed class CaseDesk
         if (row.Phase is not (CasePhase.Accepted or CasePhase.Withdrawn))
             return "Erase a file after it is accepted or withdrawn.";
         var docs = await _db.Documents.Where(doc => doc.CaseId == caseId).ToListAsync(ct);
+        var versions = await _db.DocumentVersions.Where(item => item.CaseId == caseId).ToListAsync(ct);
+        var removed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var version in versions)
+        {
+            if (removed.Add(version.BlobName))
+                await _blobs.DeleteAsync(version.BlobName, ct);
+        }
         foreach (var doc in docs)
-            await _blobs.DeleteAsync(doc.BlobName, ct);
+        {
+            if (removed.Add(doc.BlobName))
+                await _blobs.DeleteAsync(doc.BlobName, ct);
+        }
+        _db.DocumentVersions.RemoveRange(versions);
         _db.Documents.RemoveRange(docs);
         _db.Answers.RemoveRange(await _db.Answers.Where(a => a.CaseId == caseId).ToListAsync(ct));
         _db.Messages.RemoveRange(await _db.Messages.Where(m => m.CaseId == caseId).ToListAsync(ct));
@@ -575,6 +658,7 @@ public sealed class CaseDesk
         var answers = await AnswerMap(row.Id, ct);
         var docs = await DocKeys(row.Id, ct);
         var stored = await _db.Documents.AsNoTracking().Where(d => d.CaseId == row.Id).ToListAsync(ct);
+        var versions = await _db.DocumentVersions.AsNoTracking().Where(v => v.CaseId == row.Id).OrderByDescending(v => v.UploadedAt).ToListAsync(ct);
         var represented = await Represents(ct);
         var representative = await RepresentativeMap(ct);
         var day = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -613,7 +697,8 @@ public sealed class CaseDesk
             role == FirmRole.FirmAdmin && phase is CasePhase.Accepted or CasePhase.Withdrawn && row.ErasedAt is null,
             interview.Questions,
             interview.Documents,
-            stored.Select(doc => new StoredDoc(doc.Id, doc.RequirementKey, doc.DisplayName)).ToArray(),
+            stored.Select(doc => new StoredDoc(doc.Id, doc.RequirementKey, doc.DisplayName, doc.Locked)).ToArray(),
+            versions.Select(item => new DocumentCopy(item.Id, item.RequirementKey, item.DisplayName, item.Size, item.UploadedByName, item.UploadedAt, item.IsCurrent)).ToArray(),
             changes.Select(item => new ChangeItem(item.Id, item.TargetKey, item.Note, item.Status, item.Response)).ToArray(),
             messages.Select(item => new MessageItem(item.AuthorName, item.Body, item.CreatedAt, item.AuthorUserId == _tenant.UserId)).ToArray(),
             suggestions,
@@ -621,6 +706,7 @@ public sealed class CaseDesk
             reviewerGist,
             forms,
             FamilyForms.Normalize(row.FamilyForm),
+            role is FirmRole.Professional or FirmRole.FirmAdmin,
             role is FirmRole.Professional or FirmRole.FirmAdmin,
             BoardRules.Build(
                 interview.Questions,
@@ -765,6 +851,18 @@ public sealed class CaseDesk
     {
         var row = await _db.Releases.AsNoTracking().FirstOrDefaultAsync(item => item.Hash == hash, ct);
         return row is null ? null : ReleaseCodec.Parse(row.Json);
+    }
+
+    private async Task ClearDocumentFlagsAsync(Guid caseId, string key, CancellationToken ct)
+    {
+        var run = await _db.AiRuns.Where(item => item.CaseId == caseId).OrderByDescending(item => item.CreatedAt).FirstOrDefaultAsync(ct);
+        if (run is null)
+            return;
+        var (suggestions, gist) = ReadRun(run.OutputJson);
+        var cleared = DocumentRules.WithoutDocument(suggestions, key);
+        if (cleared.Sum(item => item.Citations.Count) == suggestions.Sum(item => item.Citations.Count))
+            return;
+        run.OutputJson = JsonSerializer.Serialize(new ReviewLog { Suggestions = cleared.ToArray(), Gist = gist }, JsonOptions);
     }
 
     private async Task LogAsync(Guid caseId, string action, CancellationToken ct)

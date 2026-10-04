@@ -177,6 +177,10 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
           value: 'false'
         }
         {
+          name: 'Blob__AccountUrl'
+          value: 'https://${storage.name}.blob.${environment().suffixes.storage}'
+        }
+        {
           name: 'Blob__Container'
           value: 'intake'
         }

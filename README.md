@@ -19,7 +19,26 @@ Open http://127.0.0.1:47231.
 
 SQL Server listens on port 14333. Azurite listens on port 10000. The app creates the `intake` database on startup. Schema creation is `EnsureCreated`, not a migration.
 
-The password in `appsettings.Development.json` and in `docker-compose.yml` is a local demo password. Do not reuse it. Production reads `ConnectionStrings__Regional` and `Blob__ConnectionString` from the environment or from Key Vault.
+The password in `appsettings.Development.json` and in `docker-compose.yml` is a local demo password. Do not reuse it. Production reads `ConnectionStrings__Regional` from the environment or from Key Vault.
+
+## Blob storage
+
+Files go to Azure Blob Storage when it is configured, and to an in-memory store when it is not. The container is created on startup if it is missing. Each upload is a new blob name, so a replace leaves the earlier bytes in place.
+
+| Key | Environment variable | What it does |
+| --- | --- | --- |
+| `Blob:ConnectionString` | `Blob__ConnectionString` | Account connection string. This wins when it is set. |
+| `Blob:AccountUrl` | `Blob__AccountUrl` | Blob service URL, such as `https://<account>.blob.core.windows.net`. Used with `DefaultAzureCredential` when the connection string is empty. Set `AZURE_CLIENT_ID` for a user-assigned identity. |
+| `Blob:Container` | `Blob__Container` | Container name. Defaults to `intake`. |
+
+Azurite on the default host:
+
+```bash
+Blob__ConnectionString=UseDevelopmentStorage=true
+Blob__Container=intake
+```
+
+`UseDevelopmentStorage=true` is the emulator shortcut. It uses account `devstoreaccount1` and `http://127.0.0.1:10000/devstoreaccount1`. `docker compose up -d` already publishes Azurite on port 10000, and `appsettings.Development.json` sets that connection string. A connection string with an explicit `BlobEndpoint` also works if Azurite is not on the default host. Leave both `Blob:ConnectionString` and `Blob:AccountUrl` empty to keep files in memory for a test.
 
 ## Demo accounts
 
