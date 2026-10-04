@@ -138,7 +138,7 @@ else
 
         @foreach (var card in file.Board.Cards)
         {
-            <dialog class="sheet glass" id="sheet-@card.Id" aria-labelledby="sheet-title-@card.Id">
+            <dialog class="sheet" id="sheet-@card.Id" aria-labelledby="sheet-title-@card.Id">
                 <div class="sheet-bar">
                     <span class="orb tiny" aria-hidden="true"></span>
                     <h2 id="sheet-title-@card.Id">@card.Title</h2>
@@ -259,17 +259,21 @@ else
                 {
                     @foreach (var field in card.Fields)
                     {
+                        var fieldFlags = inline.Where(item => ReviewPlacement.SingleAnswerKey(item) == field.Key).ToArray();
+                        var line = fieldFlags.Any(item => item.Severity == Severity.Risk) ? "line-risk"
+                            : fieldFlags.Any(item => item.Severity == Severity.Warning) ? "line-warning"
+                            : "";
                         <div class="qa" id="@Anchor(field.Key)">
                             <p class="prompt">@field.Prompt</p>
                             @if (string.IsNullOrWhiteSpace(field.Value))
                             {
-                                <p class="answer blank">Not answered</p>
+                                <p class="answer blank @line">Not answered</p>
                             }
                             else
                             {
-                                <p class="answer">@field.Value</p>
+                                <p class="answer @line">@field.Value</p>
                             }
-                            @foreach (var suggestion in inline.Where(item => ReviewPlacement.SingleAnswerKey(item) == field.Key))
+                            @foreach (var suggestion in fieldFlags)
                             {
                                 <details class="flag flag-@suggestion.Severity" open>
                                     <summary><span class="sev">@suggestion.Severity</span> @suggestion.Title</summary>

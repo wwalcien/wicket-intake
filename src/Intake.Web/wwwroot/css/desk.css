@@ -163,6 +163,8 @@
   padding: 0.85rem 1rem;
   margin: 0.45rem 0 0.8rem;
   border-radius: 18px;
+  background: var(--card);
+  backdrop-filter: none;
 }
 .health .meters { grid-column: 1 / -1; }
 .health .secondary { grid-column: 1 / -1; justify-self: start; }
@@ -285,16 +287,27 @@
   font-size: 0.95rem;
 }
 .ring-unit { font-size: 0.65rem; margin-left: 0.1rem; font-weight: 600; }
-.sheet {
+dialog.sheet {
   width: min(40rem, calc(100% - 2rem));
   max-height: min(80vh, 44rem);
   color: var(--ink);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
   border-radius: 18px;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--brand) 16%, transparent);
+  backdrop-filter: none;
   padding: 1rem 1rem 1.4rem;
 }
+dialog.sheet .flag {
+  background: transparent;
+  box-shadow: none;
+}
+dialog.sheet .answer.line-risk { border-bottom: 2px solid var(--risk); }
+dialog.sheet .answer.line-warning { border-bottom: 2px solid var(--warn); }
+dialog.sheet .answer.blank:not(.line-risk):not(.line-warning) { border-bottom-color: transparent; }
 .sheet::backdrop {
-  background: color-mix(in srgb, #070910 62%, transparent);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, #070910 32%, transparent);
+  backdrop-filter: blur(4px);
 }
 .sheet-bar {
   display: flex;
@@ -320,7 +333,7 @@
   .health { grid-template-columns: auto 1fr; }
   .health .ring-wrap { grid-column: 1 / -1; }
   .meters { grid-template-columns: 1fr; }
-  .sheet {
+  dialog.sheet {
     width: 100%;
     height: 100%;
     max-width: none;
