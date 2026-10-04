@@ -26,11 +26,11 @@ public class InviteModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPost(string slug, string email, string program)
+    public async Task<IActionResult> OnPost(string slug, string email, string program, string familyForm)
     {
         if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin))
             return RedirectToPage("Login", new { slug });
-        var result = await _desk.InviteAsync(email, program);
+        var result = await _desk.InviteAsync(email, program, familyForm);
         if (result.Error is not null || result.Token is null)
         {
             Error = result.Error ?? "The invite could not be created.";

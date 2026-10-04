@@ -20,8 +20,11 @@ public class GistFormTests
         var standard = FormRules.Progress(release, "visitor", adult, emptyRep, true, Day);
         Assert.Equal(new[] { "IMM5257", "IMM5645", "IMM5476" }, standard.Select(form => form.Code).ToArray());
 
-        var chosen = new Dictionary<string, string>(adult) { ["family.package"] = "5707" };
-        var swapped = FormRules.Progress(release, "visitor", chosen, emptyRep, true, Day);
+        var leftover = new Dictionary<string, string>(adult) { ["family.package"] = "5707" };
+        var ignored = FormRules.Progress(release, "visitor", leftover, emptyRep, true, Day, "5645");
+        Assert.Equal(new[] { "IMM5257", "IMM5645", "IMM5476" }, ignored.Select(form => form.Code).ToArray());
+
+        var swapped = FormRules.Progress(release, "visitor", adult, emptyRep, true, Day, "5707");
         Assert.Equal(new[] { "IMM5257", "IMM5707", "IMM5476" }, swapped.Select(form => form.Code).ToArray());
 
         var child = new Dictionary<string, string>(adult) { ["person.date_of_birth"] = "2015-01-01" };
@@ -206,8 +209,7 @@ public class GistFormTests
             ["person.given_names"] = "Mei",
             ["person.family_name"] = "Nguyen",
             ["person.date_of_birth"] = "1992-03-14",
-            ["visit.purpose"] = "tourism",
-            ["family.package"] = "5707"
+            ["visit.purpose"] = "tourism"
         };
         var visitor = CatalogueRules.Compose(Release(), "visitor", visitorAnswers, new HashSet<string>(), Day, false);
         var visitorHome = ApplicantBoard.Build(visitor.Questions, visitor.Documents, Array.Empty<StoredName>(), Array.Empty<ApplicantChange>());
@@ -233,6 +235,41 @@ public class GistFormTests
         Assert.Equal((null, 0), ApplicantBoard.Move(home, "passport", 0, 1));
         Assert.Equal(("applicant", 1), ApplicantBoard.Move(home, "passport", 0, -1));
         Assert.Contains("Next up: Applicant.", home.Line);
+    }
+
+    [Fact]
+    public void The_applicant_is_not_asked_which_family_form()
+    {
+        var release = Release();
+        var answers = new Dictionary<string, string>
+        {
+            ["person.date_of_birth"] = "1992-03-14",
+            ["family.package"] = "5707"
+        };
+        var interview = CatalogueRules.Compose(release, "visitor", answers, new HashSet<string>(), Day, true, "5707");
+        Assert.DoesNotContain(interview.Questions, question => question.Key == "family.package");
+        Assert.DoesNotContain(interview.Questions, question => question.Prompt.Contains("Guide", StringComparison.Ordinal));
+        Assert.DoesNotContain(interview.Questions, question => question.Prompt.Contains("IMM", StringComparison.Ordinal));
+        Assert.DoesNotContain(interview.Questions, question => question.Prompt.Contains("the applicant", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain("Guide 5256", interview.Disclaimer);
+        Assert.Contains("Your mother's family name", interview.Questions.Single(question => question.Key == "family.mother_name").Prompt);
+        Assert.Contains("Your father's family name", interview.Questions.Single(question => question.Key == "family.father_name").Prompt);
+
+        var study = CatalogueRules.Compose(release, "study", answers, new HashSet<string>(), Day, true, "5645");
+        Assert.DoesNotContain(study.Questions, question => question.Key == "family.package");
+        Assert.DoesNotContain(study.Questions, question => question.Prompt.Contains("Guide", StringComparison.Ordinal));
+        Assert.DoesNotContain(study.Questions, question => question.Prompt.Contains("IMM", StringComparison.Ordinal));
+
+        var package = FormRules.Progress(release, "visitor", answers, new Dictionary<string, string>(), true, Day, "5707");
+        Assert.Contains(package, form => form.Code == "IMM5707");
+        Assert.DoesNotContain(package, form => form.Code == "IMM5645");
+        var standard = FormRules.Progress(release, "visitor", answers, new Dictionary<string, string>(), true, Day, "5645");
+        Assert.Contains(standard, form => form.Code == "IMM5645");
+        Assert.DoesNotContain(standard, form => form.Code == "IMM5707");
+        Assert.DoesNotContain(standard.SelectMany(form => form.Missing), gap => gap.Key == "family.package");
+        var plan = FormRules.Plan(release, "visitor", "IMM5707", answers, new Dictionary<string, string>(), true, Day, "5707");
+        Assert.NotNull(plan);
+        Assert.DoesNotContain(plan!.Steps, step => step.Key == "family.package");
     }
 
     [Fact]

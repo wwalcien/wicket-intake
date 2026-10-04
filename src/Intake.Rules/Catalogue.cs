@@ -146,6 +146,28 @@ public sealed class CatalogueException : Exception
     public CatalogueException(string message) : base(message) { }
 }
 
+public static class FamilyForms
+{
+    public const string Key = "family.package";
+    public const string Standard = "5645";
+    public const string Package = "5707";
+
+    public static string? NormalizeOrNull(string? value)
+    {
+        var trimmed = value?.Trim();
+        return trimmed is Standard or Package ? trimmed : null;
+    }
+
+    public static string Normalize(string? value) => NormalizeOrNull(value) ?? Standard;
+
+    public static Dictionary<string, string> Apply(IReadOnlyDictionary<string, string> answers, string? familyForm)
+    {
+        var copy = new Dictionary<string, string>(answers, StringComparer.Ordinal);
+        copy[Key] = Normalize(familyForm);
+        return copy;
+    }
+}
+
 public static class CatalogueRules
 {
     public static bool IsTrue(Expr expr, IReadOnlyDictionary<string, string> answers, DateOnly? asOf = null)
@@ -179,12 +201,14 @@ public static class CatalogueRules
         string program,
         IReadOnlyDictionary<string, string> answers,
         DateOnly? asOf = null,
-        bool represented = true)
+        bool represented = true,
+        string? familyForm = null)
     {
+        var configured = FamilyForms.Apply(answers, familyForm);
         return release.Forms.Where(form =>
             (form.Program == program || form.Program == "shared")
             && (!form.Representative || represented)
-            && IsTrue(form.IncludeWhen ?? new Expr.Always(), answers, asOf));
+            && IsTrue(form.IncludeWhen ?? new Expr.Always(), configured, asOf));
     }
 
     public static Interview Compose(
@@ -193,21 +217,23 @@ public static class CatalogueRules
         IReadOnlyDictionary<string, string> answers,
         IReadOnlySet<string> uploadedDocuments,
         DateOnly? asOf = null,
-        bool represented = true)
+        bool represented = true,
+        string? familyForm = null)
     {
+        var configured = FamilyForms.Apply(answers, familyForm);
         var defs = IndexQuestions(release);
         var questions = new Dictionary<string, AskedQuestion>(StringComparer.Ordinal);
         var documents = new Dictionary<string, AskedDocument>(StringComparer.Ordinal);
-        foreach (var form in FormsFor(release, program, answers, asOf, represented))
+        foreach (var form in FormsFor(release, program, configured, asOf, represented, familyForm))
         {
             foreach (var placement in form.Questions)
             {
-                if (placement.Source == "representative")
+                if (placement.Source == "representative" || placement.Key == FamilyForms.Key)
                     continue;
-                if (!IsTrue(placement.VisibleWhen, answers, asOf))
+                if (!IsTrue(placement.VisibleWhen, configured, asOf))
                     continue;
                 var definition = defs[placement.Key];
-                var required = IsTrue(placement.RequiredWhen, answers, asOf);
+                var required = IsTrue(placement.RequiredWhen, configured, asOf);
                 answers.TryGetValue(placement.Key, out var value);
                 if (questions.TryGetValue(placement.Key, out var existing))
                 {
@@ -235,9 +261,9 @@ public static class CatalogueRules
 
             foreach (var placement in form.Documents)
             {
-                if (!IsTrue(placement.VisibleWhen, answers, asOf))
+                if (!IsTrue(placement.VisibleWhen, configured, asOf))
                     continue;
-                var required = IsTrue(placement.RequiredWhen, answers, asOf);
+                var required = IsTrue(placement.RequiredWhen, configured, asOf);
                 var uploaded = uploadedDocuments.Contains(placement.Key);
                 if (documents.TryGetValue(placement.Key, out var existing))
                 {
@@ -270,15 +296,17 @@ public static class CatalogueRules
         IReadOnlySet<string> uploadedDocuments,
         DateOnly? asOf = null,
         bool represented = true,
-        IReadOnlyDictionary<string, string>? representative = null)
+        IReadOnlyDictionary<string, string>? representative = null,
+        string? familyForm = null)
     {
+        var configured = FamilyForms.Apply(answers, familyForm);
         var exports = new List<FormExport>();
-        foreach (var form in FormsFor(release, program, answers, asOf, represented))
+        foreach (var form in FormsFor(release, program, configured, asOf, represented, familyForm))
         {
             var fields = new List<ExportField>();
             foreach (var placement in form.Questions.OrderBy(q => q.SectionOrder).ThenBy(q => q.Order))
             {
-                if (!IsTrue(placement.VisibleWhen, answers, asOf))
+                if (placement.Key == FamilyForms.Key || !IsTrue(placement.VisibleWhen, configured, asOf))
                     continue;
                 var bag = placement.Source == "representative" ? representative : answers;
                 string? value = null;
@@ -295,12 +323,12 @@ public static class CatalogueRules
             var docs = new List<ExportDocument>();
             foreach (var placement in form.Documents.OrderBy(d => d.Order))
             {
-                if (!IsTrue(placement.VisibleWhen, answers, asOf))
+                if (!IsTrue(placement.VisibleWhen, configured, asOf))
                     continue;
                 docs.Add(new ExportDocument(
                     placement.Key,
                     placement.Prompt,
-                    IsTrue(placement.RequiredWhen, answers, asOf),
+                    IsTrue(placement.RequiredWhen, configured, asOf),
                     uploadedDocuments.Contains(placement.Key)));
             }
 

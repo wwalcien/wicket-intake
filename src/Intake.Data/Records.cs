@@ -53,6 +53,7 @@ public sealed class CaseRecord : ITenantOwned
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
     public string Program { get; set; } = "";
+    public string FamilyForm { get; set; } = "5645";
     public string ReleaseHash { get; set; } = "";
     public CasePhase Phase { get; set; }
     public Guid ApplicantUserId { get; set; }
@@ -148,6 +149,7 @@ public sealed class InviteRecord : ITenantOwned
     public string Email { get; set; } = "";
     public string Token { get; set; } = "";
     public string Program { get; set; } = "";
+    public string FamilyForm { get; set; } = "5645";
     public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset? AcceptedAt { get; set; }
 }

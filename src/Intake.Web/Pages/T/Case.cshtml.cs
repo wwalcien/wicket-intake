@@ -28,6 +28,16 @@ public class CaseModel : PageModel
         return Page();
     }
 
+    public async Task<IActionResult> OnPostFamilyForm(string slug, Guid id, string familyForm)
+    {
+        if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin))
+            return RedirectToPage("Login", new { slug });
+        var error = await _desk.SetFamilyFormAsync(id, familyForm);
+        Notice = error ?? "Family information form saved.";
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
     public async Task<IActionResult> OnPostReview(string slug, Guid id)
     {
         if (!Staff())

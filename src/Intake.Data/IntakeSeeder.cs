@@ -85,15 +85,14 @@ public static class IntakeSeeder
             PolicyVersion = northline.PolicyVersion,
             At = DateTimeOffset.UtcNow
         });
-        db.Cases.Add(Case(DemoIds.VisitorCase, "visitor", hash, CasePhase.Draft, "Mei Nguyen", "mei@northline.example", DateTimeOffset.UtcNow.AddDays(-2)));
-        db.Cases.Add(Case(DemoIds.StudyCase, "study", hash, CasePhase.ChangesRequested, "Mei Nguyen", "mei@northline.example", DateTimeOffset.UtcNow.AddDays(-1)));
+        db.Cases.Add(Case(DemoIds.VisitorCase, "visitor", hash, CasePhase.Draft, "Mei Nguyen", "mei@northline.example", DateTimeOffset.UtcNow.AddDays(-2), FamilyForms.Package));
+        db.Cases.Add(Case(DemoIds.StudyCase, "study", hash, CasePhase.ChangesRequested, "Mei Nguyen", "mei@northline.example", DateTimeOffset.UtcNow.AddDays(-1), FamilyForms.Standard));
         Answer(db, DemoIds.VisitorCase, "person.family_name", "Nguyen");
         Answer(db, DemoIds.VisitorCase, "person.given_names", "Mei");
         Answer(db, DemoIds.VisitorCase, "person.date_of_birth", "1992-03-14");
         Answer(db, DemoIds.VisitorCase, "person.citizenship", "Vietnam");
         Answer(db, DemoIds.VisitorCase, "person.marital_status", "single");
         Answer(db, DemoIds.VisitorCase, "visit.purpose", "tourism");
-        Answer(db, DemoIds.VisitorCase, "family.package", "5707");
         Answer(db, DemoIds.StudyCase, "person.family_name", "Nguyen");
         Answer(db, DemoIds.StudyCase, "person.given_names", "Mei");
         Answer(db, DemoIds.StudyCase, "person.date_of_birth", "1992-03-14");
@@ -174,12 +173,53 @@ public static class IntakeSeeder
         return new MembershipRecord { Id = Guid.NewGuid(), UserId = userId, Role = role };
     }
 
-    private static CaseRecord Case(Guid id, string program, string hash, CasePhase phase, string name, string email, DateTimeOffset created)
+    public static async Task PublishCurrentAsync(AppDbContext db, string cataloguePath, bool repinOpenCases, CancellationToken cancellationToken = default)
+    {
+        var json = await File.ReadAllTextAsync(cataloguePath, cancellationToken);
+        var hash = ReleaseCodec.Hash(json);
+        if (!await db.Releases.AnyAsync(item => item.Hash == hash, cancellationToken))
+        {
+            db.Releases.Add(new ReleaseRecord { Hash = hash, Json = json, PublishedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        if (!repinOpenCases)
+            return;
+
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE Cases SET ReleaseHash = {hash} WHERE ReleaseHash <> {hash}",
+            cancellationToken);
+    }
+
+    public static async Task PatchFamilyFormAsync(AppDbContext db, CancellationToken cancellationToken = default)
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            IF COL_LENGTH('Cases', 'FamilyForm') IS NULL
+                ALTER TABLE Cases ADD FamilyForm nvarchar(8) NOT NULL CONSTRAINT DF_Cases_FamilyForm DEFAULT '5645';
+            IF COL_LENGTH('Invites', 'FamilyForm') IS NULL
+                ALTER TABLE Invites ADD FamilyForm nvarchar(8) NOT NULL CONSTRAINT DF_Invites_FamilyForm DEFAULT '5645';
+            """,
+            cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            UPDATE c
+            SET FamilyForm = CASE WHEN a.Value = '5707' THEN '5707' ELSE '5645' END
+            FROM Cases c
+            INNER JOIN Answers a ON a.CaseId = c.Id
+            WHERE a.[Key] = 'family.package';
+            DELETE FROM Answers WHERE [Key] = 'family.package';
+            """,
+            cancellationToken);
+    }
+
+    private static CaseRecord Case(Guid id, string program, string hash, CasePhase phase, string name, string email, DateTimeOffset created, string familyForm)
     {
         return new CaseRecord
         {
             Id = id,
             Program = program,
+            FamilyForm = familyForm,
             ReleaseHash = hash,
             Phase = phase,
             ApplicantUserId = DemoIds.Mei,

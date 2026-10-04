@@ -38,6 +38,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         builder.Entity<MembershipRecord>().HasIndex(m => new { m.TenantId, m.UserId }).IsUnique();
         builder.Entity<MembershipRecord>().Property(m => m.Role).HasConversion<string>().HasMaxLength(32);
         builder.Entity<CaseRecord>().Property(c => c.Phase).HasConversion<string>().HasMaxLength(32);
+        builder.Entity<CaseRecord>().Property(c => c.FamilyForm).HasMaxLength(8).IsRequired();
+        builder.Entity<InviteRecord>().Property(i => i.FamilyForm).HasMaxLength(8).IsRequired();
         builder.Entity<CaseRecord>().HasIndex(c => new { c.TenantId, c.Phase });
         builder.Entity<AnswerRecord>().HasIndex(a => new { a.CaseId, a.Key }).IsUnique();
         builder.Entity<DocumentRecord>().HasIndex(d => new { d.CaseId, d.RequirementKey }).IsUnique();

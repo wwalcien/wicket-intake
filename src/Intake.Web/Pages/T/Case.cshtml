@@ -148,6 +148,30 @@ else
                 @if (card.Id == "forms")
                 {
                     <p class="meta">IMM 5476 is included when this firm represents the applicant. The official files probed so far are XFA, so Generate downloads a field plan and a data sheet. It does not fill or submit the official PDF.</p>
+                    @if (file.CanSetFamilyForm)
+                    {
+                        <form method="post" asp-page-handler="FamilyForm">
+                            <label for="familyForm">Family information form</label>
+                            <select id="familyForm" name="familyForm">
+                                @if (file.FamilyForm == "5707")
+                                {
+                                    <option value="5645">IMM 5645, the usual family information form</option>
+                                    <option value="5707" selected>IMM 5707, when the country package names it</option>
+                                }
+                                else
+                                {
+                                    <option value="5645" selected>IMM 5645, the usual family information form</option>
+                                    <option value="5707">IMM 5707, when the country package names it</option>
+                                }
+                            </select>
+                            <p class="meta">The applicant is not asked this. Saving a change writes an access log entry.</p>
+                            <p class="row"><button type="submit">Save form choice</button></p>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="meta">Family information form: IMM @file.FamilyForm.</p>
+                    }
                     <p class="row"><a class="button" asp-page-handler="Plans">Generate field plans</a></p>
                     @foreach (var form in card.Forms)
                     {

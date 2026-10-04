@@ -2,7 +2,7 @@
   "jurisdiction": "CA",
   "label": "Canada MVP, provisional, October 2026",
   "provisional": true,
-  "disclaimer": "Provisional study aid. The prompts paraphrase public IRCC instruction pages. They are not the official forms. Guide 5256 says the country package names either IMM 5645 or IMM 5707 for an applicant 18 or older. A licensed RCIC or lawyer must verify every prompt, rule, edition date, and document slot before anyone relies on this catalogue.",
+  "disclaimer": "These questions are a study aid. They are not the official application. A licensed representative checks them before anything is filed.",
   "questions": [
     {
       "key": "person.family_name",
@@ -22,7 +22,7 @@
     {
       "key": "person.sex",
       "kind": "choice",
-      "prompt": "Sex, as the person wants it recorded on this application.",
+      "prompt": "Sex, as you want it recorded on this application.",
       "options": [
         "female",
         "male",
@@ -33,7 +33,7 @@
     {
       "key": "person.citizenship",
       "kind": "text",
-      "prompt": "Country or territory of citizenship on the passport they will use."
+      "prompt": "Country or territory of citizenship on the passport you will use."
     },
     {
       "key": "person.country_of_birth",
@@ -56,7 +56,7 @@
     {
       "key": "person.email",
       "kind": "email",
-      "prompt": "Email address where IRCC can reach the applicant."
+      "prompt": "Email address where IRCC can reach you."
     },
     {
       "key": "person.phone",
@@ -66,7 +66,7 @@
     {
       "key": "correspondence.language",
       "kind": "choice",
-      "prompt": "Language for correspondence from IRCC.",
+      "prompt": "Language you want IRCC to use when they write to you.",
       "options": [
         "english",
         "french"
@@ -131,12 +131,12 @@
     {
       "key": "visit.arrival_date",
       "kind": "date",
-      "prompt": "Date the applicant plans to enter Canada."
+      "prompt": "Date you plan to enter Canada."
     },
     {
       "key": "visit.departure_date",
       "kind": "date",
-      "prompt": "Date the applicant plans to leave Canada."
+      "prompt": "Date you plan to leave Canada."
     },
     {
       "key": "visit.funds_cad",
@@ -146,7 +146,7 @@
     {
       "key": "visit.host_name",
       "kind": "text",
-      "prompt": "Name of the person the applicant will stay with in Canada."
+      "prompt": "Name of the person you will stay with in Canada."
     },
     {
       "key": "visit.occupation",
@@ -156,7 +156,7 @@
     {
       "key": "background.visa_refused",
       "kind": "yesno",
-      "prompt": "Has any country refused this person a visa or permit, or refused them entry?",
+      "prompt": "Has any country refused you a visa or permit, or refused you entry?",
       "options": [
         "yes",
         "no"
@@ -222,46 +222,37 @@
     {
       "key": "study.caq_number",
       "kind": "text",
-      "prompt": "Quebec Acceptance Certificate number, when the school is in Quebec."
-    },
-    {
-      "key": "family.package",
-      "kind": "choice",
-      "prompt": "Which family information form does the country package name? Guide 5256 says the package lists either IMM 5645 or IMM 5707.",
-      "options": [
-        "5645",
-        "5707"
-      ]
+      "prompt": "Quebec acceptance certificate number, if your school is in Quebec."
     },
     {
       "key": "family.mother_name",
       "kind": "text",
-      "prompt": "Mother's family name and given names, as the family information form asks."
+      "prompt": "Your mother's family name and given names."
     },
     {
       "key": "family.father_name",
       "kind": "text",
-      "prompt": "Father's family name and given names, as the family information form asks."
+      "prompt": "Your father's family name and given names."
     },
     {
       "key": "family.has_children",
       "kind": "yesNo",
-      "prompt": "Does the applicant have any children, including those who will not travel?"
+      "prompt": "Do you have any children, including children who will not travel with you?"
     },
     {
       "key": "family.has_siblings",
       "kind": "yesNo",
-      "prompt": "Does the applicant have brothers or sisters, including half and step siblings?"
+      "prompt": "Do you have brothers or sisters, including half-siblings and step-siblings?"
     },
     {
       "key": "representation.consent",
       "kind": "yesNo",
-      "prompt": "Does the applicant appoint this firm as their representative on IMM 5476?"
+      "prompt": "Do you appoint this firm to represent you on this application?"
     },
     {
       "key": "representation.signature_date",
       "kind": "date",
-      "prompt": "Date the applicant signed the appointment of the representative."
+      "prompt": "Date you sign that appointment."
     },
     {
       "key": "representative.name",
@@ -731,26 +722,6 @@
           "legalLabel": "Prior refusal",
           "csvColumn": "visa_refused",
           "pdfField": "PriorRefusal"
-        },
-        {
-          "key": "family.package",
-          "section": "Family information",
-          "sectionOrder": 8,
-          "order": 1,
-          "visibleWhen": {
-            "op": "ageAtLeast",
-            "key": "person.date_of_birth",
-            "years": 18
-          },
-          "requiredWhen": {
-            "op": "ageAtLeast",
-            "key": "person.date_of_birth",
-            "years": 18
-          },
-          "legalLabel": "Family information form",
-          "csvColumn": "family_package",
-          "pdfField": "FamilyForm",
-          "source": "answer"
         }
       ],
       "documents": [
@@ -1277,26 +1248,6 @@
           "legalLabel": "Prior refusal",
           "csvColumn": "visa_refused",
           "pdfField": "PriorRefusal"
-        },
-        {
-          "key": "family.package",
-          "section": "Family information",
-          "sectionOrder": 8,
-          "order": 1,
-          "visibleWhen": {
-            "op": "ageAtLeast",
-            "key": "person.date_of_birth",
-            "years": 18
-          },
-          "requiredWhen": {
-            "op": "ageAtLeast",
-            "key": "person.date_of_birth",
-            "years": 18
-          },
-          "legalLabel": "Family information form",
-          "csvColumn": "family_package",
-          "pdfField": "FamilyForm",
-          "source": "answer"
         }
       ],
       "documents": [
@@ -1346,7 +1297,7 @@
           "requiredWhen": {
             "op": "always"
           },
-          "prompt": "Provincial or territorial attestation letter. In Quebec the CAQ is the attestation."
+          "prompt": "Provincial or territorial attestation letter. In Quebec, this is the Quebec acceptance certificate."
         },
         {
           "key": "doc.caq",

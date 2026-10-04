@@ -75,7 +75,10 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.EnsureCreatedAsync();
-    await IntakeSeeder.SeedAsync(scope.ServiceProvider, FindCatalogue(app));
+    var catalogue = FindCatalogue(app);
+    await IntakeSeeder.PatchFamilyFormAsync(db);
+    await IntakeSeeder.SeedAsync(scope.ServiceProvider, catalogue);
+    await IntakeSeeder.PublishCurrentAsync(db, catalogue, repinOpenCases: app.Environment.IsDevelopment());
 }
 
 app.Run();

@@ -62,21 +62,23 @@ public static class FormRules
         IReadOnlyDictionary<string, string> answers,
         IReadOnlyDictionary<string, string> representative,
         bool represented,
-        DateOnly asOf)
+        DateOnly asOf,
+        string? familyForm = null)
     {
+        var configured = FamilyForms.Apply(answers, familyForm);
         var defs = release.Questions.ToDictionary(q => q.Key, StringComparer.Ordinal);
         var rows = new List<FormProgress>();
-        foreach (var form in CatalogueRules.FormsFor(release, program, answers, asOf, represented))
+        foreach (var form in CatalogueRules.FormsFor(release, program, configured, asOf, represented, familyForm))
         {
             var gaps = new List<FormGap>();
             var filled = 0;
             var total = 0;
-            foreach (var placement in Visible(form, answers, asOf))
+            foreach (var placement in Visible(form, configured, asOf))
             {
-                if (!CatalogueRules.IsTrue(placement.RequiredWhen, answers, asOf))
+                if (!CatalogueRules.IsTrue(placement.RequiredWhen, configured, asOf))
                     continue;
                 total++;
-                if (Value(placement, answers, representative) is null)
+                if (Value(placement, configured, representative) is null)
                     gaps.Add(new FormGap(placement.Key, defs.TryGetValue(placement.Key, out var def) ? def.Prompt : placement.LegalLabel));
                 else
                     filled++;
@@ -95,15 +97,17 @@ public static class FormRules
         IReadOnlyDictionary<string, string> answers,
         IReadOnlyDictionary<string, string> representative,
         bool represented,
-        DateOnly asOf)
+        DateOnly asOf,
+        string? familyForm = null)
     {
-        var form = CatalogueRules.FormsFor(release, program, answers, asOf, represented).FirstOrDefault(item => item.Code == code);
+        var configured = FamilyForms.Apply(answers, familyForm);
+        var form = CatalogueRules.FormsFor(release, program, configured, asOf, represented, familyForm).FirstOrDefault(item => item.Code == code);
         if (form is null)
             return null;
         var defs = release.Questions.ToDictionary(q => q.Key, StringComparer.Ordinal);
         var steps = new List<FieldStep>();
         var order = 1;
-        foreach (var placement in Visible(form, answers, asOf))
+        foreach (var placement in Visible(form, configured, asOf))
         {
             var question = defs.TryGetValue(placement.Key, out var def) ? def.Prompt : placement.LegalLabel;
             steps.Add(new FieldStep(order++, placement.Key, question, placement.LegalLabel, placement.PdfField, Value(placement, answers, representative), placement.Source));
@@ -121,7 +125,7 @@ public static class FormRules
     private static IEnumerable<QuestionPlacement> Visible(FormDef form, IReadOnlyDictionary<string, string> answers, DateOnly asOf)
     {
         return form.Questions
-            .Where(placement => CatalogueRules.IsTrue(placement.VisibleWhen, answers, asOf))
+            .Where(placement => placement.Key != FamilyForms.Key && CatalogueRules.IsTrue(placement.VisibleWhen, answers, asOf))
             .OrderBy(placement => placement.SectionOrder)
             .ThenBy(placement => placement.Order);
     }

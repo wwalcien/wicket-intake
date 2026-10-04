@@ -40,6 +40,8 @@ public sealed record CaseFile(
     ClientGist Gist,
     ClientGist? ReviewerGist,
     IReadOnlyList<FormProgress> Forms,
+    string FamilyForm,
+    bool CanSetFamilyForm,
     CaseBoard Board);
 
 public sealed record ReviewOutcome(bool Ran, string Message, IReadOnlyList<Suggestion> Suggestions);
@@ -227,7 +229,7 @@ public sealed class CaseDesk
         var docs = await DocKeys(caseId, ct);
         var day = DateOnly.FromDateTime(DateTime.UtcNow);
         var export = CatalogueRules.Project(
-            release, row.Program, answers, docs, day, await Represents(ct), await RepresentativeMap(ct))
+            release, row.Program, answers, docs, day, await Represents(ct), await RepresentativeMap(ct), row.FamilyForm)
             .FirstOrDefault(item => item.FormCode == formCode);
         if (export is null)
             return null;
@@ -376,13 +378,16 @@ public sealed class CaseDesk
         return null;
     }
 
-    public async Task<(string? Error, string? Token)> InviteAsync(string email, string program, CancellationToken ct = default)
+    public async Task<(string? Error, string? Token)> InviteAsync(string email, string program, string familyForm, CancellationToken ct = default)
     {
         Require(FirmRole.Professional, FirmRole.FirmAdmin);
         if (Suspended())
             return ("This firm is suspended.", null);
         if (program is not ("visitor" or "study"))
             return ("Choose a visitor visa or a study permit.", null);
+        var code = FamilyForms.NormalizeOrNull(familyForm);
+        if (code is null)
+            return ("Choose IMM 5645 or IMM 5707 for the family information form.", null);
         if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
             return ("Enter an email address.", null);
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
@@ -392,6 +397,7 @@ public sealed class CaseDesk
             Email = email.Trim(),
             Token = token,
             Program = program,
+            FamilyForm = code,
             ExpiresAt = DateTimeOffset.UtcNow.AddDays(14)
         });
         await _db.SaveChangesAsync(ct);
@@ -411,7 +417,7 @@ public sealed class CaseDesk
         if (created.Error is not null)
             return (created.Error, null, null);
         _tenant.BindForQuery(_tenant.TenantId.Value, true, FirmRole.Applicant, created.UserId);
-        var caseId = await OpenCaseAsync(created.UserId!.Value, invite.Email, displayName, invite.Program, ct);
+        var caseId = await OpenCaseAsync(created.UserId!.Value, invite.Email, displayName, invite.Program, invite.FamilyForm, ct);
         invite.AcceptedAt = DateTimeOffset.UtcNow;
         await _db.SaveChangesAsync(ct);
         return (null, caseId, created.UserId);
@@ -431,7 +437,7 @@ public sealed class CaseDesk
         if (created.Error is not null)
             return (created.Error, null, null);
         _tenant.BindForQuery(_tenant.TenantId!.Value, true, FirmRole.Applicant, created.UserId);
-        var caseId = await OpenCaseAsync(created.UserId!.Value, email.Trim(), displayName.Trim(), program, ct);
+        var caseId = await OpenCaseAsync(created.UserId!.Value, email.Trim(), displayName.Trim(), program, FamilyForms.Standard, ct);
         await _db.SaveChangesAsync(ct);
         return (null, caseId, created.UserId);
     }
@@ -446,7 +452,25 @@ public sealed class CaseDesk
         return new PacketRebuild(Packet(row, file), _tenant.AiReviewEnabled);
     }
 
-    private async Task<Guid> OpenCaseAsync(Guid userId, string email, string name, string program, CancellationToken ct)
+    public async Task<string?> SetFamilyFormAsync(Guid caseId, string familyForm, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin);
+        var code = FamilyForms.NormalizeOrNull(familyForm);
+        if (code is null)
+            return "Choose IMM 5645 or IMM 5707.";
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return "That file was not found.";
+        if (row.FamilyForm == code)
+            return null;
+        row.FamilyForm = code;
+        row.UpdatedAt = DateTimeOffset.UtcNow;
+        await LogAsync(caseId, "family-form:" + code, ct);
+        await _db.SaveChangesAsync(ct);
+        return null;
+    }
+
+    private async Task<Guid> OpenCaseAsync(Guid userId, string email, string name, string program, string familyForm, CancellationToken ct)
     {
         var release = await _db.Releases.OrderByDescending(item => item.PublishedAt).FirstAsync(ct);
         var id = Guid.NewGuid();
@@ -460,6 +484,7 @@ public sealed class CaseDesk
         {
             Id = id,
             Program = program,
+            FamilyForm = FamilyForms.Normalize(familyForm),
             ReleaseHash = release.Hash,
             Phase = CasePhase.Draft,
             ApplicantUserId = userId,
@@ -508,10 +533,13 @@ public sealed class CaseDesk
         var known = release.Questions.Select(q => q.Key).ToHashSet(StringComparer.Ordinal);
         foreach (var pair in posted)
         {
+            if (pair.Key == FamilyForms.Key)
+                continue;
             if (known.Contains(pair.Key))
                 map[pair.Key] = pair.Value.Trim();
         }
-        var visible = CatalogueRules.Compose(release, row.Program, map, await DocKeys(row.Id, ct))
+        var visible = CatalogueRules.Compose(
+            release, row.Program, map, await DocKeys(row.Id, ct), DateOnly.FromDateTime(DateTime.UtcNow), await Represents(ct), row.FamilyForm)
             .Questions.Select(q => q.Key).ToHashSet(StringComparer.Ordinal);
         var rows = await _db.Answers.Where(a => a.CaseId == row.Id).ToListAsync(ct);
         foreach (var key in visible)
@@ -550,7 +578,7 @@ public sealed class CaseDesk
         var represented = await Represents(ct);
         var representative = await RepresentativeMap(ct);
         var day = DateOnly.FromDateTime(DateTime.UtcNow);
-        var interview = CatalogueRules.Compose(release, row.Program, answers, docs, day, represented);
+        var interview = CatalogueRules.Compose(release, row.Program, answers, docs, day, represented, row.FamilyForm);
         var changes = await _db.ChangeRequests.Where(item => item.CaseId == row.Id).OrderBy(item => item.CreatedAt).ToListAsync(ct);
         var messages = await _db.Messages.Where(item => item.CaseId == row.Id).OrderBy(item => item.CreatedAt).ToListAsync(ct);
         var runs = await _db.AiRuns.Where(item => item.CaseId == row.Id).OrderByDescending(item => item.CreatedAt).Take(1).ToListAsync(ct);
@@ -565,7 +593,7 @@ public sealed class CaseDesk
         var filled = required.Count(q => !string.IsNullOrWhiteSpace(q.Value)) + requiredDocs.Count(d => d.Uploaded);
         var role = _tenant.Role;
         var phase = row.Phase;
-        var forms = FormRules.Progress(release, row.Program, answers, representative, represented, day);
+        var forms = FormRules.Progress(release, row.Program, answers, representative, represented, day, row.FamilyForm);
         return new CaseFile(
             row.Id,
             row.Program,
@@ -592,6 +620,8 @@ public sealed class CaseDesk
             GistRules.FromAnswers(row.Program, answers, day, phase.ToString(), missingKeys, suggestions, BriefingVoice.Template, _tenant.AiReviewEnabled),
             reviewerGist,
             forms,
+            FamilyForms.Normalize(row.FamilyForm),
+            role is FirmRole.Professional or FirmRole.FirmAdmin,
             BoardRules.Build(
                 interview.Questions,
                 interview.Documents,
@@ -619,9 +649,9 @@ public sealed class CaseDesk
         var representative = await RepresentativeMap(ct);
         var represented = await Represents(ct);
         var plans = new List<FieldPlan>();
-        foreach (var form in FormRules.Progress(release, row.Program, answers, representative, represented, day))
+        foreach (var form in FormRules.Progress(release, row.Program, answers, representative, represented, day, row.FamilyForm))
         {
-            var plan = FormRules.Plan(release, row.Program, form.Code, answers, representative, represented, day);
+            var plan = FormRules.Plan(release, row.Program, form.Code, answers, representative, represented, day, row.FamilyForm);
             if (plan is not null)
                 plans.Add(plan);
         }
