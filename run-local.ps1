@@ -78,8 +78,11 @@ else {
 $settings = @{
     'ASPNETCORE_ENVIRONMENT'      = 'Development'
     'ConnectionStrings__Regional' = "Server=$SqlServer;Database=$Database;Trusted_Connection=True;TrustServerCertificate=True"
-    # Overrides the port-10000 Azurite string in appsettings.Development.json. The app creates the container.
+    # Overrides UseDevelopmentStorage=true in appsettings.Development.json, which means port 10000 (the FNE
+    # project's Azurite on this PC). The app creates the container at startup, so Azurite must be up first.
     'Blob__ConnectionString'      = $blobConnection
+    # Blank (a space) so the app never falls back to an Azure account URL with DefaultAzureCredential.
+    'Blob__AccountUrl'            = ' '
     'Blob__Container'             = 'intake'
     'Ai__Provider'                = 'fake'
     'Demo__ShowMfaCode'           = 'true'
