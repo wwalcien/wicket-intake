@@ -31,15 +31,15 @@
         </div>
         @if (Model.DocumentId is null)
         {
-            <a class="chip-view is-empty" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Guid.Empty">View</a>
+            <a class="chip-view is-empty" target="_blank" rel="noopener noreferrer" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Guid.Empty"><partial name="_DocOpen" /></a>
         }
         else if (Model.VersionId is null)
         {
-            <a class="chip-view" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Model.DocumentId">View</a>
+            <a class="chip-view" target="_blank" rel="noopener noreferrer" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Model.DocumentId"><partial name="_DocOpen" /></a>
         }
         else
         {
-            <a class="chip-view" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Model.DocumentId" asp-route-copy="@Model.VersionId">View</a>
+            <a class="chip-view" target="_blank" rel="noopener noreferrer" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Model.DocumentId" asp-route-copy="@Model.VersionId"><partial name="_DocOpen" /></a>
         }
     </div>
     @if (Model.ShowVersions && Model.Earlier.Count > 0)
@@ -52,7 +52,7 @@
                     <span class="meta">Earlier. @copy.UploadedBy. @copy.UploadedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC. @FileTile.FormatSize(copy.Size).</span>
                     @if (Model.DocumentId is not null)
                     {
-                        <a asp-page-handler="Document" asp-route-docId="@Model.DocumentId" asp-route-copy="@copy.Id">View</a>
+                        <a class="chip-view" target="_blank" rel="noopener noreferrer" asp-page-handler="Document" asp-route-docId="@Model.DocumentId" asp-route-copy="@copy.Id"><partial name="_DocOpen" /></a>
                     }
                 </li>
             }

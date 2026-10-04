@@ -28,7 +28,25 @@
       if (previous.href) {
         var link = document.createElement("a");
         link.href = previous.href;
-        link.textContent = "View";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "chip-view";
+        link.appendChild(document.createTextNode("View"));
+        var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("class", "external-icon");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("width", "12");
+        icon.setAttribute("height", "12");
+        icon.setAttribute("aria-hidden", "true");
+        var shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        shape.setAttribute("fill", "currentColor");
+        shape.setAttribute("d", "M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z");
+        icon.appendChild(shape);
+        link.appendChild(icon);
+        var hint = document.createElement("span");
+        hint.className = "sr-only";
+        hint.textContent = " opens in a new tab";
+        link.appendChild(hint);
         item.appendChild(link);
       }
       list.insertBefore(item, list.firstChild);
