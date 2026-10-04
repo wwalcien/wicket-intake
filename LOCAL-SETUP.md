@@ -239,7 +239,8 @@ Cursor Origin API (git clone had no credentials). Every file was checked against
 | Import @ 7086dae... | `7086dae885426a56e5cef6a9cbf907afcba2ce10` |
 | Import @ 71ddce9... | `71ddce9ae4d51e0ba7443333fdcdbbe2e98248c2` |
 | Import @ 2baefb1... | `2baefb1bf698fff8be9acbeb13a13e64bbbe0442` |
-| Import @ fdfdac9... | `fdfdac958ba93a985b1f493b854b6c9577e5b3a8` (current; tree `f3a5aa3a...`) |
+| Import @ fdfdac9... | `fdfdac958ba93a985b1f493b854b6c9577e5b3a8` |
+| Import @ f3e264d... | `f3e264d59eaa15edccc55e873bbc2bf21085dfdb` (current; tree `873815ff...`) |
 
 The local commit ids differ from upstream, and the local history also has the commits that add and
 update `run-local.ps1` and `LOCAL-SETUP.md`. To switch to the real remote later:
