@@ -1,0 +1,85 @@
+@model Intake.Web.FileTile
+@{
+    var parts = Model.SplitPrompt();
+    var slotId = "slot-" + Model.Key.Replace('.', '-');
+    var verb = Model.FileName is null ? "Upload" : "Replace";
+}
+<article class="file-tile tone-@Model.Tone" id="field-@Model.Key.Replace('.', '-')" data-file-tile data-key="@Model.Key" data-versions="@(Model.ShowVersions ? "1" : "0")">
+    <div class="file-head">
+        <h3 id="@slotId">@parts.Title</h3>
+        @if (Model.Locked)
+        {
+            <span class="lock-badge">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1.2A1.8 1.8 0 0 1 20 11.8v8.4A1.8 1.8 0 0 1 18.2 22H5.8A1.8 1.8 0 0 1 4 20.2v-8.4A1.8 1.8 0 0 1 5.8 10H7zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>
+                Accepted
+            </span>
+        }
+    </div>
+    <p class="hint">@parts.Hint@(Model.Required ? "" : " Optional.")</p>
+    @if (!string.IsNullOrWhiteSpace(Model.ChangeNote))
+    {
+        <div class="file-note">
+            <p><strong>The firm asked for a change</strong></p>
+            <p>@Model.ChangeNote</p>
+        </div>
+    }
+    <div class="file-chip @(Model.FileName is null ? "is-empty" : "")">
+        <svg class="file-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 2.5h8.2L20 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 20V4A1.5 1.5 0 0 1 6.5 2.5H6zm7.2 1.6V8.5H18L13.2 4.1zM8 12.2h8v1.4H8v-1.4zm0 3.2h8v1.4H8v-1.4z"/></svg>
+        <div class="chip-copy">
+            <span class="chip-name">@Model.FileName</span>
+            <span class="chip-meta">@Model.SizeLabel@(string.IsNullOrEmpty(Model.When) ? "" : " · " + Model.When)</span>
+        </div>
+        @if (Model.DocumentId is null)
+        {
+            <a class="chip-view is-empty" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Guid.Empty">View</a>
+        }
+        else if (Model.VersionId is null)
+        {
+            <a class="chip-view" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Model.DocumentId">View</a>
+        }
+        else
+        {
+            <a class="chip-view" asp-page-handler="@Model.ViewHandler" asp-route-docId="@Model.DocumentId" asp-route-copy="@Model.VersionId">View</a>
+        }
+    </div>
+    @if (Model.ShowVersions && Model.Earlier.Count > 0)
+    {
+        <ul class="version-list">
+            @foreach (var copy in Model.Earlier)
+            {
+                <li>
+                    <span class="chip-name">@copy.DisplayName</span>
+                    <span class="meta">Earlier. @copy.UploadedBy. @copy.UploadedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC. @FileTile.FormatSize(copy.Size).</span>
+                    @if (Model.DocumentId is not null)
+                    {
+                        <a asp-page-handler="Document" asp-route-docId="@Model.DocumentId" asp-route-copy="@copy.Id">View</a>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (Model.CanReplace || Model.CanLock)
+    {
+        <div class="file-actions">
+            @if (Model.CanReplace)
+            {
+                <form method="post" enctype="multipart/form-data" asp-page-handler="@Model.UploadHandler" class="file-form" data-file-form>
+                    <input type="hidden" name="requirementKey" value="@Model.Key" />
+                    <input class="file-native" type="file" name="file" accept="image/jpeg,image/png,image/*,application/pdf" tabindex="-1" aria-hidden="true" />
+                    <button type="button" class="secondary" data-pick>@verb</button>
+                    <p class="file-drop-hint">Or drop a PDF, JPEG, or PNG.</p>
+                    <div class="file-progress" hidden><span></span></div>
+                    <p class="file-status" role="status"></p>
+                </form>
+            }
+            @if (Model.CanLock)
+            {
+                <form method="post" asp-page-handler="Lock">
+                    <input type="hidden" name="requirementKey" value="@Model.Key" />
+                    <input type="hidden" name="locked" value="@(Model.Locked ? "false" : "true")" />
+                    <button type="submit" class="secondary">@(Model.Locked ? "Reopen" : "Accept this document")</button>
+                </form>
+            }
+        </div>
+    }
+</article>

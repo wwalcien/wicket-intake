@@ -1,6 +1,7 @@
 using System.Text;
 using Intake.Data;
 using Intake.Rules;
+using Intake.Web;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -126,9 +127,12 @@ public class CaseModel : PageModel
     {
         if (!Staff())
             return RedirectToPage("Login", new { slug });
-        if (file is null)
+        if (file is null || file.Length == 0)
         {
-            Notice = "Choose a file first.";
+            const string message = "Choose a file first.";
+            if (UploadJson.Requested(Request))
+                return UploadJson.Fail(message);
+            Notice = message;
             Opened = await _desk.OpenAsync(id);
             return Page();
         }
@@ -136,6 +140,16 @@ public class CaseModel : PageModel
         await using var stream = new MemoryStream();
         await file.CopyToAsync(stream);
         var error = await _desk.UploadAsync(id, requirementKey, file.FileName, stream.ToArray());
+        if (UploadJson.Requested(Request))
+        {
+            if (error is not null)
+                return UploadJson.Fail(error);
+            var opened = await _desk.OpenAsync(id);
+            return opened is null
+                ? UploadJson.Fail("That file was not found.")
+                : UploadJson.Ok(opened, requirementKey);
+        }
+
         Notice = error ?? "Document saved. Earlier versions stay on the file.";
         Opened = await _desk.OpenAsync(id);
         return Page();

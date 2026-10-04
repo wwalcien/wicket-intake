@@ -123,47 +123,43 @@ else
                 <h2 id="sheet-title">@open.Title</h2>
                 <a class="button secondary sheet-close" asp-page="Form" asp-route-slug="@slug" asp-route-id="@file.Id">Close</a>
             </div>
-            <p class="meta"><span class="ask-status">@open.PaceLabel</span> @Count(open).</p>
+            <p class="meta"><span class="ask-status">@open.PaceLabel</span> <span class="doc-count" data-uploaded="@open.Answered" data-total="@open.Total">@Count(open).</span></p>
             @if (pageCount > 1)
             {
                 <p class="ask-pages meta">@(open.Id == "documents" ? "Documents" : "Questions") @from to @to of @open.Fields.Count.</p>
             }
             @if (open.Id == "documents")
             {
+                <div class="doc-meter" role="img" aria-label="@open.Answered of @open.Total uploaded">
+                    @foreach (var slotField in open.Fields)
+                    {
+                        var askedSlot = open.Asks.Any(item => item.Key == slotField.Key);
+                        var segment = askedSlot ? "on-warn" : slotField.FileName is null ? "" : "on-ok";
+                        <i class="@segment" data-key="@slotField.Key"></i>
+                    }
+                </div>
                 @foreach (var field in pageFields)
                 {
                     var ask = open.Asks.FirstOrDefault(item => item.Key == field.Key);
-                    <div class="qa @(ask is null ? "" : "ask-field line-change")" id="field-@field.Key.Replace('.', '-')">
-                        <p class="prompt">@field.Prompt @(field.Required ? "" : "(optional)")</p>
-                        <p class="answer @(field.FileName is null ? "blank" : "")">@(field.FileName is null ? "Not uploaded" : field.FileName)</p>
-                        @if (ask is not null)
-                        {
-                            <div class="ask-note">
-                                <p><strong>The firm asked for a change</strong></p>
-                                <p>@ask.Note</p>
-                            </div>
-                        }
-                        @if (file.CanEdit && (!field.Locked || ask is not null))
-                        {
-                            var verb = field.FileName is null ? "Upload" : "Replace";
-                            <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
-                                <input type="hidden" name="requirementKey" value="@field.Key" />
-                                <label for="cam-@field.Key">Take a photo</label>
-                                <input id="cam-@field.Key" type="file" name="file" accept="image/*" capture="environment" />
-                                <button type="submit">@verb photo</button>
-                            </form>
-                            <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
-                                <input type="hidden" name="requirementKey" value="@field.Key" />
-                                <label for="file-@field.Key">Or choose a PDF, JPEG, or PNG</label>
-                                <input id="file-@field.Key" type="file" name="file" accept="image/jpeg,image/png,application/pdf" />
-                                <button type="submit">@verb</button>
-                            </form>
-                        }
-                        else if (field.Locked)
-                        {
-                            <p class="meta">The firm has accepted this document.</p>
-                        }
-                    </div>
+                    var current = file.History.FirstOrDefault(item => item.Key == field.Key && item.Current);
+                    var slot = file.Files.FirstOrDefault(item => item.Key == field.Key);
+                    var tile = new FileTile
+                    {
+                        Key = field.Key,
+                        Prompt = field.Prompt,
+                        Required = field.Required,
+                        FileName = current?.DisplayName ?? field.FileName,
+                        Size = current?.Size,
+                        UploadedAt = current?.UploadedAt,
+                        DocumentId = slot?.Id,
+                        VersionId = current?.Id,
+                        Locked = field.Locked,
+                        CanReplace = file.CanEdit && DocumentRules.ApplicantMayReplace(field.Locked, ask is not null, true),
+                        ChangeNote = ask?.Note,
+                        UploadHandler = "Upload",
+                        ViewHandler = "File"
+                    };
+                    <partial name="_FileTile" model="tile" />
                 }
                 @if (file.CanEdit)
                 {
@@ -285,5 +281,6 @@ else
             }
         </dialog>
         <script src="~/js/ask.js"></script>
+        <script src="~/js/files.js"></script>
     }
 }

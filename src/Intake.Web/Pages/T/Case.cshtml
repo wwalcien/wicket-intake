@@ -277,58 +277,45 @@ else
                 }
                 else if (card.Id == "documents")
                 {
-                    string Bytes(long size) => size < 1024 ? size + " bytes" : (size / 1024.0).ToString("0.#") + " KB";
+                    var uploadedDocs = file.Documents.Count(doc => doc.Uploaded);
+                    var documentTotal = file.Documents.Count;
                     <p class="meta">Replace keeps the earlier file. You see every version. The applicant sees only the current one.</p>
+                    <p class="doc-count" data-uploaded="@uploadedDocs" data-total="@documentTotal">@uploadedDocs of @documentTotal uploaded.</p>
+                    <div class="doc-meter" role="img" aria-label="@uploadedDocs of @documentTotal uploaded">
+                        @foreach (var meterDoc in file.Documents)
+                        {
+                            var meterAsk = file.Changes.Any(item => item.Status == "Open" && item.TargetKey == meterDoc.Key);
+                            var meterTone = meterAsk ? "on-warn" : meterDoc.Uploaded ? "on-ok" : "";
+                            <i class="@meterTone" data-key="@meterDoc.Key"></i>
+                        }
+                    </div>
                     @foreach (var doc in file.Documents)
                     {
                         var copies = file.History.Where(item => item.Key == doc.Key).OrderByDescending(item => item.UploadedAt).ToArray();
                         var current = copies.FirstOrDefault(item => item.Current);
                         var slot = file.Files.FirstOrDefault(item => item.Key == doc.Key);
                         var locked = slot?.Locked == true;
-                        <article class="doc-slot">
-                            <h3>@doc.Prompt</h3>
-                            @if (current is null)
-                            {
-                                <p class="answer blank">Not uploaded</p>
-                            }
-                            else
-                            {
-                                <p class="meta">@(locked ? "Accepted" : "Open")</p>
-                                <ul class="version-list">
-                                    @foreach (var copy in copies)
-                                    {
-                                        <li class="@(copy.Current ? "current" : "")">
-                                            @if (slot is not null)
-                                            {
-                                                <a asp-page-handler="Document" asp-route-docId="@slot.Id" asp-route-copy="@copy.Id">@copy.DisplayName</a>
-                                            }
-                                            else
-                                            {
-                                                @copy.DisplayName
-                                            }
-                                            <span class="meta">@(copy.Current ? "Current" : "Earlier"). @copy.UploadedBy. @copy.UploadedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC. @Bytes(copy.Size).</span>
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                            @if (file.CanEdit)
-                            {
-                                <form method="post" enctype="multipart/form-data" asp-page-handler="Replace">
-                                    <input type="hidden" name="requirementKey" value="@doc.Key" />
-                                    <label for="replace-@doc.Key">PDF, JPEG, or PNG</label>
-                                    <input id="replace-@doc.Key" type="file" name="file" accept="image/jpeg,image/png,application/pdf" />
-                                    <button type="submit">@(current is null ? "Upload" : "Replace")</button>
-                                </form>
-                            }
-                            @if (file.CanLockDocuments && slot is not null)
-                            {
-                                <form method="post" asp-page-handler="Lock">
-                                    <input type="hidden" name="requirementKey" value="@doc.Key" />
-                                    <input type="hidden" name="locked" value="@(locked ? "false" : "true")" />
-                                    <button type="submit" class="secondary">@(locked ? "Reopen" : "Accept this document")</button>
-                                </form>
-                            }
-                        </article>
+                        var ask = file.Changes.FirstOrDefault(item => item.Status == "Open" && item.TargetKey == doc.Key);
+                        var tile = new FileTile
+                        {
+                            Key = doc.Key,
+                            Prompt = doc.Prompt,
+                            Required = doc.Required,
+                            FileName = current?.DisplayName,
+                            Size = current?.Size,
+                            UploadedAt = current?.UploadedAt,
+                            DocumentId = slot?.Id,
+                            VersionId = current?.Id,
+                            Locked = locked,
+                            CanReplace = file.CanEdit,
+                            ChangeNote = ask?.Note,
+                            UploadHandler = "Replace",
+                            ViewHandler = "Document",
+                            ShowVersions = true,
+                            CanLock = file.CanLockDocuments && slot is not null,
+                            Earlier = copies.Where(item => !item.Current).ToArray()
+                        };
+                        <partial name="_FileTile" model="tile" />
                     }
                 }
                 else if (card.Fields.Count == 0)
@@ -367,4 +354,5 @@ else
         }
     </div>
     <script src="~/js/desk.js"></script>
+    <script src="~/js/files.js"></script>
 }

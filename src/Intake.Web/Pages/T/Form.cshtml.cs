@@ -83,9 +83,12 @@ public class FormModel : PageModel
     {
         if (_tenant.Role != FirmRole.Applicant)
             return RedirectToPage("Login", new { slug });
-        if (file is null)
+        if (file is null || file.Length == 0)
         {
-            Errors = new[] { "Choose a file first." };
+            const string message = "Choose a file first.";
+            if (UploadJson.Requested(Request))
+                return UploadJson.Fail(message);
+            Errors = new[] { message };
             Section = "documents";
             return await Show(id);
         }
@@ -94,10 +97,33 @@ public class FormModel : PageModel
         await file.CopyToAsync(stream);
         var error = await _desk.UploadAsync(id, requirementKey, file.FileName, stream.ToArray());
         if (error is null)
+        {
+            if (UploadJson.Requested(Request))
+            {
+                var opened = await _desk.OpenAsync(id);
+                return opened is null
+                    ? UploadJson.Fail("That file was not found.")
+                    : UploadJson.Ok(opened, requirementKey);
+            }
+
             return RedirectToPage(new { slug, id, saved = true, section = "documents" });
+        }
+
+        if (UploadJson.Requested(Request))
+            return UploadJson.Fail(error);
         Errors = new[] { error };
         Section = "documents";
         return await Show(id);
+    }
+
+    public async Task<IActionResult> OnGetFile(string slug, Guid id, Guid docId)
+    {
+        if (_tenant.Role != FirmRole.Applicant)
+            return RedirectToPage("Login", new { slug });
+        var link = await _desk.DownloadAsync(id, docId);
+        if (link is null)
+            return NotFound();
+        return Redirect(link.ToString());
     }
 
     public async Task<IActionResult> OnPostMessage(string slug, Guid id, string body)
