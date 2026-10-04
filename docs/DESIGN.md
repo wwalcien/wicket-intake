@@ -182,7 +182,7 @@ Australia is the same watch list with Home Affairs URLs and `jurisdiction = AU`.
 
 `ICaseReviewer` takes a `ReviewPacket` and returns suggestions. Each suggestion has a severity (`Info`, `Warning`, `Risk`) and at least one citation. `ReviewRules.KeepCited` drops a suggestion whose citation is missing or whose key is not in the packet.
 
-The local reviewer is `FakeCaseReviewer`, model `fake-rules-1`, prompt version `2026-10-04.1`. It flags empty required answers, a passport that is expired or inside six months, a departure before an arrival, a disclosed prior refusal, and missing required documents. Every detail says the text is a suggestion for the professional.
+The local reviewer is `FakeCaseReviewer`, model `fake-rules-1`, prompt version `2026-10-04.3`. It flags empty required answers, a passport that is expired or inside six months, a departure before an arrival, a disclosed prior refusal, and missing required documents. Suggestion text uses the catalogue label for a field. Every detail says the text is a suggestion for the professional.
 
 The inputs hash is SHA-256 of canonical JSON of the case id, program, release hash, questions, and documents. `AsOf` is not in the hash, so the same answers hash the same way tomorrow. The audit row stores prompt version, model, hash, and the kept JSON.
 
@@ -192,11 +192,15 @@ The production reviewer is Azure OpenAI with a structured output of the same sug
 
 A suggestion that cites one answer sits beside that answer. The badge is the severity. The title is the summary. The detail opens on click, because a phone has no hover. A suggestion that cites a document, or more than one field, stays in "Flags that span fields" and links to every cited key. The top of the file counts risks and warnings and links to those keys.
 
-## Client gist
+## Client briefing
 
-`GistRules.FromAnswers` builds the introduction from stored answers, the program, the phase, and the missing keys. Each sentence is a `GistClause` with the key it used. Age is computed from `person.date_of_birth` and the review date. A blank answer produces no sentence. Spouse text appears only when a spouse answer exists.
+`GistRules.FromAnswers` writes three short paragraphs from stored answers, the program, the phase, the missing keys, and the current flags. The first says who the applicant is and what they want. The second names the main cited concern and the risk and warning counts. The third names up to five missing items in catalogue labels, then "plus N more", and a place to start. Dates are spoken. A known country becomes a demonym. A province code becomes the province name. Sex is not inferred, so the story does not say she or he. Consent and the signature date collapse into one phrase when both are missing.
 
-`KeepGrounded` drops a clause whose key has no stored value, or whose sentence does not contain that value, or whose remaining words are not in a small allowed list. "Family name Nguyen and a brother in Toronto" is dropped. "Family name Nguyen." stays. The reviewer draft is the same function, run by `FakeCaseReviewer` and stored on the `AiRun`. The page shows the template immediately and the reviewer draft after a review. The draft is grounded again when the file is opened, so a later edit of an answer removes a sentence that no longer matches.
+Each paragraph is a `GistClause`. A story clause is kept only when its sentence and its key list match a rebuild from the stored answers, the program, the phase, the missing list, and the suggestions. A sentence that adds a fact does not match and is dropped. Older one-fact clauses still use the word list. "Family name Nguyen and a brother in Toronto" is dropped. "Family name Nguyen." stays. The page shows the live rebuild. The key list sits behind a Sources toggle that starts closed. The disclaimer and the review notice share one slim strip that starts closed.
+
+Open file is the primary action beside Run review. It leaves the briefing and shows the case board. `BoardRules` maps catalogue sections onto a fixed set of cards. Applicant, passport, travel, family, education, finances, documents, forms, flags, and representative. Each card has a tone, a label, a percent, and counts. The tone is risk when a suggestion cites a field on the card, then warning, then missing, then complete. Colour is paired with the label and a distinct icon. Flag chips and change requests use the same catalogue labels. The health row shows a readiness ring and segmented counts for risks, warnings, and complete cards. A card opens a dialog. The hash is the card id, Escape closes it, and the dialog holds focus. On a narrow screen the dialog is a full-height sheet. The same muted prompt, bold answer, and inline flag sit inside the dialog.
+
+The glow, the aurora, the ring draw, and the typed reveal are presentation. `prefers-reduced-motion` shows the full briefing at once and skips those motions. Accent and brand colours still come from the firm.
 
 ## Official forms and the fill path
 

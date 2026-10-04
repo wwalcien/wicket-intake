@@ -46,14 +46,11 @@ public class GistFormTests
             ["person.marital_status"] = "single"
         };
         var gist = GistRules.FromAnswers("visitor", answers, Day, "Draft", new[] { "person.email" });
-        Assert.Contains("Given names Mei.", gist.Text);
-        Assert.Contains("Family name Nguyen.", gist.Text);
-        Assert.Contains("Age 34, date of birth 1992-03-14.", gist.Text);
-        Assert.Contains("Citizenship Vietnam.", gist.Text);
-        Assert.Contains("Marital status single.", gist.Text);
-        Assert.Contains("Applying for a visitor visa.", gist.Text);
-        Assert.Contains("The file is Draft.", gist.Text);
-        Assert.Contains("Still needed person.email.", gist.Text);
+        Assert.Contains("Mei Nguyen is a 34-year-old Vietnamese citizen, single, hoping to visit.", gist.Text);
+        Assert.Contains("The file is still a draft.", gist.Text);
+        Assert.Contains("We're still missing the email address.", gist.Text);
+        Assert.Contains("I'd start with the email address.", gist.Text);
+        Assert.DoesNotContain("person.email", gist.Text);
         Assert.DoesNotContain("Spouse", gist.Text);
 
         var poisoned = new ClientGist("", new[]
@@ -64,6 +61,63 @@ public class GistFormTests
         var clean = GistRules.KeepGrounded(poisoned, new Dictionary<string, string> { ["person.family_name"] = "Nguyen" }, Day);
         Assert.Equal("Family name Nguyen.", clean.Text);
         Assert.DoesNotContain("Toronto", clean.Text);
+
+        var risk = new Suggestion(Severity.Risk, "Passport expiry is in the past", "Expired.", new[] { new Citation("answer", "passport.expiry_date", "2020-01-01") });
+        var withRisk = new Dictionary<string, string>(answers)
+        {
+            ["passport.expiry_date"] = "2020-01-01",
+            ["address.country"] = "Vietnam",
+            ["study.school_name"] = "Example College",
+            ["study.province"] = "ON"
+        };
+        var missing = new[]
+        {
+            "person.sex",
+            "person.country_of_birth",
+            "family.mother_name",
+            "correspondence.language",
+            "representation.consent",
+            "representation.signature_date",
+            "person.email",
+            "person.phone"
+        };
+        var reviewer = GistRules.FromAnswers("study", withRisk, Day, "ChangesRequested", missing, new[] { risk }, BriefingVoice.Reviewer);
+        Assert.Contains("Mei Nguyen is a 34-year-old Vietnamese citizen living in Vietnam, single, hoping to study at Example College in Ontario.", reviewer.Text);
+        Assert.Contains("The file is waiting on changes.", reviewer.Text);
+        Assert.Contains("The main concern is the passport, which expired on 1 January 2020, so a new one is needed before filing.", reviewer.Text);
+        Assert.Contains("The review also raised 1 risk and 0 warnings.", reviewer.Text);
+        Assert.Contains("We're still missing sex, country of birth, mother's name, preferred language, and consent and signature date for the representative form, plus 2 more.", reviewer.Text);
+        Assert.Contains("I'd start with the passport.", reviewer.Text);
+        Assert.DoesNotContain("passport.expiry_date", reviewer.Text);
+        Assert.DoesNotContain("person.sex", reviewer.Text);
+        Assert.DoesNotContain("Toronto", reviewer.Text);
+        Assert.DoesNotContain(" she ", " " + reviewer.Text + " ");
+        Assert.DoesNotContain(" her ", " " + reviewer.Text + " ");
+        Assert.Equal(3, reviewer.Text.Split("\n\n", StringSplitOptions.None).Length);
+
+        var invented = new ClientGist("", new[] { new GistClause("who|person.given_names|person.family_name", "Mei Nguyen has a brother in Toronto.") });
+        var dropped = GistRules.KeepGrounded(invented, withRisk, Day, missing, new[] { risk }, "study", "ChangesRequested");
+        Assert.Equal("", dropped.Text);
+    }
+
+    [Fact]
+    public void The_passport_card_is_a_risk_when_the_expiry_flag_cites_it()
+    {
+        var questions = new[]
+        {
+            new AskedQuestion("person.family_name", "Personal details", 1, 1, "Family name, exactly as it appears on the passport", AnswerKind.Text, true, "Nguyen", Array.Empty<string>()),
+            new AskedQuestion("passport.expiry_date", "Passport", 2, 1, "Date the passport expires.", AnswerKind.Date, true, "2020-01-01", Array.Empty<string>())
+        };
+        var risk = new Suggestion(Severity.Risk, "Passport expiry is in the past", "Expired.", new[] { new Citation("answer", "passport.expiry_date", "2020-01-01") });
+        var board = BoardRules.Build(questions, Array.Empty<AskedDocument>(), Array.Empty<StoredName>(), Array.Empty<FormProgress>(), new[] { risk }, new Dictionary<string, string>(), true, "ChangesRequested", 2, 2);
+        var passport = board.Cards.Single(card => card.Id == "passport");
+        Assert.Equal(BoardTone.Risk, passport.Tone);
+        Assert.Equal("Risk", passport.ToneLabel);
+        Assert.Equal("2020-01-01", passport.Fields.Single().Value);
+        Assert.Equal(BoardTone.Complete, board.Cards.Single(card => card.Id == "applicant").Tone);
+        Assert.Equal(BoardTone.Missing, board.Cards.Single(card => card.Id == "finances").Tone);
+        Assert.Equal("Not started", board.Cards.Single(card => card.Id == "finances").ToneLabel);
+        Assert.Equal(100, board.Health.Readiness);
     }
 
     [Fact]

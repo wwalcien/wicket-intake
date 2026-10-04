@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -25,7 +26,8 @@ public sealed record ReviewPacket(
     string ReleaseHash,
     DateTimeOffset AsOf,
     IReadOnlyList<PacketQuestion> Questions,
-    IReadOnlyList<PacketDocument> Documents);
+    IReadOnlyList<PacketDocument> Documents,
+    string? Phase = null);
 
 public sealed record ReviewResult(IReadOnlyList<Suggestion> Suggestions, ClientGist? Gist = null);
 
@@ -38,7 +40,7 @@ public interface ICaseReviewer
 
 public static class ReviewRules
 {
-    public const string PromptVersion = "2026-10-04.1";
+    public const string PromptVersion = "2026-10-04.3";
 
     public static ReviewResult KeepCited(ReviewPacket packet, ReviewResult raw)
     {
@@ -75,12 +77,13 @@ public sealed class FakeCaseReviewer : ICaseReviewer
         if (expiry?.Value is not null && DateOnly.TryParse(expiry.Value, out var expiryDate))
         {
             var today = DateOnly.FromDateTime(packet.AsOf.UtcDateTime);
+            var spoken = expiryDate.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
             if (expiryDate < today)
             {
                 suggestions.Add(new Suggestion(
                     Severity.Risk,
                     "Passport expiry is in the past",
-                    "The file lists passport expiry " + expiry.Value + ", which is before the review date. An expired passport is a common reason a visitor or study application is refused. This is a suggestion for the professional, not a decision.",
+                    "The passport expired on " + spoken + ", which is before the review date. An expired passport is a common reason a visitor or study application is refused. This is a suggestion for the professional, not a decision.",
                     new[] { new Citation("answer", "passport.expiry_date", expiry.Value) }));
             }
             else if (expiryDate < today.AddMonths(6))
@@ -88,7 +91,7 @@ public sealed class FakeCaseReviewer : ICaseReviewer
                 suggestions.Add(new Suggestion(
                     Severity.Warning,
                     "Passport expires within six months",
-                    "The file lists passport expiry " + expiry.Value + ". Many offices expect the passport to remain valid well past the stay. This is a suggestion for the professional, not a decision.",
+                    "The passport is dated " + spoken + ". Many offices expect the passport to remain valid well past the stay. This is a suggestion for the professional, not a decision.",
                     new[] { new Citation("answer", "passport.expiry_date", expiry.Value) }));
             }
         }
@@ -111,7 +114,7 @@ public sealed class FakeCaseReviewer : ICaseReviewer
             suggestions.Add(new Suggestion(
                 Severity.Warning,
                 "Required document is missing",
-                "The checklist still needs " + document.Key + ". This is a suggestion for the professional, not a decision.",
+                "The checklist still needs " + GistRules.LabelFor(document.Key) + ". This is a suggestion for the professional, not a decision.",
                 new[] { new Citation("document", document.Key, "missing") }));
         }
 
@@ -120,7 +123,7 @@ public sealed class FakeCaseReviewer : ICaseReviewer
             suggestions.Add(new Suggestion(
                 Severity.Risk,
                 "Required answer is empty",
-                "The question " + question.Key + " is required on this file and has no answer. This is a suggestion for the professional, not a decision.",
+                Lead(question.Key) + " is required on this file and has no answer. This is a suggestion for the professional, not a decision.",
                 new[] { new Citation("answer", question.Key, "empty") }));
         }
 
@@ -132,8 +135,17 @@ public sealed class FakeCaseReviewer : ICaseReviewer
         }
 
         var missing = packet.Questions.Where(question => question.Required && string.IsNullOrWhiteSpace(question.Value)).Select(question => question.Key).ToArray();
-        var gist = GistRules.FromAnswers(packet.Program, answers, DateOnly.FromDateTime(packet.AsOf.UtcDateTime), null, missing);
+        var day = DateOnly.FromDateTime(packet.AsOf.UtcDateTime);
+        var gist = GistRules.FromAnswers(packet.Program, answers, day, packet.Phase, missing, suggestions, BriefingVoice.Reviewer);
         return ReviewRules.KeepCited(packet, new ReviewResult(suggestions, gist));
+    }
+
+    private static string Lead(string key)
+    {
+        var label = GistRules.LabelFor(key);
+        if (label.Length == 0)
+            return label;
+        return char.ToUpperInvariant(label[0]) + label[1..];
     }
 
     private static void FlagDateOrder(ReviewPacket packet, List<Suggestion> suggestions, string startKey, string endKey, string detail)

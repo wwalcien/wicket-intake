@@ -91,9 +91,10 @@ input, select, textarea {
   font-size: 1rem;
   min-height: 44px;
   padding: 0.5rem 0.7rem;
-  border: 1px solid #c9bfb0;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
+  color: var(--ink);
 }
 input[type="checkbox"], input[type="radio"] { width: auto; min-height: 1.2rem; }
 textarea { min-height: 6rem; }
@@ -156,4 +157,21 @@ details.flag summary { cursor: pointer; min-height: 44px; display: flex; align-i
   h1 { font-size: 2.2rem; }
   .firms, .cards { grid-template-columns: 1fr 1fr; }
   .counts { grid-template-columns: repeat(4, 1fr); }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #10141c;
+    --card: #1a2030;
+    --ink: #f4f1ea;
+    --muted: #d5d0c6;
+    --line: #3d465c;
+    --risk: #ffb4b4;
+    --warn: #ffd18a;
+    --info: #b7d4ea;
+    --ok: #9be7c4;
+  }
+  .banner { background: #3a3018; border-color: #8a6a2a; color: var(--ink); }
+  .errors { background: #3a2020; border-color: #8a4a4a; color: var(--ink); }
+  button.secondary, a.secondary { color: var(--ink); border-color: var(--line); }
 }

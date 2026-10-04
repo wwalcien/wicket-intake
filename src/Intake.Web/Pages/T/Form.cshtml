@@ -38,7 +38,7 @@ else
             <h2>The firm asked for changes</h2>
             @foreach (var change in file.Changes.Where(item => item.Status == "Open"))
             {
-                <p><strong>@change.TargetKey</strong></p>
+                <p><strong>@Intake.Rules.GistRules.LabelFor(change.TargetKey)</strong></p>
                 <p>@change.Note</p>
             }
         </section>

@@ -39,7 +39,8 @@ public sealed record CaseFile(
     IReadOnlyList<Suggestion> Suggestions,
     ClientGist Gist,
     ClientGist? ReviewerGist,
-    IReadOnlyList<FormProgress> Forms);
+    IReadOnlyList<FormProgress> Forms,
+    CaseBoard Board);
 
 public sealed record ReviewOutcome(bool Ran, string Message, IReadOnlyList<Suggestion> Suggestions);
 
@@ -194,9 +195,10 @@ public sealed class CaseDesk
         var packetAnswers = packet.Questions
             .Where(question => !string.IsNullOrWhiteSpace(question.Value))
             .ToDictionary(question => question.Key, question => question.Value!, StringComparer.Ordinal);
+        var missingKeys = packet.Questions.Where(question => question.Required && string.IsNullOrWhiteSpace(question.Value)).Select(question => question.Key).ToArray();
         var gist = kept.Gist is null
             ? null
-            : GistRules.KeepGrounded(kept.Gist, packetAnswers, DateOnly.FromDateTime(packet.AsOf.UtcDateTime));
+            : GistRules.KeepGrounded(kept.Gist, packetAnswers, DateOnly.FromDateTime(packet.AsOf.UtcDateTime), missingKeys, kept.Suggestions, packet.Program, packet.Phase);
         _db.AiRuns.Add(new AiRunRecord
         {
             Id = Guid.NewGuid(),
@@ -555,13 +557,15 @@ public sealed class CaseDesk
         var (suggestions, reviewerGist) = runs.Count == 0
             ? (Array.Empty<Suggestion>(), (ClientGist?)null)
             : ReadRun(runs[0].OutputJson);
+        var missingKeys = CatalogueRules.Missing(interview);
         if (reviewerGist is not null)
-            reviewerGist = GistRules.KeepGrounded(reviewerGist, answers, day);
+            reviewerGist = GistRules.KeepGrounded(reviewerGist, answers, day, missingKeys, suggestions, row.Program, row.Phase.ToString());
         var required = interview.Questions.Where(q => q.Required).ToList();
         var requiredDocs = interview.Documents.Where(d => d.Required).ToList();
         var filled = required.Count(q => !string.IsNullOrWhiteSpace(q.Value)) + requiredDocs.Count(d => d.Uploaded);
         var role = _tenant.Role;
         var phase = row.Phase;
+        var forms = FormRules.Progress(release, row.Program, answers, representative, represented, day);
         return new CaseFile(
             row.Id,
             row.Program,
@@ -585,9 +589,20 @@ public sealed class CaseDesk
             changes.Select(item => new ChangeItem(item.Id, item.TargetKey, item.Note, item.Status, item.Response)).ToArray(),
             messages.Select(item => new MessageItem(item.AuthorName, item.Body, item.CreatedAt, item.AuthorUserId == _tenant.UserId)).ToArray(),
             suggestions,
-            GistRules.FromAnswers(row.Program, answers, day, phase.ToString(), CatalogueRules.Missing(interview)),
+            GistRules.FromAnswers(row.Program, answers, day, phase.ToString(), missingKeys, suggestions, BriefingVoice.Template, _tenant.AiReviewEnabled),
             reviewerGist,
-            FormRules.Progress(release, row.Program, answers, representative, represented, day));
+            forms,
+            BoardRules.Build(
+                interview.Questions,
+                interview.Documents,
+                stored.Select(doc => new StoredName(doc.RequirementKey, doc.DisplayName)).ToArray(),
+                forms,
+                suggestions,
+                representative,
+                _tenant.AiReviewEnabled,
+                phase.ToString(),
+                filled,
+                required.Count + requiredDocs.Count));
     }
 
     public async Task<IReadOnlyList<FieldPlan>?> PlansAsync(Guid caseId, CancellationToken ct = default)
@@ -663,7 +678,8 @@ public sealed class CaseDesk
             row.ReleaseHash,
             DateTimeOffset.UtcNow,
             file.Questions.Select(q => new PacketQuestion(q.Key, q.Required, q.Value)).ToArray(),
-            file.Documents.Select(d => new PacketDocument(d.Key, d.Required, d.Uploaded)).ToArray());
+            file.Documents.Select(d => new PacketDocument(d.Key, d.Required, d.Uploaded)).ToArray(),
+            row.Phase.ToString());
     }
 
     private async Task<IReadOnlyList<CaseCard>> CardsAsync(Guid? applicantId, CancellationToken ct)
