@@ -1,0 +1,20 @@
+@page "/t/{slug}/mfa"
+@model Intake.Web.Pages.T.MfaModel
+@{
+    ViewData["Title"] = "Authenticator";
+}
+<h1>Authenticator</h1>
+<p class="lede">Enter the six digit code from your authenticator app.</p>
+@if (Model.DemoCode is not null)
+{
+    <p class="banner">Demo code for this half minute: <strong>@Model.DemoCode</strong></p>
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="errors" role="alert">That code was not accepted.</div>
+}
+<form method="post" class="card">
+    <label for="code">Code</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required />
+    <p class="row"><button type="submit">Sign in</button></p>
+</form>

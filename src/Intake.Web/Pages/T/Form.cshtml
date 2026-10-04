@@ -1,0 +1,162 @@
+@page "/t/{slug}/mine/{id:guid}"
+@model Intake.Web.Pages.T.FormModel
+@{
+    ViewData["Title"] = "Your application";
+    var file = Model.Opened;
+}
+@if (file is null)
+{
+    <p class="errors" role="alert">That file was not found.</p>
+}
+else
+{
+    <h1>@(file.Program == "study" ? "Study permit" : "Visitor visa")</h1>
+    <p class="meta"><span class="phase">@file.Phase</span> @file.RequiredFilled of @file.RequiredTotal required items</p>
+    <div class="progress" aria-hidden="true"><span style="width:@(file.RequiredTotal == 0 ? 0 : (100 * file.RequiredFilled / file.RequiredTotal))%"></span></div>
+    @if (file.Provisional)
+    {
+        <p class="banner">@file.Disclaimer</p>
+    }
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="errors" role="alert">
+            <ul>
+                @foreach (var error in Model.Errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+    @if (Model.Saved)
+    {
+        <p class="banner" role="status">Saved. You can close the phone and come back.</p>
+    }
+    @if (file.Changes.Any(item => item.Status == "Open"))
+    {
+        <section class="card">
+            <h2>The firm asked for changes</h2>
+            @foreach (var change in file.Changes.Where(item => item.Status == "Open"))
+            {
+                <p><strong>@change.TargetKey</strong></p>
+                <p>@change.Note</p>
+            }
+        </section>
+    }
+    <form method="post" class="card">
+        @foreach (var group in file.Questions.GroupBy(question => question.Section))
+        {
+            <fieldset>
+                <legend>@group.Key</legend>
+                @foreach (var question in group)
+                {
+                    <label for="@question.Key">@question.Prompt @(question.Required ? "" : "(optional)")</label>
+                    @if (question.Kind == Intake.Rules.AnswerKind.LongText)
+                    {
+                        <textarea id="@question.Key" name="q.@question.Key">@question.Value</textarea>
+                    }
+                    else if (question.Kind == Intake.Rules.AnswerKind.Choice)
+                    {
+                        <select id="@question.Key" name="q.@question.Key">
+                            <option value="">Choose</option>
+                            @foreach (var option in question.Options)
+                            {
+                                if (question.Value == option)
+                                {
+                                    <option value="@option" selected>@option</option>
+                                }
+                                else
+                                {
+                                    <option value="@option">@option</option>
+                                }
+                            }
+                        </select>
+                    }
+                    else if (question.Kind == Intake.Rules.AnswerKind.YesNo)
+                    {
+                        <div class="choices">
+                            @if (question.Value == "yes")
+                            {
+                                <label><input type="radio" name="q.@question.Key" value="yes" checked /> Yes</label>
+                            }
+                            else
+                            {
+                                <label><input type="radio" name="q.@question.Key" value="yes" /> Yes</label>
+                            }
+                            @if (question.Value == "no")
+                            {
+                                <label><input type="radio" name="q.@question.Key" value="no" checked /> No</label>
+                            }
+                            else
+                            {
+                                <label><input type="radio" name="q.@question.Key" value="no" /> No</label>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        var type = question.Kind switch
+                        {
+                            Intake.Rules.AnswerKind.Date => "date",
+                            Intake.Rules.AnswerKind.Number => "number",
+                            Intake.Rules.AnswerKind.Email => "email",
+                            _ => "text"
+                        };
+                        <input id="@question.Key" name="q.@question.Key" type="@type" value="@question.Value" />
+                    }
+                }
+            </fieldset>
+        }
+        @if (file.CanEdit)
+        {
+            var open = file.Changes.FirstOrDefault(item => item.Status == "Open");
+            if (open is not null)
+            {
+                <label for="response">Reply to the firm</label>
+                <textarea id="response" name="response"></textarea>
+                <input type="hidden" name="requestId" value="@open.Id" />
+                <p class="row"><button type="submit" asp-page-handler="Reply">Send this update</button></p>
+            }
+            <p class="row">
+                <button type="submit" asp-page-handler="Save">Save and continue later</button>
+                <button type="submit" asp-page-handler="Submit">Submit to the firm</button>
+            </p>
+        }
+    </form>
+    <section class="card">
+        <h2>Documents</h2>
+        @foreach (var doc in file.Documents)
+        {
+            var stored = file.Files.FirstOrDefault(item => item.Key == doc.Key);
+            <h3>@doc.Prompt</h3>
+            <p class="meta">@(doc.Required ? "Required. " : "Optional. ")@(stored is null ? "Not uploaded." : "Uploaded " + stored.DisplayName + ".")</p>
+            @if (file.CanEdit)
+            {
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+                    <input type="hidden" name="requirementKey" value="@doc.Key" />
+                    <label for="cam-@doc.Key">Take a photo</label>
+                    <input id="cam-@doc.Key" type="file" name="file" accept="image/*" capture="environment" />
+                    <button type="submit">Upload photo</button>
+                </form>
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+                    <input type="hidden" name="requirementKey" value="@doc.Key" />
+                    <label for="file-@doc.Key">Or choose a PDF, JPEG, or PNG</label>
+                    <input id="file-@doc.Key" type="file" name="file" accept="image/jpeg,image/png,application/pdf" />
+                    <button type="submit">Upload file</button>
+                </form>
+            }
+        }
+    </section>
+    <section class="card">
+        <h2>Messages</h2>
+        @foreach (var message in file.Messages)
+        {
+            <p><strong>@message.AuthorName</strong> @message.Body</p>
+        }
+        <form method="post" asp-page-handler="Message">
+            <label for="body">Message the firm</label>
+            <textarea id="body" name="body"></textarea>
+            <p class="row"><button type="submit">Send</button></p>
+        </form>
+    </section>
+}

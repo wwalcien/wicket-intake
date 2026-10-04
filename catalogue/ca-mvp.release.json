@@ -1,0 +1,1250 @@
+{
+  "jurisdiction": "CA",
+  "label": "Canada MVP, provisional, October 2026",
+  "provisional": true,
+  "disclaimer": "Provisional study aid. The prompts paraphrase public IRCC instruction pages for IMM 5257 and IMM 1294. They are not the official forms. A licensed RCIC or lawyer must verify every prompt, rule, and document slot before anyone relies on this catalogue.",
+  "questions": [
+    {
+      "key": "person.family_name",
+      "kind": "text",
+      "prompt": "Family name, exactly as it appears on the passport."
+    },
+    {
+      "key": "person.given_names",
+      "kind": "text",
+      "prompt": "Given names, exactly as they appear on the passport."
+    },
+    {
+      "key": "person.date_of_birth",
+      "kind": "date",
+      "prompt": "Date of birth."
+    },
+    {
+      "key": "person.sex",
+      "kind": "choice",
+      "prompt": "Sex, as the person wants it recorded on this application.",
+      "options": [
+        "female",
+        "male",
+        "another",
+        "unknown"
+      ]
+    },
+    {
+      "key": "person.citizenship",
+      "kind": "text",
+      "prompt": "Country or territory of citizenship on the passport they will use."
+    },
+    {
+      "key": "person.country_of_birth",
+      "kind": "text",
+      "prompt": "Country or territory of birth."
+    },
+    {
+      "key": "person.marital_status",
+      "kind": "choice",
+      "prompt": "Current marital status.",
+      "options": [
+        "single",
+        "married",
+        "common_law",
+        "divorced",
+        "separated",
+        "widowed"
+      ]
+    },
+    {
+      "key": "person.email",
+      "kind": "email",
+      "prompt": "Email address where IRCC can reach the applicant."
+    },
+    {
+      "key": "person.phone",
+      "kind": "text",
+      "prompt": "Primary telephone number, including the country code."
+    },
+    {
+      "key": "correspondence.language",
+      "kind": "choice",
+      "prompt": "Language for correspondence from IRCC.",
+      "options": [
+        "english",
+        "french"
+      ]
+    },
+    {
+      "key": "passport.number",
+      "kind": "text",
+      "prompt": "Passport or travel document number, with no spaces."
+    },
+    {
+      "key": "passport.issuing_country",
+      "kind": "text",
+      "prompt": "Country or territory that issued the passport."
+    },
+    {
+      "key": "passport.issue_date",
+      "kind": "date",
+      "prompt": "Date the passport was issued."
+    },
+    {
+      "key": "passport.expiry_date",
+      "kind": "date",
+      "prompt": "Date the passport expires."
+    },
+    {
+      "key": "address.city",
+      "kind": "text",
+      "prompt": "City or town of the current residential address."
+    },
+    {
+      "key": "address.country",
+      "kind": "text",
+      "prompt": "Country or territory of the current residential address."
+    },
+    {
+      "key": "spouse.family_name",
+      "kind": "text",
+      "prompt": "Spouse or common-law partner family name."
+    },
+    {
+      "key": "spouse.given_names",
+      "kind": "text",
+      "prompt": "Spouse or common-law partner given names."
+    },
+    {
+      "key": "spouse.date_of_birth",
+      "kind": "date",
+      "prompt": "Spouse or common-law partner date of birth."
+    },
+    {
+      "key": "visit.purpose",
+      "kind": "choice",
+      "prompt": "Purpose of the visit to Canada.",
+      "options": [
+        "tourism",
+        "family",
+        "business",
+        "other"
+      ]
+    },
+    {
+      "key": "visit.arrival_date",
+      "kind": "date",
+      "prompt": "Date the applicant plans to enter Canada."
+    },
+    {
+      "key": "visit.departure_date",
+      "kind": "date",
+      "prompt": "Date the applicant plans to leave Canada."
+    },
+    {
+      "key": "visit.funds_cad",
+      "kind": "number",
+      "prompt": "Funds available for the visit, in Canadian dollars."
+    },
+    {
+      "key": "visit.host_name",
+      "kind": "text",
+      "prompt": "Name of the person the applicant will stay with in Canada."
+    },
+    {
+      "key": "visit.occupation",
+      "kind": "text",
+      "prompt": "Current occupation, or unemployed, student, or retired."
+    },
+    {
+      "key": "background.visa_refused",
+      "kind": "yesno",
+      "prompt": "Has any country refused this person a visa or permit, or refused them entry?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "study.school_name",
+      "kind": "text",
+      "prompt": "Full name of the school in Canada."
+    },
+    {
+      "key": "study.dli_number",
+      "kind": "text",
+      "prompt": "Designated learning institution number, starting with O."
+    },
+    {
+      "key": "study.level",
+      "kind": "choice",
+      "prompt": "Level of study.",
+      "options": [
+        "primary",
+        "secondary",
+        "college",
+        "university",
+        "other"
+      ]
+    },
+    {
+      "key": "study.field",
+      "kind": "text",
+      "prompt": "Field of study."
+    },
+    {
+      "key": "study.start_date",
+      "kind": "date",
+      "prompt": "Date studies are expected to start."
+    },
+    {
+      "key": "study.end_date",
+      "kind": "date",
+      "prompt": "Date studies are expected to finish."
+    },
+    {
+      "key": "study.province",
+      "kind": "choice",
+      "prompt": "Province or territory of the school.",
+      "options": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "key": "study.caq_number",
+      "kind": "text",
+      "prompt": "Quebec Acceptance Certificate number, when the school is in Quebec."
+    }
+  ],
+  "forms": [
+    {
+      "code": "IMM5257",
+      "program": "visitor",
+      "title": "Application for a visitor visa (temporary resident visa)",
+      "questions": [
+        {
+          "key": "person.family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Family name",
+          "csvColumn": "family_name",
+          "pdfField": "FamilyName"
+        },
+        {
+          "key": "person.given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Given names",
+          "csvColumn": "given_names",
+          "pdfField": "GivenNames"
+        },
+        {
+          "key": "person.date_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Date of birth",
+          "csvColumn": "date_of_birth",
+          "pdfField": "DOB"
+        },
+        {
+          "key": "person.sex",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Sex",
+          "csvColumn": "sex",
+          "pdfField": "Sex"
+        },
+        {
+          "key": "person.citizenship",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Citizenship",
+          "csvColumn": "citizenship",
+          "pdfField": "Citizenship"
+        },
+        {
+          "key": "person.country_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Country of birth",
+          "csvColumn": "country_of_birth",
+          "pdfField": "CountryOfBirth"
+        },
+        {
+          "key": "person.marital_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Marital status",
+          "csvColumn": "marital_status",
+          "pdfField": "MaritalStatus"
+        },
+        {
+          "key": "spouse.family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 8,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Spouse family name",
+          "csvColumn": "spouse_family_name",
+          "pdfField": "SpouseFamilyName"
+        },
+        {
+          "key": "spouse.given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 9,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Spouse given names",
+          "csvColumn": "spouse_given_names",
+          "pdfField": "SpouseGivenNames"
+        },
+        {
+          "key": "spouse.date_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 10,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Spouse date of birth",
+          "csvColumn": "spouse_date_of_birth",
+          "pdfField": "SpouseDOB"
+        },
+        {
+          "key": "correspondence.language",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Correspondence language",
+          "csvColumn": "language",
+          "pdfField": "Language"
+        },
+        {
+          "key": "person.email",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Email",
+          "csvColumn": "email",
+          "pdfField": "Email"
+        },
+        {
+          "key": "person.phone",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Telephone",
+          "csvColumn": "phone",
+          "pdfField": "Phone"
+        },
+        {
+          "key": "address.city",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "City",
+          "csvColumn": "city",
+          "pdfField": "City"
+        },
+        {
+          "key": "address.country",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Country",
+          "csvColumn": "country",
+          "pdfField": "Country"
+        },
+        {
+          "key": "passport.number",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport number",
+          "csvColumn": "passport_number",
+          "pdfField": "PassportNumber"
+        },
+        {
+          "key": "passport.issuing_country",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport country of issue",
+          "csvColumn": "passport_country",
+          "pdfField": "PassportCountry"
+        },
+        {
+          "key": "passport.issue_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport issue date",
+          "csvColumn": "passport_issue_date",
+          "pdfField": "PassportIssue"
+        },
+        {
+          "key": "passport.expiry_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport expiry date",
+          "csvColumn": "passport_expiry_date",
+          "pdfField": "PassportExpiry"
+        },
+        {
+          "key": "visit.purpose",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Purpose of visit",
+          "csvColumn": "purpose",
+          "pdfField": "Purpose"
+        },
+        {
+          "key": "visit.arrival_date",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Arrival date",
+          "csvColumn": "arrival",
+          "pdfField": "Arrival"
+        },
+        {
+          "key": "visit.departure_date",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Departure date",
+          "csvColumn": "departure",
+          "pdfField": "Departure"
+        },
+        {
+          "key": "visit.funds_cad",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 4,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "tourism"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "tourism"
+          },
+          "legalLabel": "Funds available CAD",
+          "csvColumn": "funds_cad",
+          "pdfField": "Funds"
+        },
+        {
+          "key": "visit.host_name",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 5,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "legalLabel": "Host name",
+          "csvColumn": "host_name",
+          "pdfField": "HostName"
+        },
+        {
+          "key": "visit.occupation",
+          "section": "Employment",
+          "sectionOrder": 5,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Current occupation",
+          "csvColumn": "occupation",
+          "pdfField": "Occupation"
+        },
+        {
+          "key": "background.visa_refused",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Prior refusal",
+          "csvColumn": "visa_refused",
+          "pdfField": "PriorRefusal"
+        }
+      ],
+      "documents": [
+        {
+          "key": "doc.passport",
+          "section": "Documents",
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Passport bio page. The photo page, readable, not a screenshot of a screen."
+        },
+        {
+          "key": "doc.photo",
+          "section": "Documents",
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Passport-style photograph taken in the last six months."
+        },
+        {
+          "key": "doc.funds",
+          "section": "Documents",
+          "order": 3,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "tourism"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "tourism"
+          },
+          "prompt": "Proof of funds for the visit."
+        },
+        {
+          "key": "doc.invitation",
+          "section": "Documents",
+          "order": 4,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "prompt": "Invitation letter from the host in Canada."
+        }
+      ]
+    },
+    {
+      "code": "IMM1294",
+      "program": "study",
+      "title": "Application for a study permit made outside Canada",
+      "questions": [
+        {
+          "key": "person.family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Family name",
+          "csvColumn": "family_name",
+          "pdfField": "FamilyName"
+        },
+        {
+          "key": "person.given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Given names",
+          "csvColumn": "given_names",
+          "pdfField": "GivenNames"
+        },
+        {
+          "key": "person.date_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Date of birth",
+          "csvColumn": "date_of_birth",
+          "pdfField": "DOB"
+        },
+        {
+          "key": "person.sex",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Sex",
+          "csvColumn": "sex",
+          "pdfField": "Sex"
+        },
+        {
+          "key": "person.citizenship",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Citizenship",
+          "csvColumn": "citizenship",
+          "pdfField": "Citizenship"
+        },
+        {
+          "key": "person.country_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Country of birth",
+          "csvColumn": "country_of_birth",
+          "pdfField": "CountryOfBirth"
+        },
+        {
+          "key": "person.marital_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Marital status",
+          "csvColumn": "marital_status",
+          "pdfField": "MaritalStatus"
+        },
+        {
+          "key": "spouse.family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 8,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Spouse family name",
+          "csvColumn": "spouse_family_name",
+          "pdfField": "SpouseFamilyName"
+        },
+        {
+          "key": "spouse.given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 9,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Spouse given names",
+          "csvColumn": "spouse_given_names",
+          "pdfField": "SpouseGivenNames"
+        },
+        {
+          "key": "spouse.date_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 10,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Spouse date of birth",
+          "csvColumn": "spouse_date_of_birth",
+          "pdfField": "SpouseDOB"
+        },
+        {
+          "key": "correspondence.language",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Correspondence language",
+          "csvColumn": "language",
+          "pdfField": "Language"
+        },
+        {
+          "key": "person.email",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Email",
+          "csvColumn": "email",
+          "pdfField": "Email"
+        },
+        {
+          "key": "person.phone",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Telephone",
+          "csvColumn": "phone",
+          "pdfField": "Phone"
+        },
+        {
+          "key": "address.city",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "City",
+          "csvColumn": "city",
+          "pdfField": "City"
+        },
+        {
+          "key": "address.country",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Country",
+          "csvColumn": "country",
+          "pdfField": "Country"
+        },
+        {
+          "key": "passport.number",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport number",
+          "csvColumn": "passport_number",
+          "pdfField": "PassportNumber"
+        },
+        {
+          "key": "passport.issuing_country",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport country of issue",
+          "csvColumn": "passport_country",
+          "pdfField": "PassportCountry"
+        },
+        {
+          "key": "passport.issue_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport issue date",
+          "csvColumn": "passport_issue_date",
+          "pdfField": "PassportIssue"
+        },
+        {
+          "key": "passport.expiry_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Passport expiry date",
+          "csvColumn": "passport_expiry_date",
+          "pdfField": "PassportExpiry"
+        },
+        {
+          "key": "study.school_name",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "School name",
+          "csvColumn": "school_name",
+          "pdfField": "SchoolName"
+        },
+        {
+          "key": "study.dli_number",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "DLI number",
+          "csvColumn": "dli_number",
+          "pdfField": "DLI"
+        },
+        {
+          "key": "study.level",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Level of study",
+          "csvColumn": "level",
+          "pdfField": "Level"
+        },
+        {
+          "key": "study.field",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Field of study",
+          "csvColumn": "field",
+          "pdfField": "Field"
+        },
+        {
+          "key": "study.start_date",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Study start",
+          "csvColumn": "study_start",
+          "pdfField": "StudyStart"
+        },
+        {
+          "key": "study.end_date",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Study end",
+          "csvColumn": "study_end",
+          "pdfField": "StudyEnd"
+        },
+        {
+          "key": "study.province",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Province",
+          "csvColumn": "province",
+          "pdfField": "Province"
+        },
+        {
+          "key": "study.caq_number",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 8,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "study.province",
+            "value": "QC"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "study.province",
+            "value": "QC"
+          },
+          "legalLabel": "CAQ number",
+          "csvColumn": "caq_number",
+          "pdfField": "CAQ"
+        },
+        {
+          "key": "background.visa_refused",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Prior refusal",
+          "csvColumn": "visa_refused",
+          "pdfField": "PriorRefusal"
+        }
+      ],
+      "documents": [
+        {
+          "key": "doc.passport",
+          "section": "Documents",
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Passport bio page. The photo page, readable, not a screenshot of a screen."
+        },
+        {
+          "key": "doc.photo",
+          "section": "Documents",
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Passport-style photograph taken in the last six months."
+        },
+        {
+          "key": "doc.letter_of_acceptance",
+          "section": "Documents",
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Letter of acceptance from the designated learning institution."
+        },
+        {
+          "key": "doc.pal",
+          "section": "Documents",
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Provincial or territorial attestation letter. In Quebec the CAQ is the attestation."
+        },
+        {
+          "key": "doc.caq",
+          "section": "Documents",
+          "order": 5,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "study.province",
+            "value": "QC"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "study.province",
+            "value": "QC"
+          },
+          "prompt": "Quebec Acceptance Certificate."
+        }
+      ]
+    }
+  ]
+}

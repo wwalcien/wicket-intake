@@ -1,0 +1,22 @@
+@page "/t/{slug}/mine"
+@model Intake.Web.Pages.T.MineModel
+@{
+    ViewData["Title"] = "My files";
+}
+<h1>My files</h1>
+@if (Model.Cards.Count == 0)
+{
+    <p class="card">You have no files yet. <a href="/t/@Model.Slug/start">Start one</a>.</p>
+}
+else
+{
+    <div class="cards">
+        @foreach (var card in Model.Cards)
+        {
+            <a class="firm" href="/t/@Model.Slug/mine/@card.Id">
+                <strong>@card.Program</strong>
+                <p><span class="phase">@card.Phase</span> @card.Missing still needed</p>
+            </a>
+        }
+    </div>
+}

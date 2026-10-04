@@ -1,0 +1,31 @@
+@page "/"
+@model Intake.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Intake for immigration firms";
+}
+<h1>Wicket</h1>
+<p class="lede">Web sells this window to immigration firms. An applicant answers the questions once. The firm sees what is missing, and suggestions a professional can accept or ignore.</p>
+<div class="firms">
+    <a class="firm" href="/t/northline">
+        <strong>Northline Immigration</strong>
+        <p>Canada Central. Automated review is on for the demo.</p>
+    </a>
+    <a class="firm" href="/t/harbour">
+        <strong>Harbour &amp; Co.</strong>
+        <p>Marked Australia East. Automated review is off.</p>
+    </a>
+</div>
+@if (Model.ShowDemo)
+{
+    <section class="card">
+        <h2>Demo sign-in</h2>
+        <p>Password for every demo account is <code>Northline-demo-1</code>. Staff also enter the authenticator code shown on the next screen.</p>
+        <ul>
+            <li>Rita Chen, professional at Northline. rita@northline.example</li>
+            <li>Mei Nguyen, applicant at Northline. mei@northline.example</li>
+            <li>Sam Okonkwo, firm admin at Northline. sam@northline.example</li>
+            <li>Leo Marsh, professional at Harbour. leo@harbour.example</li>
+            <li>Ada Pell, platform admin. <a href="/admin/login">Admin sign-in</a>, ada@webern.example</li>
+        </ul>
+    </section>
+}

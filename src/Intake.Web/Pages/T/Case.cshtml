@@ -1,0 +1,150 @@
+@page "/t/{slug}/cases/{id:guid}"
+@model Intake.Web.Pages.T.CaseModel
+@{
+    ViewData["Title"] = "File";
+    var file = Model.Opened;
+}
+@if (file is null)
+{
+    <p class="errors" role="alert">That file was not found.</p>
+}
+else
+{
+    <h1>@file.ApplicantName</h1>
+    <p class="meta">@file.ApplicantEmail · @file.Program · <span class="phase">@file.Phase</span></p>
+    <p class="meta">Catalogue @file.ReleaseHash[..12] · @file.RequiredFilled of @file.RequiredTotal required items filled</p>
+    @if (file.Provisional)
+    {
+        <p class="banner">@file.Disclaimer Suggestions below are for the professional. They are not shown to the applicant as advice.</p>
+    }
+    @if (Model.Notice is not null)
+    {
+        <p class="banner" role="status">@Model.Notice</p>
+    }
+    <section class="card">
+        <h2>Review suggestions</h2>
+        @if (!file.AiEnabled)
+        {
+            <p>Automated review is off for this firm.</p>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Review"><button type="submit">Run review</button></form>
+            @if (file.Suggestions.Count == 0)
+            {
+                <p class="meta">No suggestions from the latest run.</p>
+            }
+            @foreach (var suggestion in file.Suggestions)
+            {
+                <article class="flag flag-@suggestion.Severity">
+                    <p class="sev">@suggestion.Severity</p>
+                    <h3>@suggestion.Title</h3>
+                    <p>@suggestion.Detail</p>
+                    <ul>
+                        @foreach (var citation in suggestion.Citations)
+                        {
+                            <li>@citation.Source @citation.Key, @citation.Note</li>
+                        }
+                    </ul>
+                </article>
+            }
+        }
+    </section>
+    <section class="card">
+        <h2>Answers</h2>
+        @foreach (var group in file.Questions.GroupBy(question => question.Section))
+        {
+            <h3>@group.Key</h3>
+            <dl>
+                @foreach (var question in group)
+                {
+                    <dt>@question.Prompt</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(question.Value) ? "Empty" : question.Value)</dd>
+                }
+            </dl>
+        }
+        <h3>Documents</h3>
+        <ul>
+            @foreach (var doc in file.Documents)
+            {
+                var stored = file.Files.FirstOrDefault(item => item.Key == doc.Key);
+                <li>
+                    @doc.Prompt
+                    @if (stored is null)
+                    {
+                        <span>Missing</span>
+                    }
+                    else
+                    {
+                        <a asp-page-handler="Document" asp-route-docId="@stored.Id">@stored.DisplayName</a>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="row">
+            @foreach (var code in file.FormCodes)
+            {
+                <a class="button secondary" asp-page-handler="Export" asp-route-form="@code" asp-route-format="json">@code JSON</a>
+                <a class="button secondary" asp-page-handler="Export" asp-route-form="@code" asp-route-format="csv">@code CSV</a>
+            }
+        </p>
+    </section>
+    @if (file.CanRequestChanges)
+    {
+        <form method="post" class="card" asp-page-handler="Request">
+            <h2>Ask for a change</h2>
+            <label for="targetKey">Question or document</label>
+            <select id="targetKey" name="targetKey">
+                @foreach (var question in file.Questions)
+                {
+                    <option value="@question.Key">@question.Key</option>
+                }
+                @foreach (var doc in file.Documents)
+                {
+                    <option value="@doc.Key">@doc.Key</option>
+                }
+            </select>
+            <label for="note">What should change</label>
+            <textarea id="note" name="note"></textarea>
+            <button type="submit">Send the request</button>
+        </form>
+    }
+    @if (file.Changes.Count > 0)
+    {
+        <section class="card">
+            <h2>Requests</h2>
+            @foreach (var change in file.Changes)
+            {
+                <p><strong>@change.Status</strong> @change.TargetKey</p>
+                <p>@change.Note</p>
+                @if (!string.IsNullOrWhiteSpace(change.Response))
+                {
+                    <p>Reply: @change.Response</p>
+                }
+            }
+        </section>
+    }
+    <section class="card">
+        <h2>Messages</h2>
+        @foreach (var message in file.Messages)
+        {
+            <p><strong>@message.AuthorName</strong> @message.Body</p>
+        }
+        <form method="post" asp-page-handler="Message">
+            <label for="body">Message the applicant</label>
+            <textarea id="body" name="body"></textarea>
+            <button type="submit">Send</button>
+        </form>
+    </section>
+    @if (file.CanAccept)
+    {
+        <form method="post" asp-page-handler="Accept"><button type="submit">Mark the intake accepted</button></form>
+    }
+    @if (file.CanErase)
+    {
+        <form method="post" asp-page-handler="Erase">
+            <p>Erase removes answers, documents, messages, and the applicant name. The case row and the access log stay.</p>
+            <button type="submit">Erase applicant data</button>
+        </form>
+    }
+}

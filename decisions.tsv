@@ -1,0 +1,13 @@
+ts	phase	decision	why	evidence	result
+2026-10-04T05:23:26Z	start	framed the intake portal as a greenfield build	user steps away and the trail has to stand alone	agent cloud run	open
+2026-10-04T05:23:26Z	frame	done means design doc, local end-to-end slice, passing tests, bicep, screenshots	prove-it-works wants a falsifiable predicate before a long run	decisions.tsv	open
+2026-10-04T05:24:11Z	frame	ran design arena on grok after opus and sol seats were rejected for usage	arena says a rejected seat moves to a usable model and dropouts are recorded	/tmp/arena-intake	open
+2026-10-04T05:48:49Z	design	read the grok sketch: immutable catalogue release, canonical question keys, case phase machine, Razor pages, Identity	one-way door is the data shape and this package names it	/tmp/arena-intake/candidate-grok/DESIGN-SKETCH.md	open
+2026-10-04T06:04:08Z	design	picked the answer-row sketch as the base and kept Razor, Identity, and a pinned release hash	both sketches converged and current rows purge without an event fold	/tmp/arena-intake/candidate-b/DESIGN-SKETCH.md	open
+2026-10-04T06:04:08Z	design	dropped SQL row level security from the local path and kept a fail-closed tenant filter	both sketches named a stale session context as the way firms leak, and the local login is the table owner	decisions.tsv	open
+2026-10-04T06:25:21Z	implement	wrote the web and data projects in the parent session after the design arena	a second agent would have rewritten the same files and the sketches had already converged	src/Intake.Web src/Intake.Data	kept
+2026-10-04T06:25:21Z	implement	schema is EnsureCreated with no EF migration history	the local slice has to boot on an empty database and production alters are a later gate	src/Intake.Web/Program.cs	kept
+2026-10-04T06:25:21Z	implement	invites are not tenant filtered	the applicant opens the link before a membership exists and AcceptInvite takes the firm id from the link	src/Intake.Data/AppDbContext.cs	kept
+2026-10-04T06:25:21Z	verify	bicep build of infra/main.bicep succeeded and 13 tests passed against SQL Server	prove-it-works wants the template and the suite run, not a claim that they compile	/tmp/bicep and dotnet test	kept
+2026-10-04T06:25:21Z	verify	browser walk signed in as Rita, ran review, and Mei answered the DLI request	the passport suggestion cites passport.expiry_date and the change request row is Answered	/opt/cursor/artifacts/screenshots	kept
+2026-10-04T06:25:21Z	handback	opus and sol were over quota so no cross-family review of the trail	arena and show-me-your-work ask for a different family and those seats were rejected	decisions.tsv	open

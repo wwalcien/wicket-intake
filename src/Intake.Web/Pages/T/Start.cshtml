@@ -1,0 +1,28 @@
+@page "/t/{slug}/start"
+@model Intake.Web.Pages.T.StartModel
+@{
+    ViewData["Title"] = "Start an application";
+}
+<h1>Start an application</h1>
+<p class="banner">@Model.Policy</p>
+@if (Model.Error is not null)
+{
+    <div class="errors" role="alert">@Model.Error</div>
+}
+<form method="post" class="card">
+    <fieldset>
+        <legend>Application type</legend>
+        <div class="choices">
+            <label><input type="radio" name="program" value="visitor" checked /> Visitor visa</label>
+            <label><input type="radio" name="program" value="study" /> Study permit</label>
+        </div>
+    </fieldset>
+    <label for="name">Your name</label>
+    <input id="name" name="displayName" autocomplete="name" required />
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required />
+    <label><input type="checkbox" name="consent" value="true" /> I agree that this firm may store my answers and documents in @Model.Region to prepare an immigration file. This is not legal advice.</label>
+    <p class="row"><button type="submit">Create the file</button></p>
+</form>

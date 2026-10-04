@@ -1,0 +1,39 @@
+@page "/admin/notices"
+@model Intake.Web.Pages.Admin.NoticesModel
+@{
+    ViewData["Title"] = "Catalogue notices";
+}
+<h1>Catalogue notices</h1>
+<p class="lede">A source check flags a page when its text changes. Approving a notice does not edit the catalogue. A licensed professional publishes a new release on purpose.</p>
+@if (Model.Message is not null)
+{
+    <p class="banner" role="status">@Model.Message</p>
+}
+<form method="post" asp-page-handler="Check"><button type="submit">Check official pages now</button></form>
+<form method="post" asp-page-handler="Sample">
+    <button type="submit">Record a sample change for the visitor form page</button>
+</form>
+@if (Model.Notices.Count == 0)
+{
+    <p class="card">No notices yet.</p>
+}
+@foreach (var notice in Model.Notices)
+{
+    <article class="card">
+        <p><strong>@notice.Status</strong></p>
+        <p>@notice.Url</p>
+        <p class="meta">Was @notice.PreviousHash · now @notice.NewHash</p>
+        @if (notice.Status == "Pending")
+        {
+            <form method="post" asp-page-handler="Approve">
+                <input type="hidden" name="id" value="@notice.Id" />
+                <button type="submit">Mark reviewed</button>
+            </form>
+        }
+        else
+        {
+            <p class="meta">Reviewed by @notice.ReviewedBy</p>
+        }
+    </article>
+}
+<p class="meta">Pinned releases in this database: @Model.ReleaseCount. The latest hash starts @Model.LatestHash.</p>

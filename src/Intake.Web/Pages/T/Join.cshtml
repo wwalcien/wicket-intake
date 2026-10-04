@@ -1,0 +1,26 @@
+@page "/t/{slug}/join/{token}"
+@model Intake.Web.Pages.T.JoinModel
+@{
+    ViewData["Title"] = "Accept invite";
+}
+<h1>You are invited</h1>
+@if (Model.Invite is null)
+{
+    <p class="errors" role="alert">This invite is no longer valid.</p>
+}
+else
+{
+    <p class="lede">@Model.Invite.Email is invited to a @Model.Invite.Program file at @Model.FirmName.</p>
+    @if (Model.Error is not null)
+    {
+        <div class="errors" role="alert">@Model.Error</div>
+    }
+    <form method="post" class="card">
+        <label for="name">Your name</label>
+        <input id="name" name="displayName" autocomplete="name" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required />
+        <label><input type="checkbox" name="consent" value="true" /> I agree that this firm may store my answers and documents in @Model.Region to prepare an immigration file.</label>
+        <p class="row"><button type="submit">Accept and open the file</button></p>
+    </form>
+}

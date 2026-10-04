@@ -1,0 +1,13 @@
+agent-tools/
+uploads/
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.env
+/tmp/
+azurite/
+TestResults/
+*.db
+appsettings.*.local.json

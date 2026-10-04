@@ -1,0 +1,49 @@
+# Wicket
+
+Intake for immigration firms. An applicant answers one interview. The firm reviews the file. Suggestions stay with the professional.
+
+The catalogue is provisional. The prompts paraphrase public IRCC pages for IMM 5257 and IMM 1294. A licensed RCIC or lawyer must verify them before production. See [docs/DESIGN.md](docs/DESIGN.md).
+
+## Run locally
+
+You need the .NET 8 SDK, Docker, and nothing else. The demo uses no cloud keys.
+
+```bash
+docker compose up -d
+export PATH="$HOME/.dotnet:$PATH"
+export DOTNET_ROOT="$HOME/.dotnet"
+dotnet run --project src/Intake.Web/Intake.Web.csproj --urls http://127.0.0.1:47231
+```
+
+Open http://127.0.0.1:47231.
+
+SQL Server listens on port 14333. Azurite listens on port 10000. The app creates the `intake` database on startup. Schema creation is `EnsureCreated`, not a migration.
+
+The password in `appsettings.Development.json` and in `docker-compose.yml` is a local demo password. Do not reuse it. Production reads `ConnectionStrings__Regional` and `Blob__ConnectionString` from the environment or from Key Vault.
+
+## Demo accounts
+
+Password for every account is `Northline-demo-1`. Staff also enter the six digit code shown on the authenticator screen. That hint exists only when `Demo:ShowMfaCode` is true.
+
+| Who | Email | Firm |
+| --- | --- | --- |
+| Rita Chen, professional | rita@northline.example | Northline, review on |
+| Mei Nguyen, applicant | mei@northline.example | Northline |
+| Sam Okonkwo, firm admin | sam@northline.example | Northline |
+| Leo Marsh, professional | leo@harbour.example | Harbour, review off |
+| Ada Pell, platform admin | ada@webern.example | Admin at /admin/login |
+
+Mei has a visitor file in draft and a study file with a change request. The study passport expiry is in the past so the fake reviewer can cite it. None of these people are real applicants.
+
+## Tests
+
+```bash
+docker compose up -d sql
+dotnet test Intake.sln
+```
+
+The tenancy tests create a database on `127.0.0.1,14333` and drop it. Override the password with `INTAKE_SA_PASSWORD` if you change the compose file.
+
+## What is intentionally absent
+
+No billing. `SubscriptionStatus` is the seam. No official PDF fill. `pdfField` is the seam. No email sender. An invite is a link the professional copies. No Azure deploy from this repo. The template is `infra/main.bicep`.

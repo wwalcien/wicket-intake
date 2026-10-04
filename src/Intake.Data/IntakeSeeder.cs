@@ -1,0 +1,184 @@
+using Intake.Rules;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Intake.Data;
+
+public static class DemoIds
+{
+    public static readonly Guid Northline = Guid.Parse("11111111-1111-1111-1111-111111111111");
+    public static readonly Guid Harbour = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    public static readonly Guid Rita = Guid.Parse("33333333-3333-3333-3333-333333333333");
+    public static readonly Guid Ada = Guid.Parse("44444444-4444-4444-4444-444444444444");
+    public static readonly Guid Mei = Guid.Parse("55555555-5555-5555-5555-555555555555");
+    public static readonly Guid Sam = Guid.Parse("66666666-6666-6666-6666-666666666666");
+    public static readonly Guid Leo = Guid.Parse("77777777-7777-7777-7777-777777777777");
+    public static readonly Guid VisitorCase = Guid.Parse("88888888-8888-8888-8888-888888888888");
+    public static readonly Guid StudyCase = Guid.Parse("99999999-9999-9999-9999-999999999999");
+    public const string Password = "Northline-demo-1";
+    public const string TotpSecret = "JBSWY3DPEHPK3PXP";
+    public const string VisitorFormUrl = "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm5257.html";
+    public const string StudyFormUrl = "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm1294.html";
+}
+
+public static class IntakeSeeder
+{
+    public static async Task SeedAsync(IServiceProvider services, string cataloguePath, CancellationToken cancellationToken = default)
+    {
+        var db = services.GetRequiredService<AppDbContext>();
+        var users = services.GetRequiredService<UserManager<AppUser>>();
+        var tenant = services.GetRequiredService<TenantContext>();
+        if (await db.Tenants.AnyAsync(item => item.Slug == "northline", cancellationToken))
+            return;
+
+        var json = await File.ReadAllTextAsync(cataloguePath, cancellationToken);
+        var release = ReleaseCodec.Parse(json);
+        var hash = ReleaseCodec.Hash(json);
+        db.Releases.Add(new ReleaseRecord { Hash = hash, Json = json, PublishedAt = DateTimeOffset.UtcNow });
+        var northline = Firm(DemoIds.Northline, "northline", "Northline Immigration", "#0F3D3E", "#C4A574", "hello@northline.example", "+1 604 555 0142", true, "/brand/northline.svg");
+        var harbour = Firm(DemoIds.Harbour, "harbour", "Harbour & Co.", "#1B2A4A", "#8C3A3A", "desk@harbour.example", "+61 2 5550 0142", false, "/brand/harbour.svg");
+        harbour.DataRegion = "AustraliaEast";
+        db.Tenants.AddRange(northline, harbour);
+        await db.SaveChangesAsync(cancellationToken);
+
+        await Staff(users, DemoIds.Ada, "ada@webern.example", "Ada Pell", platform: true);
+        await Staff(users, DemoIds.Rita, "rita@northline.example", "Rita Chen", platform: false);
+        await Staff(users, DemoIds.Sam, "sam@northline.example", "Sam Okonkwo", platform: false);
+        await Staff(users, DemoIds.Leo, "leo@harbour.example", "Leo Marsh", platform: false);
+        var mei = new AppUser
+        {
+            Id = DemoIds.Mei,
+            UserName = "mei@northline.example",
+            Email = "mei@northline.example",
+            EmailConfirmed = true,
+            DisplayName = "Mei Nguyen"
+        };
+        var created = await users.CreateAsync(mei, DemoIds.Password);
+        if (!created.Succeeded)
+            throw new InvalidOperationException(string.Join(" ", created.Errors.Select(error => error.Description)));
+
+        tenant.BindMember(northline, DemoIds.Rita, FirmRole.Professional);
+        db.Memberships.AddRange(
+            Member(DemoIds.Rita, FirmRole.Professional),
+            Member(DemoIds.Sam, FirmRole.FirmAdmin),
+            Member(DemoIds.Mei, FirmRole.Applicant));
+        db.Consents.Add(new ConsentRecord
+        {
+            Id = Guid.NewGuid(),
+            UserId = DemoIds.Mei,
+            Purpose = "intake",
+            PolicyVersion = northline.PolicyVersion,
+            At = DateTimeOffset.UtcNow
+        });
+        db.Cases.Add(Case(DemoIds.VisitorCase, "visitor", hash, CasePhase.Draft, "Mei Nguyen", "mei@northline.example", DateTimeOffset.UtcNow.AddDays(-2)));
+        db.Cases.Add(Case(DemoIds.StudyCase, "study", hash, CasePhase.ChangesRequested, "Mei Nguyen", "mei@northline.example", DateTimeOffset.UtcNow.AddDays(-1)));
+        Answer(db, DemoIds.VisitorCase, "person.family_name", "Nguyen");
+        Answer(db, DemoIds.VisitorCase, "person.given_names", "Mei");
+        Answer(db, DemoIds.VisitorCase, "person.marital_status", "single");
+        Answer(db, DemoIds.VisitorCase, "visit.purpose", "tourism");
+        Answer(db, DemoIds.StudyCase, "person.family_name", "Nguyen");
+        Answer(db, DemoIds.StudyCase, "person.given_names", "Mei");
+        Answer(db, DemoIds.StudyCase, "person.marital_status", "single");
+        Answer(db, DemoIds.StudyCase, "passport.expiry_date", "2020-01-01");
+        Answer(db, DemoIds.StudyCase, "study.school_name", "Example College");
+        Answer(db, DemoIds.StudyCase, "study.province", "ON");
+        db.ChangeRequests.Add(new ChangeRequestRecord
+        {
+            Id = Guid.NewGuid(),
+            CaseId = DemoIds.StudyCase,
+            TargetKey = "study.dli_number",
+            Note = "The letter of acceptance should show the DLI number. Add it here.",
+            Status = "Open",
+            CreatedAt = DateTimeOffset.UtcNow.AddHours(-5)
+        });
+        await db.SaveChangesAsync(cancellationToken);
+
+        tenant.BindMember(harbour, DemoIds.Leo, FirmRole.Professional);
+        db.Memberships.Add(Member(DemoIds.Leo, FirmRole.Professional));
+        db.Watches.Add(new WatchRecord { Id = Guid.NewGuid(), Jurisdiction = "CA", Url = DemoIds.VisitorFormUrl });
+        db.Watches.Add(new WatchRecord { Id = Guid.NewGuid(), Jurisdiction = "CA", Url = DemoIds.StudyFormUrl });
+        db.Notices.Add(new NoticeRecord
+        {
+            Id = Guid.NewGuid(),
+            Url = DemoIds.VisitorFormUrl,
+            PreviousHash = "baseline",
+            NewHash = "sample",
+            Status = "Pending",
+            CreatedAt = DateTimeOffset.UtcNow
+        });
+        await db.SaveChangesAsync(cancellationToken);
+        _ = release;
+    }
+
+    private static TenantRecord Firm(Guid id, string slug, string name, string primary, string accent, string email, string phone, bool ai, string logo)
+    {
+        return new TenantRecord
+        {
+            Id = id,
+            Slug = slug,
+            Name = name,
+            PrimaryColor = primary,
+            AccentColor = accent,
+            ContactEmail = email,
+            ContactPhone = phone,
+            DataRegion = "CanadaCentral",
+            AiReviewEnabled = ai,
+            SubscriptionStatus = "Active",
+            RetentionMonths = 24,
+            PolicyVersion = "2026-10",
+            LogoPath = logo
+        };
+    }
+
+    private static async Task Staff(UserManager<AppUser> users, Guid id, string email, string name, bool platform)
+    {
+        var user = new AppUser
+        {
+            Id = id,
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true,
+            DisplayName = name,
+            IsPlatformAdmin = platform,
+            TotpSecret = DemoIds.TotpSecret,
+            TotpConfirmed = true
+        };
+        var result = await users.CreateAsync(user, DemoIds.Password);
+        if (!result.Succeeded)
+            throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+    }
+
+    private static MembershipRecord Member(Guid userId, FirmRole role)
+    {
+        return new MembershipRecord { Id = Guid.NewGuid(), UserId = userId, Role = role };
+    }
+
+    private static CaseRecord Case(Guid id, string program, string hash, CasePhase phase, string name, string email, DateTimeOffset created)
+    {
+        return new CaseRecord
+        {
+            Id = id,
+            Program = program,
+            ReleaseHash = hash,
+            Phase = phase,
+            ApplicantUserId = DemoIds.Mei,
+            ApplicantName = name,
+            ApplicantEmail = email,
+            CreatedAt = created,
+            UpdatedAt = created
+        };
+    }
+
+    private static void Answer(AppDbContext db, Guid caseId, string key, string value)
+    {
+        db.Answers.Add(new AnswerRecord
+        {
+            Id = Guid.NewGuid(),
+            CaseId = caseId,
+            Key = key,
+            Value = value,
+            UpdatedAt = DateTimeOffset.UtcNow
+        });
+    }
+}

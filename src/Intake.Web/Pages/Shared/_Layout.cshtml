@@ -1,0 +1,61 @@
+@inject Intake.Data.TenantContext Firm
+@{
+    var branded = !string.IsNullOrEmpty(Firm.Slug);
+    var primary = Hex(Firm.PrimaryColor) ? Firm.PrimaryColor : "#1C1915";
+    var accent = Hex(Firm.AccentColor) ? Firm.AccentColor : "#8A5A44";
+    var name = branded ? Firm.Name : "Wicket";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] · @name</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    @if (branded)
+    {
+        <style>:root { --brand: @primary; --accent: @accent; }</style>
+    }
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+        <a class="mark" href="@(branded ? $"/t/{Firm.Slug}" : "/")">
+            @if (branded && !string.IsNullOrEmpty(Firm.LogoPath))
+            {
+                <img src="@Firm.LogoPath" alt="" width="36" height="36" />
+            }
+            <span>@name</span>
+        </a>
+        <nav class="nav" aria-label="Account">
+            @if (branded && Firm.IsMember && Firm.Role == Intake.Rules.FirmRole.Applicant)
+            {
+                <a href="/t/@Firm.Slug/mine">My files</a>
+            }
+            @if (branded && Firm.IsMember && Firm.Role is Intake.Rules.FirmRole.Professional or Intake.Rules.FirmRole.FirmAdmin or Intake.Rules.FirmRole.Assistant)
+            {
+                <a href="/t/@Firm.Slug/work">Files</a>
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" action="/logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit">Sign out</button>
+                </form>
+            }
+            else if (branded)
+            {
+                <a href="/t/@Firm.Slug/login">Sign in</a>
+            }
+        </nav>
+    </header>
+    <main id="main">
+        @RenderBody()
+    </main>
+</body>
+</html>
+
+@functions {
+    static bool Hex(string value) => value.Length == 7 && value[0] == '#' && value[1..].All(Uri.IsHexDigit);
+}

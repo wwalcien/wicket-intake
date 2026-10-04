@@ -1,0 +1,145 @@
+using Azure.Storage.Blobs;
+using Intake.Data;
+using Intake.Rules;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("Regional")
+    ?? throw new InvalidOperationException("Set ConnectionStrings:Regional. The local value lives in appsettings.Development.json.");
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
+{
+    options.Password.RequiredLength = 10;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.User.RequireUniqueEmail = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "wicket";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.LoginPath = "/";
+    options.AccessDeniedPath = "/";
+});
+
+builder.Services.AddScoped<TenantContext>();
+builder.Services.AddScoped<FirmDirectory>();
+builder.Services.AddScoped<CaseDesk>();
+builder.Services.AddScoped<SourceMonitor>();
+builder.Services.AddHttpClient("sources", client => client.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddHostedService<WatchHostedService>();
+builder.Services.AddRazorPages();
+
+var blobConnection = builder.Configuration["Blob:ConnectionString"];
+var containerName = builder.Configuration["Blob:Container"] ?? "intake";
+if (string.IsNullOrWhiteSpace(blobConnection))
+    builder.Services.AddSingleton<IBlobStore>(new MemoryBlobStore());
+else
+    builder.Services.AddSingleton<IBlobStore>(new AzureBlobStore(new BlobContainerClient(blobConnection, containerName)));
+
+builder.Services.AddSingleton<ICaseReviewer>(_ =>
+{
+    if (string.Equals(builder.Configuration["Ai:Provider"], "azure", StringComparison.OrdinalIgnoreCase))
+        return new AzureOpenAiReviewer(builder.Configuration["Ai:Deployment"]);
+    return new FakeCaseReviewer();
+});
+
+var app = builder.Build();
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    await next();
+});
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
+app.UseMiddleware<TenantMiddleware>();
+app.UseAuthorization();
+app.MapRazorPages();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.EnsureCreatedAsync();
+    await IntakeSeeder.SeedAsync(scope.ServiceProvider, FindCatalogue(app));
+}
+
+app.Run();
+
+static string FindCatalogue(WebApplication app)
+{
+    var configured = app.Configuration["Catalogue:Path"];
+    if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured))
+        return configured;
+    var besideApp = Path.Combine(AppContext.BaseDirectory, "catalogue", "ca-mvp.release.json");
+    if (File.Exists(besideApp))
+        return besideApp;
+    return Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "catalogue", "ca-mvp.release.json"));
+}
+
+public sealed class AzureOpenAiReviewer : ICaseReviewer
+{
+    private readonly string? _deployment;
+
+    public AzureOpenAiReviewer(string? deployment)
+    {
+        _deployment = deployment;
+    }
+
+    public string ModelName => string.IsNullOrWhiteSpace(_deployment) ? "azure-openai" : _deployment;
+    public string PromptVersion => ReviewRules.PromptVersion;
+
+    public ReviewResult Review(ReviewPacket packet)
+    {
+        throw new InvalidOperationException("Set Ai:Endpoint and a Key Vault secret before Azure OpenAI can review a file.");
+    }
+}
+
+public sealed class TenantMiddleware
+{
+    private readonly RequestDelegate _next;
+
+    public TenantMiddleware(RequestDelegate next)
+    {
+        _next = next;
+    }
+
+    public async Task InvokeAsync(HttpContext context, FirmDirectory directory)
+    {
+        var path = context.Request.Path.Value ?? "";
+        if (path.StartsWith("/t/", StringComparison.OrdinalIgnoreCase))
+        {
+            var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2)
+            {
+                Guid? userId = null;
+                var raw = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                if (Guid.TryParse(raw, out var parsed))
+                    userId = parsed;
+                var opened = await directory.OpenAsync(parts[1], userId, context.RequestAborted);
+                if (!opened)
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    await context.Response.WriteAsync("That firm was not found.");
+                    return;
+                }
+            }
+        }
+
+        await _next(context);
+    }
+}

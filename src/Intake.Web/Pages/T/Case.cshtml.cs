@@ -1,0 +1,97 @@
+using Intake.Data;
+using Intake.Rules;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace Intake.Web.Pages.T;
+
+public class CaseModel : PageModel
+{
+    private readonly TenantContext _tenant;
+    private readonly CaseDesk _desk;
+
+    public CaseModel(TenantContext tenant, CaseDesk desk)
+    {
+        _tenant = tenant;
+        _desk = desk;
+    }
+
+    public CaseFile? Opened { get; private set; }
+    public string? Notice { get; private set; }
+
+    public async Task<IActionResult> OnGet(Guid id)
+    {
+        if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin or FirmRole.Assistant))
+            return RedirectToPage("Login", new { slug = _tenant.Slug });
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostReview(string slug, Guid id)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        var outcome = await _desk.ReviewAsync(id);
+        Notice = outcome.Message;
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostRequest(string slug, Guid id, string targetKey, string note)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        Notice = await _desk.RequestChangeAsync(id, targetKey, note) ?? "The applicant can see that request.";
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostMessage(string slug, Guid id, string body)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        Notice = await _desk.MessageAsync(id, body);
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAccept(string slug, Guid id)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        Notice = await _desk.AcceptAsync(id) ?? "Intake marked accepted. This is not a filing decision.";
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostErase(string slug, Guid id)
+    {
+        if (_tenant.Role != FirmRole.FirmAdmin)
+            return RedirectToPage("Login", new { slug });
+        Notice = await _desk.EraseAsync(id) ?? "Applicant answers, documents, and messages were erased. The case row and access log remain.";
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnGetExport(string slug, Guid id, string form, string format)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        var file = await _desk.ExportAsync(id, form, format);
+        if (file is null)
+            return NotFound();
+        return File(System.Text.Encoding.UTF8.GetBytes(file.Value.Body), file.Value.ContentType, file.Value.FileName);
+    }
+
+    public async Task<IActionResult> OnGetDocument(string slug, Guid id, Guid docId)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        var link = await _desk.DownloadAsync(id, docId);
+        if (link is null)
+            return NotFound();
+        return Redirect(link.ToString());
+    }
+
+    private bool Staff() => _tenant.Role is FirmRole.Professional or FirmRole.FirmAdmin or FirmRole.Assistant;
+}

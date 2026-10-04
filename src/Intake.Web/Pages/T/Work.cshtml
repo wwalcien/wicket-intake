@@ -1,0 +1,30 @@
+@page "/t/{slug}/work"
+@model Intake.Web.Pages.T.WorkModel
+@{
+    ViewData["Title"] = "Files";
+}
+<h1>Files</h1>
+<p class="row"><a class="button" href="/t/@Model.Slug/invite">Invite an applicant</a></p>
+<div class="counts" aria-label="Files by phase">
+    @foreach (var pair in Model.Counts)
+    {
+        <div class="count"><b>@pair.Value</b> @pair.Key</div>
+    }
+</div>
+@if (Model.Cards.Count == 0)
+{
+    <p class="card">No files yet. Invite an applicant to open one.</p>
+}
+else
+{
+    <div class="cards">
+        @foreach (var card in Model.Cards)
+        {
+            <a class="firm" href="/t/@Model.Slug/cases/@card.Id">
+                <strong>@card.ApplicantName</strong>
+                <p>@card.Program <span class="phase">@card.Phase</span></p>
+                <p class="meta">@card.Missing missing · @card.OpenRequests open requests@(card.TopSeverity is null ? "" : " · review " + card.TopSeverity)</p>
+            </a>
+        }
+    </div>
+}

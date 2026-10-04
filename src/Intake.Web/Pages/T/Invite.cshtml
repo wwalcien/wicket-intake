@@ -1,0 +1,25 @@
+@page "/t/{slug}/invite"
+@model Intake.Web.Pages.T.InviteModel
+@{
+    ViewData["Title"] = "Invite";
+}
+<h1>Invite an applicant</h1>
+<p class="lede">Email delivery is not connected. Copy the link and send it yourself.</p>
+@if (Model.Error is not null)
+{
+    <div class="errors" role="alert">@Model.Error</div>
+}
+@if (Model.Link is not null)
+{
+    <p class="banner">Invite link: <a href="@Model.Link">@Model.Link</a></p>
+}
+<form method="post" class="card">
+    <label for="email">Applicant email</label>
+    <input id="email" name="email" type="email" required />
+    <label for="program">Application</label>
+    <select id="program" name="program">
+        <option value="visitor">Visitor visa, IMM 5257</option>
+        <option value="study">Study permit, IMM 1294</option>
+    </select>
+    <p class="row"><button type="submit">Create the link</button></p>
+</form>

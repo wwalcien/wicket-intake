@@ -1,0 +1,18 @@
+@page "/t/{slug}/login"
+@model Intake.Web.Pages.T.LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+<h1>Sign in</h1>
+<p class="lede">Use the email the firm has on file.</p>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="errors" role="alert">Email or password is wrong.</div>
+}
+<form method="post" class="card">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+    <p class="row"><button type="submit">Continue</button></p>
+</form>

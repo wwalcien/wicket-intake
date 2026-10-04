@@ -1,0 +1,23 @@
+@page "/admin/login"
+@model Intake.Web.Pages.Admin.AdminLoginModel
+@{
+    ViewData["Title"] = "Platform sign-in";
+}
+<h1>Platform sign-in</h1>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="errors" role="alert">Email, password, or code was not accepted.</div>
+}
+@if (Model.DemoCode is not null)
+{
+    <p class="banner">Demo code for this half minute: <strong>@Model.DemoCode</strong></p>
+}
+<form method="post" class="card">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+    <label for="code">Authenticator code</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required />
+    <p class="row"><button type="submit">Sign in</button></p>
+</form>

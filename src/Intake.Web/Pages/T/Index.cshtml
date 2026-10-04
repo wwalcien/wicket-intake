@@ -1,0 +1,20 @@
+@page "/t/{slug}"
+@model Intake.Web.Pages.T.LandingModel
+@{
+    ViewData["Title"] = Model.FirmName;
+}
+<h1>@Model.FirmName</h1>
+<p class="lede">@Model.ContactEmail · @Model.ContactPhone</p>
+<p>Region for this firm's files: @Model.Region.</p>
+<div class="row">
+    <a class="button" href="/t/@Model.Slug/start">Start an application</a>
+    <a class="button secondary" href="/t/@Model.Slug/login">Sign in</a>
+</div>
+@if (Model.IsApplicant)
+{
+    <p><a href="/t/@Model.Slug/mine">Continue your file</a></p>
+}
+@if (Model.IsStaff)
+{
+    <p><a href="/t/@Model.Slug/work">Open the file list</a></p>
+}
