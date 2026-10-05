@@ -6,6 +6,8 @@ The catalogue is provisional. The prompts paraphrase public IRCC pages. A licens
 
 An invite can tick more than one application. Shared questions are asked once. Best PR pathway is a separate invite. The representative sees an indicative CRS estimate on the case desk. The applicant does not. Personal history is a timeline of work, study, and other activities. The lookback is the strictest selected application, and skilled years for the CRS estimate are read from those entries.
 
+The applicant starts with documents. A passport or a resume can draft answers. Nothing is written until the applicant accepts the draft, and a confirmed answer stays until they choose to replace it. The representative can see which answers came from a document.
+
 ## Run locally
 
 You need the .NET 8 SDK, Docker, and nothing else. The demo uses no cloud keys.
@@ -55,6 +57,8 @@ Password for every account is `Northline-demo-1`. Staff also enter the six digit
 | Ada Pell, platform admin | ada@webern.example | Admin at /admin/login |
 
 Mei has a visitor file in draft, a study file with a change request, a visitor-plus-study file, and a Best PR pathway file. The study passport expiry is in the past so the fake reviewer can cite it. None of these people are real applicants. The pathway file's answers are a sample single-applicant profile so the case desk can show an indicative CRS.
+
+In Development, the documents step can upload `samples/sample-passport.pdf` and `samples/sample-resume.pdf`. Accepting that draft fills empty identity fields and the personal-history timeline. A confirmed answer stays until Replace is ticked.
 
 ## Tests
 

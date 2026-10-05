@@ -391,6 +391,24 @@ else
                     var uploadedDocs = file.Documents.Count(doc => doc.Uploaded);
                     var documentTotal = file.Documents.Count;
                     <p class="meta">Replace keeps the earlier file. You see every version. The applicant sees only the current one.</p>
+                    <p class="hint">A passport or a resume can draft answers. The applicant accepts them before anything is saved.</p>
+                    @if (file.Drafts is { Count: > 0 })
+                    {
+                        foreach (var batch in file.Drafts)
+                        {
+                            <partial name="_DraftReview" model="new DraftPanel { Batch = batch, Interactive = false, States = file.AnswerStates ?? new Dictionary<string, DraftRules.AnswerState>() }" />
+                        }
+                        <form method="post" asp-page-handler="ClearDrafts">
+                            <button type="submit" class="secondary">Clear suggestions</button>
+                        </form>
+                    }
+                    @foreach (var starter in file.Documents.Where(item => DraftRules.Reads(item.Key) && item.Uploaded))
+                    {
+                        <form method="post" asp-page-handler="Extract" class="row">
+                            <input type="hidden" name="requirementKey" value="@starter.Key" />
+                            <button type="submit" class="secondary">Re-run extraction for @starter.Prompt.Split('.')[0]</button>
+                        </form>
+                    }
                     <p class="doc-count" data-uploaded="@uploadedDocs" data-total="@documentTotal">@uploadedDocs of @documentTotal uploaded.</p>
                     <div class="doc-meter" role="img" aria-label="@uploadedDocs of @documentTotal uploaded">
                         @foreach (var meterDoc in file.Documents)
@@ -442,7 +460,17 @@ else
                             : fieldFlags.Any(item => item.Severity == Severity.Warning) ? "line-warning"
                             : "";
                         <div class="qa" id="@Anchor(field.Key)">
-                            <p class="prompt">@field.Prompt</p>
+                            <p class="prompt">@field.Prompt @{
+                                var origin = file.Origins is not null && file.Origins.TryGetValue(field.Key, out var originValue) ? originValue : null;
+                                if (origin == "document")
+                                {
+                                    <span class="origin-badge">From a document</span>
+                                }
+                                else if (origin == "applicant" && !string.IsNullOrWhiteSpace(field.Value))
+                                {
+                                    <span class="origin-badge">Entered by applicant</span>
+                                }
+                            }</p>
                             @if (field.Key == HistoryRules.Key)
                             {
                                 var historyQuestion = file.Questions.FirstOrDefault(item => item.Key == field.Key);

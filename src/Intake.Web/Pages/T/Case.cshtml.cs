@@ -167,10 +167,28 @@ public class CaseModel : PageModel
             var opened = await _desk.OpenAsync(id);
             return opened is null
                 ? UploadJson.Fail("That file was not found.")
-                : UploadJson.Ok(opened, requirementKey);
+                : UploadJson.Ok(opened, requirementKey, DraftRules.Reads(requirementKey));
         }
 
         Notice = error ?? "Document saved. Earlier versions stay on the file.";
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostExtract(string slug, Guid id, string requirementKey)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        Notice = await _desk.ExtractAsync(id, requirementKey);
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostClearDrafts(string slug, Guid id)
+    {
+        if (!Staff())
+            return RedirectToPage("Login", new { slug });
+        Notice = await _desk.ClearDraftsAsync(id);
         Opened = await _desk.OpenAsync(id);
         return Page();
     }

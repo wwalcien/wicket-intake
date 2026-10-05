@@ -9,6 +9,7 @@ public interface IBlobStore
 {
     Task EnsureAsync(CancellationToken cancellationToken);
     Task SaveAsync(string blobName, byte[] content, string contentType, CancellationToken cancellationToken);
+    Task<byte[]?> ReadAsync(string blobName, CancellationToken cancellationToken);
     Task<Uri> ReadLinkAsync(string blobName, TimeSpan lifetime, CancellationToken cancellationToken);
     Task DeleteAsync(string blobName, CancellationToken cancellationToken);
 }
@@ -51,6 +52,15 @@ public sealed class AzureBlobStore : IBlobStore
         {
             HttpHeaders = new BlobHttpHeaders { ContentType = contentType }
         }, cancellationToken);
+    }
+
+    public async Task<byte[]?> ReadAsync(string blobName, CancellationToken cancellationToken)
+    {
+        var blob = _container.GetBlobClient(blobName);
+        if (!await blob.ExistsAsync(cancellationToken))
+            return null;
+        var downloaded = await blob.DownloadContentAsync(cancellationToken);
+        return downloaded.Value.Content.ToArray();
     }
 
     public async Task<Uri> ReadLinkAsync(string blobName, TimeSpan lifetime, CancellationToken cancellationToken)
@@ -100,6 +110,11 @@ public sealed class MemoryBlobStore : IBlobStore
     {
         Files[blobName] = content;
         return Task.CompletedTask;
+    }
+
+    public Task<byte[]?> ReadAsync(string blobName, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(Files.TryGetValue(blobName, out var content) ? content : null);
     }
 
     public Task<Uri> ReadLinkAsync(string blobName, TimeSpan lifetime, CancellationToken cancellationToken)

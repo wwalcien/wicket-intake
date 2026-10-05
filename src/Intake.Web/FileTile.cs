@@ -52,7 +52,7 @@ public static class UploadJson
     public static bool Requested(HttpRequest request) =>
         string.Equals(request.Headers["X-Wicket-Upload"], "1", StringComparison.Ordinal);
 
-    public static IActionResult Ok(CaseFile file, string key)
+    public static IActionResult Ok(CaseFile file, string key, bool review = false)
     {
         var current = file.History.FirstOrDefault(item => item.Key == key && item.Current);
         var slot = file.Files.FirstOrDefault(item => item.Key == key);
@@ -65,7 +65,8 @@ public static class UploadJson
                 ? ""
                 : current.UploadedAt.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture),
             documentId = slot?.Id,
-            versionId = current?.Id
+            versionId = current?.Id,
+            review
         });
     }
 

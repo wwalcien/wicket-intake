@@ -45,6 +45,10 @@ else
         {
             <p class="meta" role="status">Saved. You can close the phone and come back.</p>
         }
+        @if (!string.IsNullOrWhiteSpace(Model.DraftNote))
+        {
+            <p class="banner" role="status">@Model.DraftNote</p>
+        }
         @if (file.Provisional)
         {
             <details class="info-strip">
@@ -76,6 +80,7 @@ else
                 <p class="assistant-kicker">Your file</p>
                 <h1>@file.ApplicantName</h1>
                 <p class="ask-line">@home.Line</p>
+                <p class="meta">Start by uploading a passport or a resume. You review every draft before it is saved.</p>
                 <p class="meta">@home.Answered of @home.Total answered.</p>
             </div>
         </section>
@@ -152,6 +157,27 @@ else
             }
             @if (open.Id == "documents")
             {
+                <p class="hint">Uploads come first. A passport or a resume can draft answers for you to check.</p>
+                @if (Model.ShowSamples && file.CanEdit)
+                {
+                    <div class="row">
+                        <form method="post" asp-page-handler="Sample">
+                            <input type="hidden" name="kind" value="passport" />
+                            <button type="submit" class="secondary">Use the sample passport</button>
+                        </form>
+                        <form method="post" asp-page-handler="Sample">
+                            <input type="hidden" name="kind" value="resume" />
+                            <button type="submit" class="secondary">Use the sample resume</button>
+                        </form>
+                    </div>
+                }
+                @if (file.Drafts is { Count: > 0 })
+                {
+                    foreach (var batch in file.Drafts)
+                    {
+                        <partial name="_DraftReview" model="new DraftPanel { Batch = batch, Interactive = file.CanEdit, States = file.AnswerStates ?? new Dictionary<string, DraftRules.AnswerState>() }" />
+                    }
+                }
                 <div class="doc-meter" role="img" aria-label="@open.Answered of @open.Total uploaded">
                     @foreach (var slotField in open.Fields)
                     {

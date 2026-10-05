@@ -1,0 +1,76 @@
+@model Intake.Web.DraftPanel
+@using Intake.Rules
+@{
+    var batch = Model.Batch;
+    var states = Model.States;
+}
+<section class="draft-review" aria-label="Draft from @batch.DocumentName">
+    <h3>Draft from the document, not verified</h3>
+    <p class="hint">@batch.DocumentName. Nothing here is saved until you accept it.</p>
+    @if (!string.IsNullOrWhiteSpace(batch.Failure))
+    {
+        <p class="draft-fail" role="status">@batch.Failure</p>
+    }
+    @if (Model.Interactive)
+    {
+        <form method="post" asp-page-handler="Draft">
+            <input type="hidden" name="documentKey" value="@batch.DocumentKey" />
+            @foreach (var item in batch.Proposals)
+            {
+                var blocked = DraftRules.IsBlocked(item.Key, states);
+                var boxId = "pick-" + batch.DocumentKey.Replace('.', '-') + "-" + item.Key.Replace('.', '-');
+                <div class="draft-row">
+                    @if (item.Confidence == DraftRules.High && !blocked)
+                    {
+                        <input type="checkbox" name="pick" value="@item.Key" id="@boxId" checked />
+                    }
+                    else
+                    {
+                        <input type="checkbox" name="pick" value="@item.Key" id="@boxId" />
+                    }
+                    <div>
+                        <label for="@boxId">@item.Label</label>
+                        <p class="draft-value">@item.Display</p>
+                        <p class="meta">@item.DocumentName@(item.Page is null ? "" : ", page " + item.Page)@(string.IsNullOrWhiteSpace(item.Snippet) ? "" : ". " + item.Snippet)</p>
+                        <p class="meta @(item.Confidence == DraftRules.Low ? "draft-low" : "")">@(item.Confidence == DraftRules.High ? "High confidence" : "Low confidence. It stays blank unless you select it.")</p>
+                        @if (!string.IsNullOrWhiteSpace(item.Notice))
+                        {
+                            <p class="meta">@item.Notice</p>
+                        }
+                        @if (blocked)
+                        {
+                            <p>This answer is already confirmed.</p>
+                            <label class="replace-line"><input type="checkbox" name="replace" value="@item.Key" /> Replace it</label>
+                        }
+                    </div>
+                </div>
+            }
+            <p class="row">
+                @if (batch.Proposals.Count > 0)
+                {
+                    <button type="submit" name="decision" value="all" class="secondary">Accept all</button>
+                    <button type="submit" name="decision" value="selected" class="secondary">Accept selected</button>
+                }
+                <button type="submit" name="decision" value="discard" class="secondary">Discard</button>
+            </p>
+        </form>
+    }
+    else
+    {
+        @foreach (var item in batch.Proposals)
+        {
+            <div class="draft-row">
+                <div>
+                    <p class="prompt">@item.Label</p>
+                    <p class="draft-value">@item.Display</p>
+                    <p class="meta">@item.DocumentName@(item.Page is null ? "" : ", page " + item.Page)@(string.IsNullOrWhiteSpace(item.Snippet) ? "" : ". " + item.Snippet)</p>
+                    <p class="meta @(item.Confidence == DraftRules.Low ? "draft-low" : "")">@(item.Confidence == DraftRules.High ? "High confidence" : "Low confidence. It stays blank unless you select it.")</p>
+                    @if (!string.IsNullOrWhiteSpace(item.Notice))
+                    {
+                        <p class="meta">@item.Notice</p>
+                    }
+                </div>
+            </div>
+        }
+    }
+</section>

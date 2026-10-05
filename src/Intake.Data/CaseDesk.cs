@@ -50,7 +50,10 @@ public sealed record CaseFile(
     string CaseMode = "targeted",
     IReadOnlyList<CaseApp>? Applications = null,
     CrsEstimate? Crs = null,
-    PathwayReport? Pathways = null);
+    PathwayReport? Pathways = null,
+    IReadOnlyDictionary<string, string>? Origins = null,
+    IReadOnlyList<DraftRules.Batch>? Drafts = null,
+    IReadOnlyDictionary<string, DraftRules.AnswerState>? AnswerStates = null);
 
 public sealed record ReviewOutcome(bool Ran, string Message, IReadOnlyList<Suggestion> Suggestions);
 
@@ -326,7 +329,140 @@ public sealed class CaseDesk
         await ClearDocumentFlagsAsync(caseId, requirementKey, ct);
         await LogAsync(caseId, existing is null ? "upload" : "replace:" + requirementKey, ct);
         await _db.SaveChangesAsync(ct);
+        if (DraftRules.Reads(requirementKey))
+            await StoreDraftAsync(row, requirementKey, accepted.DisplayName, content, ct);
         return null;
+    }
+
+    public async Task<string> AcceptDraftAsync(Guid caseId, string documentKey, bool acceptAllSafe, IReadOnlyCollection<string>? selected, IReadOnlyCollection<string>? replace, CancellationToken ct = default)
+    {
+        var row = await EditableCase(caseId, ct);
+        if (row is null)
+            return "This file cannot take answers right now.";
+        var draft = await _db.Drafts.FirstOrDefaultAsync(item => item.CaseId == caseId && item.DocumentKey == documentKey && item.Status == "open", ct);
+        if (draft is null)
+            return "There is no draft to accept.";
+        var batch = DraftRules.Unpack(draft.Json);
+        if (batch is null)
+            return "That draft could not be read. Nothing was saved.";
+        var rows = await _db.Answers.Where(item => item.CaseId == caseId).ToListAsync(ct);
+        var states = rows.ToDictionary(
+            item => item.Key,
+            item => new DraftRules.AnswerState(item.Value, item.Confirmed, string.IsNullOrWhiteSpace(item.Origin) ? "applicant" : item.Origin),
+            StringComparer.Ordinal);
+        var decision = DraftRules.Resolve(batch.Proposals, states, selected, replace, acceptAllSafe);
+        var release = await ReleaseAsync(row.ReleaseHash, ct) ?? throw new InvalidOperationException("The pinned catalogue is missing.");
+        var answers = rows.ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
+        var visible = CatalogueRules.Compose(
+            release,
+            ApplicationRules.ActiveRefs(row.ApplicationsJson, row.Program),
+            answers,
+            await DocKeys(caseId, ct),
+            DateOnly.FromDateTime(DateTime.UtcNow),
+            await Represents(ct),
+            row.FamilyForm).Questions.Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+        var written = 0;
+        var savedKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var proposal in decision.Saved)
+        {
+            if (!visible.Contains(proposal.Key))
+                continue;
+            var value = proposal.Key == HistoryRules.Key
+                ? HistoryRules.MergePrevious(rows.FirstOrDefault(item => item.Key == proposal.Key)?.Value, proposal.Value)
+                : proposal.Value;
+            var current = rows.FirstOrDefault(item => item.Key == proposal.Key);
+            if (current is null)
+            {
+                current = new AnswerRecord
+                {
+                    Id = Guid.NewGuid(),
+                    CaseId = caseId,
+                    Key = proposal.Key,
+                    Value = value,
+                    Origin = "document",
+                    Confirmed = true,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                _db.Answers.Add(current);
+                rows.Add(current);
+            }
+            else
+            {
+                current.Value = value;
+                current.Origin = "document";
+                current.Confirmed = true;
+                current.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+
+            savedKeys.Add(proposal.Key);
+            written++;
+        }
+
+        var remaining = batch.Proposals.Where(item => !savedKeys.Contains(item.Key)).ToArray();
+        if (remaining.Length == 0)
+            draft.Status = "accepted";
+        else
+            draft.Json = DraftRules.Pack(batch with { Proposals = remaining });
+        row.UpdatedAt = DateTimeOffset.UtcNow;
+        await LogAsync(caseId, "accept:" + documentKey, ct);
+        await _db.SaveChangesAsync(ct);
+        if (written == 0 && decision.Blocked.Count > 0)
+            return "Those answers are already confirmed. Tick Replace to change them. Nothing else was saved.";
+        if (written == 0)
+            return "Nothing was saved. Low confidence lines stay blank unless you select them.";
+        return decision.Blocked.Count > 0
+            ? "Saved " + written + " from the document. Confirmed answers were left as they were. This is a draft you accepted, not a verified record."
+            : "Saved " + written + " from the document. This is a draft you accepted, not a verified record.";
+    }
+
+    public async Task<string> DiscardDraftAsync(Guid caseId, string documentKey, CancellationToken ct = default)
+    {
+        var row = await EditableCase(caseId, ct);
+        if (row is null)
+            return "This file cannot take answers right now.";
+        var draft = await _db.Drafts.FirstOrDefaultAsync(item => item.CaseId == caseId && item.DocumentKey == documentKey && item.Status == "open", ct);
+        if (draft is null)
+            return "There is no draft to discard.";
+        draft.Status = "discarded";
+        await LogAsync(caseId, "discard:" + documentKey, ct);
+        await _db.SaveChangesAsync(ct);
+        return "Discarded. Nothing was written to the file.";
+    }
+
+    public async Task<string> ExtractAsync(Guid caseId, string requirementKey, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        if (!DraftRules.Reads(requirementKey))
+            return "That document does not draft answers.";
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return "That file was not found.";
+        var doc = await _db.Documents.FirstOrDefaultAsync(item => item.CaseId == caseId && item.RequirementKey == requirementKey, ct);
+        if (doc is null)
+            return "Upload that document before running extraction.";
+        var bytes = await _blobs.ReadAsync(doc.BlobName, ct);
+        if (bytes is null || bytes.Length == 0)
+            return "That file could not be read. Fields were left blank.";
+        await StoreDraftAsync(row, requirementKey, doc.DisplayName, bytes, ct);
+        await LogAsync(caseId, "extract:" + requirementKey, ct);
+        await _db.SaveChangesAsync(ct);
+        return "Extraction ran again. Nothing is saved until the applicant accepts it.";
+    }
+
+    public async Task<string> ClearDraftsAsync(Guid caseId, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return "That file was not found.";
+        var open = await _db.Drafts.Where(item => item.CaseId == caseId && item.Status == "open").ToListAsync(ct);
+        foreach (var item in open)
+            item.Status = "cleared";
+        await LogAsync(caseId, "clear-drafts", ct);
+        await _db.SaveChangesAsync(ct);
+        return open.Count == 0
+            ? "There were no open suggestions."
+            : "Open suggestions were cleared. Saved answers were left as they are.";
     }
 
     public async Task<Uri?> DownloadAsync(Guid caseId, Guid documentId, CancellationToken ct = default)
@@ -699,6 +835,38 @@ public sealed class CaseDesk
         return (null, user.Id);
     }
 
+    private async Task StoreDraftAsync(CaseRecord row, string requirementKey, string documentName, byte[] content, CancellationToken ct)
+    {
+        var batch = DraftRules.Read(requirementKey, documentName, DraftRules.TextOf(content));
+        var release = await ReleaseAsync(row.ReleaseHash, ct);
+        if (release is not null)
+        {
+            var keys = CatalogueRules.Compose(
+                release,
+                ApplicationRules.ActiveRefs(row.ApplicationsJson, row.Program),
+                await AnswerMap(row.Id, ct),
+                await DocKeys(row.Id, ct),
+                DateOnly.FromDateTime(DateTime.UtcNow),
+                await Represents(ct),
+                row.FamilyForm).Questions.Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+            batch = DraftRules.ForCase(batch, keys);
+        }
+
+        var open = await _db.Drafts.Where(item => item.CaseId == row.Id && item.DocumentKey == requirementKey && item.Status == "open").ToListAsync(ct);
+        foreach (var item in open)
+            item.Status = "superseded";
+        _db.Drafts.Add(new DraftRecord
+        {
+            Id = Guid.NewGuid(),
+            CaseId = row.Id,
+            DocumentKey = requirementKey,
+            Status = "open",
+            Json = DraftRules.Pack(batch),
+            CreatedAt = DateTimeOffset.UtcNow
+        });
+        await _db.SaveChangesAsync(ct);
+    }
+
     private async Task WriteAnswers(CaseRecord row, IReadOnlyDictionary<string, string> posted, CancellationToken ct)
     {
         var release = await ReleaseAsync(row.ReleaseHash, ct) ?? throw new InvalidOperationException("The pinned catalogue is missing.");
@@ -734,12 +902,16 @@ public sealed class CaseDesk
                     CaseId = row.Id,
                     Key = key,
                     Value = value,
+                    Origin = "applicant",
+                    Confirmed = true,
                     UpdatedAt = DateTimeOffset.UtcNow
                 });
             }
             else
             {
                 current.Value = value;
+                current.Origin = "applicant";
+                current.Confirmed = true;
                 current.UpdatedAt = DateTimeOffset.UtcNow;
             }
         }
@@ -774,6 +946,14 @@ public sealed class CaseDesk
         var phase = row.Phase;
         var forms = FormRules.Progress(release, programs, answers, representative, represented, day, row.FamilyForm);
         var staff = role is FirmRole.Professional or FirmRole.FirmAdmin or FirmRole.Assistant;
+        var answerRows = await _db.Answers.AsNoTracking().Where(item => item.CaseId == row.Id).ToListAsync(ct);
+        var origins = answerRows.ToDictionary(item => item.Key, item => string.IsNullOrWhiteSpace(item.Origin) ? "applicant" : item.Origin, StringComparer.Ordinal);
+        var answerStates = answerRows.ToDictionary(
+            item => item.Key,
+            item => new DraftRules.AnswerState(item.Value, item.Confirmed, string.IsNullOrWhiteSpace(item.Origin) ? "applicant" : item.Origin),
+            StringComparer.Ordinal);
+        var draftRows = await _db.Drafts.AsNoTracking().Where(item => item.CaseId == row.Id && item.Status == "open").OrderBy(item => item.CreatedAt).ToListAsync(ct);
+        var openDrafts = draftRows.Select(item => DraftRules.Unpack(item.Json)).Where(item => item is not null).Select(item => item!).ToArray();
         var applications = ApplicationRules.Read(row.ApplicationsJson);
         if (applications.Count == 0)
             applications = ApplicationRules.FromProgram(row.Program);
@@ -821,7 +1001,10 @@ public sealed class CaseDesk
             string.IsNullOrWhiteSpace(row.CaseMode) ? ApplicationRules.Targeted : row.CaseMode,
             applications,
             staff ? CrsRules.Score(answers, day) : null,
-            staff && ApplicationRules.IsExploratory(row.CaseMode, row.ApplicationsJson) ? PathwayRules.Assess(answers) : null);
+            staff && ApplicationRules.IsExploratory(row.CaseMode, row.ApplicationsJson) ? PathwayRules.Assess(answers) : null,
+            origins,
+            openDrafts,
+            answerStates);
     }
 
     public async Task<IReadOnlyList<FieldPlan>?> PlansAsync(Guid caseId, CancellationToken ct = default)

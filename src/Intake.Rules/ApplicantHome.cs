@@ -51,6 +51,7 @@ public static class ApplicantBoard
 
     private static readonly (string Id, string Title, string[] Sections)[] Slots =
     {
+        ("documents", "Start with documents", new[] { "Documents" }),
         ("applicant", "Applicant", new[] { "Personal details", "Applicant", "Contact", "Background" }),
         ("passport", "Passport and identity", new[] { "Passport" }),
         ("travel", "Travel and purpose", new[] { "Details of the visit" }),
@@ -58,7 +59,6 @@ public static class ApplicantBoard
         ("education", "Education and work", new[] { "Intended study", "Employment" }),
         ("finances", "Finances", new[] { "Finances", "Funds" }),
         ("pathway", "Pathway", new[] { "Pathway" }),
-        ("documents", "Documents", new[] { "Documents" }),
         ("representative", "Representative and consent", new[] { "Appointment", "Representative" })
     };
 
@@ -67,7 +67,8 @@ public static class ApplicantBoard
         IReadOnlyList<AskedDocument> documents,
         IReadOnlyList<StoredName> files,
         IReadOnlyList<ApplicantChange> changes,
-        IReadOnlyDictionary<string, bool>? lockedDocuments = null)
+        IReadOnlyDictionary<string, bool>? lockedDocuments = null,
+        bool draftsWaiting = false)
     {
         var open = changes.Where(item => item.Status == "Open").ToArray();
         var claimed = new HashSet<string>(StringComparer.Ordinal);
@@ -135,14 +136,20 @@ public static class ApplicantBoard
         var total = sections.Sum(section => section.Total);
         var done = sections.Sum(section => section.Answered);
         var whole = total == 0 ? 0 : 100 * done / total;
+        var documentsNext = sections.FirstOrDefault(section => section.Id == "documents" && section.Pace is ApplicantPace.NotStarted or ApplicantPace.InProgress);
         var next = sections.FirstOrDefault(section => section.Pace == ApplicantPace.ChangesRequested)
+            ?? documentsNext
             ?? sections.FirstOrDefault(section => section.Pace == ApplicantPace.InProgress)
             ?? sections.FirstOrDefault(section => section.Pace == ApplicantPace.NotStarted);
         var line = next is null
             ? "You're ready to send this to the firm."
             : next.Pace == ApplicantPace.ChangesRequested
                 ? "The firm asked for a change. Next up: " + next.Title + "."
-                : "You're " + whole + "% there. Next up: " + next.Title + ".";
+                : next.Id == "documents"
+                    ? draftsWaiting
+                        ? "A draft is ready. Review it before anything is saved."
+                        : "Uploads come first. A passport or a resume can draft answers for you to check."
+                    : "You're " + whole + "% there. Next up: " + next.Title + ".";
         return new ApplicantHome(whole, done, total, next?.Title, line, sections);
     }
 

@@ -60,6 +60,7 @@ public static class GistRules
         ["visit.purpose"] = "the purpose of the visit",
         ["background.visa_refused"] = "a prior visa refusal",
         ["doc.passport"] = "the passport copy",
+        ["doc.resume"] = "a resume or CV",
         ["doc.photo"] = "a photo",
         ["doc.funds"] = "proof of funds",
         ["doc.invitation"] = "an invitation",

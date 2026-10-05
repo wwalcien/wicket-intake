@@ -68,6 +68,50 @@
 }
 .ask-field.line-change { border-bottom: 2px solid var(--warn); padding-bottom: 0.45rem; }
 .ask-pages { margin: 0.4rem 0 0; }
+.draft-review {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.85rem;
+  margin: 0.75rem 0 1rem;
+}
+.draft-review h3 {
+  font-family: Georgia, Palatino, serif;
+  font-size: 1.05rem;
+  margin: 0 0 0.35rem;
+}
+.draft-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+  align-items: start;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.draft-value {
+  margin: 0.15rem 0 0;
+  font-weight: 650;
+  white-space: pre-line;
+}
+.draft-fail {
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+.draft-low { color: var(--warn); }
+.replace-line { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.35rem; }
+.origin-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  vertical-align: middle;
+}
 @media (hover: hover) {
   .ask-card { transition: transform 0.18s ease; }
   .ask-card:hover { transform: translateY(-3px); }

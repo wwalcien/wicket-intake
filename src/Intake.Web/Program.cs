@@ -76,6 +76,7 @@ using (var scope = app.Services.CreateScope())
     await IntakeSeeder.PatchFamilyFormAsync(db);
     await IntakeSeeder.PatchDocumentsAsync(db);
     await IntakeSeeder.PatchApplicationsAsync(db);
+    await IntakeSeeder.PatchDraftsAsync(db);
     await IntakeSeeder.SeedAsync(scope.ServiceProvider, catalogue);
     await IntakeSeeder.EnsureMultiDemoAsync(scope.ServiceProvider);
     await IntakeSeeder.PublishCurrentAsync(db, catalogue, repinOpenCases: app.Environment.IsDevelopment());

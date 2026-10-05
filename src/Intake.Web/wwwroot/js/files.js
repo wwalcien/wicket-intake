@@ -135,6 +135,22 @@
       try { payload = JSON.parse(xhr.responseText); } catch (error) { payload = null; }
       if (xhr.status >= 200 && xhr.status < 300 && payload && payload.ok) {
         paint(tile, payload, previous);
+        if (payload.review) {
+          var path = window.location.pathname;
+          if (path.indexOf("/mine/") >= 0) {
+            var params = new URLSearchParams(window.location.search);
+            params.set("section", "documents");
+            params.delete("step");
+            window.location.assign(path + "?" + params.toString());
+          } else {
+            var target = path + window.location.search + "#documents";
+            if (window.location.pathname + window.location.search + window.location.hash === target)
+              window.location.reload();
+            else
+              window.location.assign(target);
+          }
+          return;
+        }
         if (progress) progress.hidden = true;
         if (status) {
           status.textContent = "Saved.";

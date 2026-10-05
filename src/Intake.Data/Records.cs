@@ -73,7 +73,20 @@ public sealed class AnswerRecord : ITenantOwned
     public Guid CaseId { get; set; }
     public string Key { get; set; } = "";
     public string Value { get; set; } = "";
+    public string Origin { get; set; } = "applicant";
+    public bool Confirmed { get; set; } = true;
     public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public sealed class DraftRecord : ITenantOwned
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CaseId { get; set; }
+    public string DocumentKey { get; set; } = "";
+    public string Status { get; set; } = "open";
+    public string Json { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 public sealed class DocumentRecord : ITenantOwned

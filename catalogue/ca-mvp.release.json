@@ -975,9 +975,21 @@
           "prompt": "Passport bio page. The photo page, readable, not a screenshot of a screen."
         },
         {
-          "key": "doc.photo",
+          "key": "doc.resume",
           "section": "Documents",
           "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Resume or CV. Work and study you can check before it is saved."
+        },
+        {
+          "key": "doc.photo",
+          "section": "Documents",
+          "order": 3,
           "visibleWhen": {
             "op": "always"
           },
@@ -989,7 +1001,7 @@
         {
           "key": "doc.funds",
           "section": "Documents",
-          "order": 3,
+          "order": 4,
           "visibleWhen": {
             "op": "eq",
             "key": "visit.purpose",
@@ -1005,7 +1017,7 @@
         {
           "key": "doc.invitation",
           "section": "Documents",
-          "order": 4,
+          "order": 5,
           "visibleWhen": {
             "op": "eq",
             "key": "visit.purpose",
@@ -1515,9 +1527,21 @@
           "prompt": "Passport bio page. The photo page, readable, not a screenshot of a screen."
         },
         {
-          "key": "doc.photo",
+          "key": "doc.resume",
           "section": "Documents",
           "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Resume or CV. Work and study you can check before it is saved."
+        },
+        {
+          "key": "doc.photo",
+          "section": "Documents",
+          "order": 3,
           "visibleWhen": {
             "op": "always"
           },
@@ -1529,7 +1553,7 @@
         {
           "key": "doc.letter_of_acceptance",
           "section": "Documents",
-          "order": 3,
+          "order": 4,
           "visibleWhen": {
             "op": "always"
           },
@@ -1541,7 +1565,7 @@
         {
           "key": "doc.pal",
           "section": "Documents",
-          "order": 4,
+          "order": 5,
           "visibleWhen": {
             "op": "always"
           },
@@ -1553,7 +1577,7 @@
         {
           "key": "doc.caq",
           "section": "Documents",
-          "order": 5,
+          "order": 6,
           "visibleWhen": {
             "op": "eq",
             "key": "study.province",
@@ -2525,7 +2549,32 @@
           "source": "answer"
         }
       ],
-      "documents": [],
+      "documents": [
+        {
+          "key": "doc.passport",
+          "section": "Documents",
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Passport bio page. The photo page, readable, not a screenshot of a screen."
+        },
+        {
+          "key": "doc.resume",
+          "section": "Documents",
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "prompt": "Resume or CV. Work and study you can check before it is saved."
+        }
+      ],
       "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply.html"
     },
     {

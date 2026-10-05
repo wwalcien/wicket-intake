@@ -10,12 +10,19 @@ public class FormModel : PageModel
 {
     private readonly TenantContext _tenant;
     private readonly CaseDesk _desk;
+    private readonly IWebHostEnvironment _env;
 
-    public FormModel(TenantContext tenant, CaseDesk desk)
+    public FormModel(TenantContext tenant, CaseDesk desk, IWebHostEnvironment env)
     {
         _tenant = tenant;
         _desk = desk;
+        _env = env;
     }
+
+    public bool ShowSamples => _env.IsDevelopment();
+
+    [TempData]
+    public string? DraftNote { get; set; }
 
     public CaseFile? Opened { get; private set; }
     public ApplicantHome? Home { get; private set; }
@@ -103,7 +110,7 @@ public class FormModel : PageModel
                 var opened = await _desk.OpenAsync(id);
                 return opened is null
                     ? UploadJson.Fail("That file was not found.")
-                    : UploadJson.Ok(opened, requirementKey);
+                    : UploadJson.Ok(opened, requirementKey, DraftRules.Reads(requirementKey));
             }
 
             return RedirectToPage(new { slug, id, saved = true, section = "documents" });
@@ -114,6 +121,32 @@ public class FormModel : PageModel
         Errors = new[] { error };
         Section = "documents";
         return await Show(id);
+    }
+
+    public async Task<IActionResult> OnPostSample(string slug, Guid id, string kind)
+    {
+        if (_tenant.Role != FirmRole.Applicant)
+            return RedirectToPage("Login", new { slug });
+        if (!ShowSamples)
+            return RedirectToPage(new { slug, id, section = "documents" });
+        var resume = string.Equals(kind, "resume", StringComparison.Ordinal);
+        var error = await _desk.UploadAsync(
+            id,
+            resume ? DraftRules.ResumeDocument : DraftRules.PassportDocument,
+            resume ? "sample-resume.pdf" : "sample-passport.pdf",
+            resume ? SampleDocuments.ResumePdf() : SampleDocuments.PassportPdf());
+        DraftNote = error;
+        return RedirectToPage(new { slug, id, section = "documents" });
+    }
+
+    public async Task<IActionResult> OnPostDraft(string slug, Guid id, string documentKey, string decision, string[]? pick, string[]? replace)
+    {
+        if (_tenant.Role != FirmRole.Applicant)
+            return RedirectToPage("Login", new { slug });
+        DraftNote = decision == "discard"
+            ? await _desk.DiscardDraftAsync(id, documentKey)
+            : await _desk.AcceptDraftAsync(id, documentKey, decision == "all", pick, replace);
+        return RedirectToPage(new { slug, id, section = "documents" });
     }
 
     public async Task<IActionResult> OnGetFile(string slug, Guid id, Guid docId)
@@ -163,6 +196,7 @@ public class FormModel : PageModel
             file.Documents,
             file.Files.Select(item => new StoredName(item.Key, item.DisplayName)).ToArray(),
             file.Changes.Select(item => new ApplicantChange(item.Id, item.TargetKey, item.Note, item.Status)).ToArray(),
-            file.Files.ToDictionary(item => item.Key, item => item.Locked));
+            file.Files.ToDictionary(item => item.Key, item => item.Locked),
+            file.Drafts is { Count: > 0 });
     }
 }

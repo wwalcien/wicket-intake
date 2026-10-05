@@ -29,6 +29,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
     public DbSet<ReleaseRecord> Releases => Set<ReleaseRecord>();
     public DbSet<WatchRecord> Watches => Set<WatchRecord>();
     public DbSet<NoticeRecord> Notices => Set<NoticeRecord>();
+    public DbSet<DraftRecord> Drafts => Set<DraftRecord>();
 
     public Guid CaseTenantId => _tenant.CaseTenantId;
 
@@ -47,6 +48,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         builder.Entity<InviteRecord>().Property(i => i.ApplicationsJson).IsRequired();
         builder.Entity<CaseRecord>().HasIndex(c => new { c.TenantId, c.Phase });
         builder.Entity<AnswerRecord>().HasIndex(a => new { a.CaseId, a.Key }).IsUnique();
+        builder.Entity<AnswerRecord>().Property(a => a.Origin).HasMaxLength(20).IsRequired();
+        builder.Entity<DraftRecord>().Property(d => d.DocumentKey).HasMaxLength(200);
+        builder.Entity<DraftRecord>().Property(d => d.Status).HasMaxLength(20).IsRequired();
+        builder.Entity<DraftRecord>().Property(d => d.Json).IsRequired();
+        builder.Entity<DraftRecord>().HasIndex(d => new { d.CaseId, d.DocumentKey, d.Status });
         builder.Entity<DocumentRecord>().HasIndex(d => new { d.CaseId, d.RequirementKey }).IsUnique();
         builder.Entity<DocumentVersionRecord>().Property(v => v.RequirementKey).HasMaxLength(200);
         builder.Entity<DocumentVersionRecord>().Property(v => v.BlobName).HasMaxLength(400);
@@ -68,6 +74,7 @@ public sealed class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>
         builder.Entity<AiRunRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         builder.Entity<AccessEventRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         builder.Entity<ConsentRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
+        builder.Entity<DraftRecord>().HasQueryFilter(row => row.TenantId == CaseTenantId);
         // An invite is opened from the firm link before the person has a membership.
         // AcceptInvite always passes the firm id taken from that link.
     }

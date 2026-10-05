@@ -327,6 +327,30 @@ public static class IntakeSeeder
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public static async Task PatchDraftsAsync(AppDbContext db, CancellationToken cancellationToken = default)
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            IF COL_LENGTH('Answers', 'Origin') IS NULL
+                ALTER TABLE Answers ADD Origin nvarchar(20) NOT NULL CONSTRAINT DF_Answers_Origin DEFAULT 'applicant';
+            IF COL_LENGTH('Answers', 'Confirmed') IS NULL
+                ALTER TABLE Answers ADD Confirmed bit NOT NULL CONSTRAINT DF_Answers_Confirmed DEFAULT 1;
+            IF OBJECT_ID('Drafts', 'U') IS NULL
+            CREATE TABLE Drafts (
+                Id uniqueidentifier NOT NULL CONSTRAINT PK_Drafts PRIMARY KEY,
+                TenantId uniqueidentifier NOT NULL,
+                CaseId uniqueidentifier NOT NULL,
+                DocumentKey nvarchar(200) NOT NULL,
+                Status nvarchar(20) NOT NULL,
+                Json nvarchar(max) NOT NULL,
+                CreatedAt datetimeoffset NOT NULL
+            );
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Drafts_CaseId_DocumentKey_Status' AND object_id = OBJECT_ID('Drafts'))
+                CREATE INDEX IX_Drafts_CaseId_DocumentKey_Status ON Drafts (CaseId, DocumentKey, Status);
+            """,
+            cancellationToken);
+    }
+
     public static async Task PatchDocumentsAsync(AppDbContext db, CancellationToken cancellationToken = default)
     {
         await db.Database.ExecuteSqlRawAsync(
