@@ -22,7 +22,7 @@ else
     var meterScale = Math.Max(1, Math.Max(health.Risks, Math.Max(health.Warnings, health.Complete)));
     int Meter(int value) => value <= 0 ? 0 : Math.Clamp((int)Math.Round(8.0 * value / meterScale), 1, 8);
     <div class="desk">
-        <p class="meta">@file.ApplicantEmail · @file.Program · <span class="phase">@file.Phase</span></p>
+        <p class="meta">@file.ApplicantEmail · @ApplicationRules.Summary(file.Applications, file.Program) · <span class="phase">@file.Phase</span></p>
         @if (file.Provisional || Model.Notice is not null)
         {
             <details class="info-strip">
@@ -65,6 +65,117 @@ else
                 }
             </div>
         </section>
+
+        <section class="card" id="applications">
+            <h2>Applications on this file</h2>
+            <ul class="app-rows">
+                @{
+                    var applications = file.Applications ?? Array.Empty<CaseApp>();
+                }
+                @foreach (var app in applications)
+                {
+                    var label = ApplicationRules.Find(app.Code)?.Label ?? app.Code;
+                    var activeCount = applications.Count(item => item.Status == ApplicationRules.Active);
+                    <li>
+                        <span class="app-chip">@ApplicationRules.Chip(app.Code)</span>
+                        <span>@label</span>
+                        <span class="meta">@app.Status</span>
+                        @if (file.CanSetFamilyForm && app.Status == ApplicationRules.Active && activeCount > 1)
+                        {
+                            <form method="post" asp-page-handler="Application">
+                                <input type="hidden" name="code" value="@app.Code" />
+                                <input type="hidden" name="status" value="@ApplicationRules.Narrowed" />
+                                <button class="secondary" type="submit">Narrow</button>
+                            </form>
+                        }
+                        else if (file.CanSetFamilyForm && app.Status == ApplicationRules.Narrowed)
+                        {
+                            <form method="post" asp-page-handler="Application">
+                                <input type="hidden" name="code" value="@app.Code" />
+                                <input type="hidden" name="status" value="@ApplicationRules.Active" />
+                                <button class="secondary" type="submit">Restore</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+
+        @if (file.Crs is CrsEstimate crs)
+        {
+            <section class="card" id="crs" aria-labelledby="crs-title">
+                <h2 id="crs-title">Indicative CRS</h2>
+                <p class="banner">@crs.Notice</p>
+                <p class="crs-total">@(crs.Total is null ? "Score withheld until the gaps are filled" : crs.Total.Value.ToString())</p>
+                <p class="meta">Factor table @crs.Version. Effective @crs.Effective. <a href="@crs.Source" target="_blank" rel="noopener noreferrer">IRCC CRS criteria<span class="sr-only"> opens in a new tab</span></a></p>
+                <p>@crs.JobOfferNote</p>
+                @if (crs.Gaps.Count > 0)
+                {
+                    <h3>Gaps</h3>
+                    <ul>
+                        @foreach (var gap in crs.Gaps)
+                        {
+                            <li>@gap</li>
+                        }
+                    </ul>
+                }
+                @foreach (var group in crs.Groups)
+                {
+                    <h3>@group.Name <span class="meta">@(group.Points is null ? "incomplete" : group.Points + " points")</span></h3>
+                    <ul class="crs-lines">
+                        @foreach (var line in group.Lines)
+                        {
+                            <li><span>@line.Label</span> <strong>@(line.Gap ? "gap" : line.Points.ToString())</strong></li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        @if (file.Pathways is PathwayReport report)
+        {
+            <section class="card" id="pathways">
+                <h2>Candidate pathways</h2>
+                <p>@report.Notice</p>
+                @foreach (var candidate in report.Candidates)
+                {
+                    <article class="pathway">
+                        <h3>@candidate.Title</h3>
+                        <p><a href="@candidate.SourceUrl" target="_blank" rel="noopener noreferrer">IRCC page<span class="sr-only"> opens in a new tab</span></a></p>
+                        @if (candidate.Signals.Count > 0)
+                        {
+                            <p class="meta">On file. @string.Join(" ", candidate.Signals)</p>
+                        }
+                        @if (candidate.Gaps.Count > 0)
+                        {
+                            <ul>
+                                @foreach (var gap in candidate.Gaps)
+                                {
+                                    <li>@gap</li>
+                                }
+                            </ul>
+                        }
+                    </article>
+                }
+                @if (file.CanSetFamilyForm)
+                {
+                    <form method="post" asp-page-handler="Convert">
+                        <fieldset>
+                            <legend>Convert this file</legend>
+                            @foreach (var item in ApplicationRules.All.Where(item => !item.Exploratory))
+                            {
+                                <label class="tick">
+                                    <input type="checkbox" name="codes" value="@item.Code" />
+                                    <span>@item.Label</span>
+                                </label>
+                            }
+                        </fieldset>
+                        <p class="meta">Answers already on the file stay. The applicant then sees only the applications you pick.</p>
+                        <p class="row"><button class="secondary" type="submit">Convert to targeted applications</button></p>
+                    </form>
+                }
+            </section>
+        }
 
         <section class="board-wrap" id="board" hidden>
             <div class="assistant health glass">

@@ -36,7 +36,11 @@ else
     var from = pageFields.Count == 0 ? 0 : Model.Step * ApplicantBoard.PageSize + 1;
     var to = from + pageFields.Count - 1;
     <div class="ask">
-        <p class="meta"><span class="phase">@file.Phase</span> @(file.Program == "study" ? "Study permit" : "Visitor visa")</p>
+        <p class="meta"><span class="phase">@file.Phase</span> @ApplicationRules.Summary(file.Applications, file.Program)</p>
+        @if (file.CaseMode == ApplicationRules.Exploratory)
+        {
+            <p class="banner">This intake asks what your representative needs in order to compare permanent residence pathways. It is not a decision that you should apply, and it is not a retainer.</p>
+        }
         @if (Model.Saved)
         {
             <p class="meta" role="status">Saved. You can close the phone and come back.</p>
@@ -89,6 +93,15 @@ else
                         <span class="ring-num">@card.Percent<span class="ring-unit">%</span></span>
                     </span>
                     <span class="card-title">@card.Title</span>
+                    @if (card.Tags is { Count: > 0 })
+                    {
+                        <span class="app-chips">
+                            @foreach (var tag in card.Tags)
+                            {
+                                <span class="app-chip">@ApplicationRules.Chip(tag)</span>
+                            }
+                        </span>
+                    }
                     <span class="meta">@Count(card)</span>
                 </a>
             }
@@ -124,6 +137,15 @@ else
                 <a class="button secondary sheet-close" asp-page="Form" asp-route-slug="@slug" asp-route-id="@file.Id">Close</a>
             </div>
             <p class="meta"><span class="ask-status">@open.PaceLabel</span> <span class="doc-count" data-uploaded="@open.Answered" data-total="@open.Total">@Count(open).</span></p>
+            @if (open.Tags is { Count: > 0 })
+            {
+                <p class="app-chips">
+                    @foreach (var tag in open.Tags)
+                    {
+                        <span class="app-chip">@ApplicationRules.Chip(tag)</span>
+                    }
+                </p>
+            }
             @if (pageCount > 1)
             {
                 <p class="ask-pages meta">@(open.Id == "documents" ? "Documents" : "Questions") @from to @to of @open.Fields.Count.</p>

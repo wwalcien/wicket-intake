@@ -16,6 +16,8 @@ public static class DemoIds
     public static readonly Guid Leo = Guid.Parse("77777777-7777-7777-7777-777777777777");
     public static readonly Guid VisitorCase = Guid.Parse("88888888-8888-8888-8888-888888888888");
     public static readonly Guid StudyCase = Guid.Parse("99999999-9999-9999-9999-999999999999");
+    public static readonly Guid MultiCase = Guid.Parse("12121212-1212-1212-1212-121212121212");
+    public static readonly Guid PathwayCase = Guid.Parse("13131313-1313-1313-1313-131313131313");
     public const string Password = "Northline-demo-1";
     public const string TotpSecret = "JBSWY3DPEHPK3PXP";
     public const string VisitorFormUrl = "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm5257.html";
@@ -213,6 +215,111 @@ public static class IntakeSeeder
             cancellationToken);
     }
 
+    public static async Task PatchApplicationsAsync(AppDbContext db, CancellationToken cancellationToken = default)
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            IF COL_LENGTH('Cases', 'CaseMode') IS NULL
+                ALTER TABLE Cases ADD CaseMode nvarchar(20) NOT NULL CONSTRAINT DF_Cases_CaseMode DEFAULT 'targeted';
+            IF COL_LENGTH('Invites', 'CaseMode') IS NULL
+                ALTER TABLE Invites ADD CaseMode nvarchar(20) NOT NULL CONSTRAINT DF_Invites_CaseMode DEFAULT 'targeted';
+            IF COL_LENGTH('Cases', 'ApplicationsJson') IS NULL
+                ALTER TABLE Cases ADD ApplicationsJson nvarchar(max) NOT NULL CONSTRAINT DF_Cases_ApplicationsJson DEFAULT '[]';
+            IF COL_LENGTH('Invites', 'ApplicationsJson') IS NULL
+                ALTER TABLE Invites ADD ApplicationsJson nvarchar(max) NOT NULL CONSTRAINT DF_Invites_ApplicationsJson DEFAULT '[]';
+            """,
+            cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            UPDATE Cases SET ApplicationsJson = N'[{{"code":"visitor_trv","status":"active"}}]', CaseMode = N'targeted'
+                WHERE Program = N'visitor' AND ApplicationsJson = N'[]';
+            UPDATE Cases SET ApplicationsJson = N'[{{"code":"study_permit","status":"active"}}]', CaseMode = N'targeted'
+                WHERE Program = N'study' AND ApplicationsJson = N'[]';
+            UPDATE Invites SET ApplicationsJson = N'[{{"code":"visitor_trv","status":"active"}}]', CaseMode = N'targeted'
+                WHERE Program = N'visitor' AND ApplicationsJson = N'[]';
+            UPDATE Invites SET ApplicationsJson = N'[{{"code":"study_permit","status":"active"}}]', CaseMode = N'targeted'
+                WHERE Program = N'study' AND ApplicationsJson = N'[]';
+            """,
+            cancellationToken);
+    }
+
+    public static async Task EnsureMultiDemoAsync(IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        var db = services.GetRequiredService<AppDbContext>();
+        var tenant = services.GetRequiredService<TenantContext>();
+        if (!await db.Tenants.AnyAsync(item => item.Id == DemoIds.Northline, cancellationToken))
+            return;
+        tenant.BindForQuery(DemoIds.Northline, true, FirmRole.Professional, DemoIds.Rita);
+        var hash = await db.Releases.OrderByDescending(item => item.PublishedAt).Select(item => item.Hash).FirstAsync(cancellationToken);
+        if (!await db.Cases.AnyAsync(item => item.Id == DemoIds.MultiCase, cancellationToken))
+        {
+            db.Cases.Add(new CaseRecord
+            {
+                Id = DemoIds.MultiCase,
+                Program = "visitor",
+                FamilyForm = FamilyForms.Standard,
+                CaseMode = ApplicationRules.Targeted,
+                ApplicationsJson = ApplicationRules.Write(new[]
+                {
+                    new CaseApp("visitor_trv", ApplicationRules.Active, DateTimeOffset.UtcNow),
+                    new CaseApp("study_permit", ApplicationRules.Active, DateTimeOffset.UtcNow)
+                }),
+                ReleaseHash = hash,
+                Phase = CasePhase.Draft,
+                ApplicantUserId = DemoIds.Mei,
+                ApplicantName = "Mei Nguyen",
+                ApplicantEmail = "mei@northline.example",
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            });
+            Answer(db, DemoIds.MultiCase, "person.family_name", "Nguyen");
+            Answer(db, DemoIds.MultiCase, "person.given_names", "Mei");
+            Answer(db, DemoIds.MultiCase, "person.date_of_birth", "1992-03-14");
+            Answer(db, DemoIds.MultiCase, "visit.purpose", "tourism");
+            Answer(db, DemoIds.MultiCase, "study.school_name", "Example College");
+        }
+
+        if (!await db.Cases.AnyAsync(item => item.Id == DemoIds.PathwayCase, cancellationToken))
+        {
+            db.Cases.Add(new CaseRecord
+            {
+                Id = DemoIds.PathwayCase,
+                Program = "exploratory",
+                FamilyForm = FamilyForms.Standard,
+                CaseMode = ApplicationRules.Exploratory,
+                ApplicationsJson = ApplicationRules.Write(new[]
+                {
+                    new CaseApp("exploratory_pr", ApplicationRules.Active, DateTimeOffset.UtcNow)
+                }),
+                ReleaseHash = hash,
+                Phase = CasePhase.Draft,
+                ApplicantUserId = DemoIds.Mei,
+                ApplicantName = "Mei Nguyen",
+                ApplicantEmail = "mei@northline.example",
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            });
+            Answer(db, DemoIds.PathwayCase, "person.date_of_birth", "1997-01-15");
+            Answer(db, DemoIds.PathwayCase, "person.marital_status", "single");
+            Answer(db, DemoIds.PathwayCase, "person.family_name", "Nguyen");
+            Answer(db, DemoIds.PathwayCase, "person.given_names", "Mei");
+            Answer(db, DemoIds.PathwayCase, "education.level", "bachelors");
+            Answer(db, DemoIds.PathwayCase, "education.canadian", "none");
+            Answer(db, DemoIds.PathwayCase, "language.english_reading", "9");
+            Answer(db, DemoIds.PathwayCase, "language.english_writing", "9");
+            Answer(db, DemoIds.PathwayCase, "language.english_listening", "9");
+            Answer(db, DemoIds.PathwayCase, "language.english_speaking", "9");
+            Answer(db, DemoIds.PathwayCase, "employment.foreign_years", "3");
+            Answer(db, DemoIds.PathwayCase, "employment.canadian_years", "0");
+            Answer(db, DemoIds.PathwayCase, "ties.sibling", "no");
+            Answer(db, DemoIds.PathwayCase, "pnp.nominated", "no");
+            Answer(db, DemoIds.PathwayCase, "trades.certificate", "no");
+            Answer(db, DemoIds.PathwayCase, "offer.arranged", "yes");
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     public static async Task PatchDocumentsAsync(AppDbContext db, CancellationToken cancellationToken = default)
     {
         await db.Database.ExecuteSqlRawAsync(
@@ -253,6 +360,8 @@ public static class IntakeSeeder
             Id = id,
             Program = program,
             FamilyForm = familyForm,
+            CaseMode = ApplicationRules.Targeted,
+            ApplicationsJson = ApplicationRules.Write(ApplicationRules.FromProgram(program)),
             ReleaseHash = hash,
             Phase = phase,
             ApplicantUserId = DemoIds.Mei,

@@ -73,7 +73,9 @@ public sealed record QuestionPlacement(
     string LegalLabel,
     string CsvColumn,
     string? PdfField,
-    string Source = "answer");
+    string Source = "answer",
+    int? LookbackYears = null,
+    string DetailLevel = "summary");
 
 public sealed record DocumentPlacement(
     string Key,
@@ -112,7 +114,10 @@ public sealed record AskedQuestion(
     AnswerKind Kind,
     bool Required,
     string? Value,
-    IReadOnlyList<string> Options);
+    IReadOnlyList<string> Options,
+    int? LookbackYears = null,
+    string DetailLevel = "summary",
+    IReadOnlyList<string>? Apps = null);
 
 public sealed record AskedDocument(
     string Key,
@@ -120,7 +125,8 @@ public sealed record AskedDocument(
     int Order,
     string Prompt,
     bool Required,
-    bool Uploaded);
+    bool Uploaded,
+    IReadOnlyList<string>? Apps = null);
 
 public sealed record Interview(
     string Program,
@@ -203,10 +209,20 @@ public static class CatalogueRules
         DateOnly? asOf = null,
         bool represented = true,
         string? familyForm = null)
+        => FormsFor(release, new[] { program }, answers, asOf, represented, familyForm);
+
+    public static IEnumerable<FormDef> FormsFor(
+        ReleaseBody release,
+        IReadOnlyList<string> programs,
+        IReadOnlyDictionary<string, string> answers,
+        DateOnly? asOf = null,
+        bool represented = true,
+        string? familyForm = null)
     {
         var configured = FamilyForms.Apply(answers, familyForm);
+        var selected = new HashSet<string>(programs, StringComparer.Ordinal);
         return release.Forms.Where(form =>
-            (form.Program == program || form.Program == "shared")
+            (selected.Contains(form.Program) || form.Program == "shared")
             && (!form.Representative || represented)
             && IsTrue(form.IncludeWhen ?? new Expr.Always(), configured, asOf));
     }
@@ -219,13 +235,28 @@ public static class CatalogueRules
         DateOnly? asOf = null,
         bool represented = true,
         string? familyForm = null)
+        => Compose(release, new[] { new AppRef(program, program) }, answers, uploadedDocuments, asOf, represented, familyForm);
+
+    public static Interview Compose(
+        ReleaseBody release,
+        IReadOnlyList<AppRef> apps,
+        IReadOnlyDictionary<string, string> answers,
+        IReadOnlySet<string> uploadedDocuments,
+        DateOnly? asOf = null,
+        bool represented = true,
+        string? familyForm = null)
     {
         var configured = FamilyForms.Apply(answers, familyForm);
         var defs = IndexQuestions(release);
         var questions = new Dictionary<string, AskedQuestion>(StringComparer.Ordinal);
         var documents = new Dictionary<string, AskedDocument>(StringComparer.Ordinal);
-        foreach (var form in FormsFor(release, program, configured, asOf, represented, familyForm))
+        var programs = apps.Select(app => app.Program).Distinct(StringComparer.Ordinal).ToArray();
+        var label = string.Join(",", programs);
+        foreach (var form in FormsFor(release, programs, configured, asOf, represented, familyForm))
         {
+            var contributors = (form.Program == "shared"
+                ? apps.Select(app => app.Code)
+                : apps.Where(app => app.Program == form.Program).Select(app => app.Code)).Distinct(StringComparer.Ordinal).ToArray();
             foreach (var placement in form.Questions)
             {
                 if (placement.Source == "representative" || placement.Key == FamilyForms.Key)
@@ -237,11 +268,17 @@ public static class CatalogueRules
                 answers.TryGetValue(placement.Key, out var value);
                 if (questions.TryGetValue(placement.Key, out var existing))
                 {
+                    var years = MaxLookback(existing.LookbackYears, placement.LookbackYears);
+                    var detail = Richer(existing.DetailLevel, placement.DetailLevel);
                     questions[placement.Key] = existing with
                     {
                         Required = existing.Required || required,
                         SectionOrder = Math.Min(existing.SectionOrder, placement.SectionOrder),
-                        Order = Math.Min(existing.Order, placement.Order)
+                        Order = Math.Min(existing.Order, placement.Order),
+                        LookbackYears = years,
+                        DetailLevel = detail,
+                        Prompt = Window(definition.Prompt, years, detail),
+                        Apps = MergeApps(existing.Apps, contributors)
                     };
                 }
                 else
@@ -251,11 +288,14 @@ public static class CatalogueRules
                         placement.Section,
                         placement.SectionOrder,
                         placement.Order,
-                        definition.Prompt,
+                        Window(definition.Prompt, placement.LookbackYears, placement.DetailLevel),
                         definition.Kind,
                         required,
                         string.IsNullOrEmpty(value) ? null : value,
-                        definition.Options);
+                        definition.Options,
+                        placement.LookbackYears,
+                        placement.DetailLevel,
+                        contributors);
                 }
             }
 
@@ -270,23 +310,62 @@ public static class CatalogueRules
                     documents[placement.Key] = existing with
                     {
                         Required = existing.Required || required,
-                        Uploaded = existing.Uploaded || uploaded
+                        Uploaded = existing.Uploaded || uploaded,
+                        Apps = MergeApps(existing.Apps, contributors)
                     };
                 }
                 else
                 {
                     documents[placement.Key] = new AskedDocument(
-                        placement.Key, placement.Section, placement.Order, placement.Prompt, required, uploaded);
+                        placement.Key, placement.Section, placement.Order, placement.Prompt, required, uploaded, contributors);
                 }
             }
         }
 
         return new Interview(
-            program,
+            label,
             release.Provisional,
             release.Disclaimer,
             questions.Values.OrderBy(q => q.SectionOrder).ThenBy(q => q.Order).ThenBy(q => q.Key, StringComparer.Ordinal).ToArray(),
             documents.Values.OrderBy(d => d.Order).ThenBy(d => d.Key, StringComparer.Ordinal).ToArray());
+    }
+
+    private static int? MaxLookback(int? left, int? right)
+    {
+        if (left is null) return right;
+        if (right is null) return left;
+        return Math.Max(left.Value, right.Value);
+    }
+
+    private static string Richer(string left, string right) =>
+        left == "full" || right == "full" ? "full" : "summary";
+
+    private static string Window(string prompt, int? years, string detail)
+    {
+        if (years is null or 0)
+            return prompt;
+        var window = detail == "full"
+            ? "Cover the last " + years + " years, with no gaps."
+            : "Cover the last " + years + " years.";
+        return prompt.TrimEnd().TrimEnd('.') + ". " + window;
+    }
+
+    private static IReadOnlyList<string> MergeApps(IReadOnlyList<string>? left, IReadOnlyList<string> right)
+    {
+        var set = new List<string>();
+        foreach (var code in left ?? Array.Empty<string>())
+        {
+            if (!set.Contains(code, StringComparer.Ordinal))
+                set.Add(code);
+        }
+
+        foreach (var code in right)
+        {
+            if (!set.Contains(code, StringComparer.Ordinal))
+                set.Add(code);
+        }
+
+        return set;
     }
 
     public static IReadOnlyList<FormExport> Project(
@@ -298,10 +377,21 @@ public static class CatalogueRules
         bool represented = true,
         IReadOnlyDictionary<string, string>? representative = null,
         string? familyForm = null)
+        => Project(release, new[] { program }, answers, uploadedDocuments, asOf, represented, representative, familyForm);
+
+    public static IReadOnlyList<FormExport> Project(
+        ReleaseBody release,
+        IReadOnlyList<string> programs,
+        IReadOnlyDictionary<string, string> answers,
+        IReadOnlySet<string> uploadedDocuments,
+        DateOnly? asOf = null,
+        bool represented = true,
+        IReadOnlyDictionary<string, string>? representative = null,
+        string? familyForm = null)
     {
         var configured = FamilyForms.Apply(answers, familyForm);
         var exports = new List<FormExport>();
-        foreach (var form in FormsFor(release, program, configured, asOf, represented, familyForm))
+        foreach (var form in FormsFor(release, programs, configured, asOf, represented, familyForm))
         {
             var fields = new List<ExportField>();
             foreach (var placement in form.Questions.OrderBy(q => q.SectionOrder).ThenBy(q => q.Order))
@@ -480,7 +570,9 @@ public static class ReleaseCodec
                         RequiredString(placement, "legalLabel"),
                         RequiredString(placement, "csvColumn"),
                         placement.TryGetProperty("pdfField", out var pdf) && pdf.ValueKind == JsonValueKind.String ? pdf.GetString() : null,
-                        OptionalString(placement, "source") == "representative" ? "representative" : "answer"));
+                        OptionalString(placement, "source") == "representative" ? "representative" : "answer",
+                        placement.TryGetProperty("lookbackYears", out var years) && years.ValueKind == JsonValueKind.Number ? years.GetInt32() : null,
+                        OptionalString(placement, "detailLevel") == "full" ? "full" : "summary"));
                 }
 
                 var documents = new List<DocumentPlacement>();

@@ -2,7 +2,9 @@
 
 Intake for immigration firms. An applicant answers one interview. The firm reviews the file. Suggestions stay with the professional.
 
-The catalogue is provisional. The prompts paraphrase public IRCC pages for IMM 5257 and IMM 1294. A licensed RCIC or lawyer must verify them before production. See [docs/DESIGN.md](docs/DESIGN.md).
+The catalogue is provisional. The prompts paraphrase public IRCC pages. A licensed RCIC or lawyer must verify them before production. See [docs/DESIGN.md](docs/DESIGN.md) and [docs/DESIGN-multi-application.md](docs/DESIGN-multi-application.md).
+
+An invite can tick more than one application. Shared questions are asked once. Best PR pathway is a separate invite. The representative sees an indicative CRS estimate on the case desk. The applicant does not.
 
 ## Run locally
 
@@ -52,7 +54,7 @@ Password for every account is `Northline-demo-1`. Staff also enter the six digit
 | Leo Marsh, professional | leo@harbour.example | Harbour, review off |
 | Ada Pell, platform admin | ada@webern.example | Admin at /admin/login |
 
-Mei has a visitor file in draft and a study file with a change request. The study passport expiry is in the past so the fake reviewer can cite it. None of these people are real applicants.
+Mei has a visitor file in draft, a study file with a change request, a visitor-plus-study file, and a Best PR pathway file. The study passport expiry is in the past so the fake reviewer can cite it. None of these people are real applicants. The pathway file's answers are a sample single-applicant profile so the case desk can show an indicative CRS.
 
 ## Tests
 

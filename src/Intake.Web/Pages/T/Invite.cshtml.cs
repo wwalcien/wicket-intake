@@ -18,6 +18,9 @@ public class InviteModel : PageModel
 
     public string? Error { get; private set; }
     public string? Link { get; private set; }
+    public string Email { get; private set; } = "";
+    public string FamilyForm { get; private set; } = FamilyForms.Standard;
+    public IReadOnlyList<string> Codes { get; private set; } = Array.Empty<string>();
 
     public IActionResult OnGet()
     {
@@ -26,11 +29,22 @@ public class InviteModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPost(string slug, string email, string program, string familyForm)
+    public async Task<IActionResult> OnGetPreview(string[] codes, string familyForm)
+    {
+        if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin))
+            return Unauthorized();
+        var preview = await _desk.PreviewInviteAsync(codes ?? Array.Empty<string>(), familyForm);
+        return new JsonResult(preview);
+    }
+
+    public async Task<IActionResult> OnPost(string slug, string email, string[] codes, string familyForm, bool acknowledgeWarnings)
     {
         if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin))
             return RedirectToPage("Login", new { slug });
-        var result = await _desk.InviteAsync(email, program, familyForm);
+        Email = email ?? "";
+        FamilyForm = familyForm ?? FamilyForms.Standard;
+        Codes = codes ?? Array.Empty<string>();
+        var result = await _desk.InviteAsync(Email, Codes, FamilyForm, acknowledgeWarnings);
         if (result.Error is not null || result.Token is null)
         {
             Error = result.Error ?? "The invite could not be created.";

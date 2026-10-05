@@ -19,7 +19,8 @@ public sealed record ApplicantField(
     IReadOnlyList<string> Options,
     bool Document,
     string? FileName,
-    bool Locked = false);
+    bool Locked = false,
+    IReadOnlyList<string>? Tags = null);
 
 public sealed record ApplicantAsk(Guid Id, string Key, string Note);
 
@@ -32,7 +33,8 @@ public sealed record ApplicantSection(
     int Total,
     int Percent,
     IReadOnlyList<ApplicantField> Fields,
-    IReadOnlyList<ApplicantAsk> Asks);
+    IReadOnlyList<ApplicantAsk> Asks,
+    IReadOnlyList<string>? Tags = null);
 
 public sealed record ApplicantHome(
     int Percent,
@@ -54,6 +56,7 @@ public static class ApplicantBoard
         ("family", "Family", new[] { "Family information", "Parents", "Children", "Siblings" }),
         ("education", "Education and work", new[] { "Intended study", "Employment" }),
         ("finances", "Finances", new[] { "Finances", "Funds" }),
+        ("pathway", "Pathway", new[] { "Pathway" }),
         ("documents", "Documents", new[] { "Documents" }),
         ("representative", "Representative and consent", new[] { "Appointment", "Representative" })
     };
@@ -77,7 +80,7 @@ public static class ApplicantBoard
                 {
                     var stored = files.FirstOrDefault(item => item.Key == document.Key);
                     var locked = lockedDocuments is not null && lockedDocuments.TryGetValue(document.Key, out var isLocked) && isLocked;
-                    fields.Add(new ApplicantField(document.Key, document.Prompt, AnswerKind.Text, document.Required, document.Uploaded ? document.Key : null, Array.Empty<string>(), true, stored?.Name, locked));
+                    fields.Add(new ApplicantField(document.Key, document.Prompt, AnswerKind.Text, document.Required, document.Uploaded ? document.Key : null, Array.Empty<string>(), true, stored?.Name, locked, document.Apps));
                 }
             }
             else
@@ -86,7 +89,7 @@ public static class ApplicantBoard
                 {
                     if (!claimed.Add(question.Key))
                         continue;
-                    fields.Add(new ApplicantField(question.Key, question.Prompt, question.Kind, question.Required, question.Value, question.Options, false, null));
+                    fields.Add(new ApplicantField(question.Key, question.Prompt, question.Kind, question.Required, question.Value, question.Options, false, null, false, question.Apps));
                 }
             }
 
@@ -123,7 +126,8 @@ public static class ApplicantBoard
                 label = "Complete";
             }
 
-            sections.Add(new ApplicantSection(slot.Id, slot.Title, pace, label, answered, pool.Length, percent, fields, asks));
+            var tags = fields.SelectMany(field => field.Tags ?? Array.Empty<string>()).Distinct(StringComparer.Ordinal).ToArray();
+            sections.Add(new ApplicantSection(slot.Id, slot.Title, pace, label, answered, pool.Length, percent, fields, asks, tags));
         }
 
         var total = sections.Sum(section => section.Total);

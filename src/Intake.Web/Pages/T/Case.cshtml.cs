@@ -39,6 +39,26 @@ public class CaseModel : PageModel
         return Page();
     }
 
+    public async Task<IActionResult> OnPostApplication(string slug, Guid id, string code, string status)
+    {
+        if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin))
+            return RedirectToPage("Login", new { slug });
+        var error = await _desk.SetApplicationStatusAsync(id, code, status);
+        Notice = error ?? (status == ApplicationRules.Narrowed ? "That application is narrowed. Its answers stay on the file." : "That application is active again.");
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostConvert(string slug, Guid id, string[] codes)
+    {
+        if (_tenant.Role is not (FirmRole.Professional or FirmRole.FirmAdmin))
+            return RedirectToPage("Login", new { slug });
+        var error = await _desk.ConvertExploratoryAsync(id, codes ?? Array.Empty<string>());
+        Notice = error ?? "The file is now the applications you picked. Earlier answers are still stored.";
+        Opened = await _desk.OpenAsync(id);
+        return Page();
+    }
+
     public async Task<IActionResult> OnPostReview(string slug, Guid id)
     {
         if (!Staff())

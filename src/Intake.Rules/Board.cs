@@ -45,6 +45,7 @@ public static class BoardRules
         ("family", "Family", new[] { "Family information", "Parents", "Children", "Siblings" }),
         ("education", "Education and work", new[] { "Intended study", "Employment" }),
         ("finances", "Finances", new[] { "Finances", "Funds" }),
+        ("pathway", "Pathway", new[] { "Pathway" }),
         ("documents", "Documents", new[] { "Documents" }),
         ("forms", "Forms required", System.Array.Empty<string>()),
         ("flags", "Review flags", System.Array.Empty<string>()),

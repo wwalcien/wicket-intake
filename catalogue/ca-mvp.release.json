@@ -287,6 +287,229 @@
         "paid",
         "unpaid"
       ]
+    },
+    {
+      "key": "education.level",
+      "kind": "choice",
+      "prompt": "Highest completed education.",
+      "options": [
+        "less_than_secondary",
+        "secondary",
+        "one_year",
+        "two_year",
+        "bachelors",
+        "two_or_more",
+        "masters",
+        "phd"
+      ]
+    },
+    {
+      "key": "education.eca_status",
+      "kind": "choice",
+      "prompt": "Do you have an educational credential assessment for foreign study?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "education.canadian",
+      "kind": "choice",
+      "prompt": "Canadian post-secondary study, if any.",
+      "options": [
+        "none",
+        "one_two",
+        "three_plus"
+      ]
+    },
+    {
+      "key": "language.english_reading",
+      "kind": "number",
+      "prompt": "English reading, as a Canadian Language Benchmark from 1 to 10."
+    },
+    {
+      "key": "language.english_writing",
+      "kind": "number",
+      "prompt": "English writing, as a Canadian Language Benchmark from 1 to 10."
+    },
+    {
+      "key": "language.english_listening",
+      "kind": "number",
+      "prompt": "English listening, as a Canadian Language Benchmark from 1 to 10."
+    },
+    {
+      "key": "language.english_speaking",
+      "kind": "number",
+      "prompt": "English speaking, as a Canadian Language Benchmark from 1 to 10."
+    },
+    {
+      "key": "language.french_reading",
+      "kind": "number",
+      "prompt": "French reading, as NCLC from 1 to 10. Leave blank if you are not claiming French."
+    },
+    {
+      "key": "language.french_writing",
+      "kind": "number",
+      "prompt": "French writing, as NCLC from 1 to 10. Leave blank if you are not claiming French."
+    },
+    {
+      "key": "language.french_listening",
+      "kind": "number",
+      "prompt": "French listening, as NCLC from 1 to 10. Leave blank if you are not claiming French."
+    },
+    {
+      "key": "language.french_speaking",
+      "kind": "number",
+      "prompt": "French speaking, as NCLC from 1 to 10. Leave blank if you are not claiming French."
+    },
+    {
+      "key": "employment.foreign_years",
+      "kind": "number",
+      "prompt": "Years of skilled work outside Canada."
+    },
+    {
+      "key": "employment.canadian_years",
+      "kind": "number",
+      "prompt": "Years of skilled work in Canada."
+    },
+    {
+      "key": "employment.teer",
+      "kind": "choice",
+      "prompt": "TEER of the skilled work you rely on.",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "key": "employment.history",
+      "kind": "longText",
+      "prompt": "Describe your work, studies, and other activities."
+    },
+    {
+      "key": "offer.arranged",
+      "kind": "choice",
+      "prompt": "Do you have a job offer in Canada?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "ties.province",
+      "kind": "text",
+      "prompt": "Province or territory you have ties to, if any."
+    },
+    {
+      "key": "ties.sibling",
+      "kind": "choice",
+      "prompt": "Do you have a sibling who is 18 or older and a Canadian citizen or permanent resident?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "finance.settlement_funds",
+      "kind": "number",
+      "prompt": "Settlement funds available, in Canadian dollars."
+    },
+    {
+      "key": "admissibility.refusal",
+      "kind": "choice",
+      "prompt": "Have you ever been refused a visa or permit, or a visit to Canada?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "spouse.education_level",
+      "kind": "choice",
+      "prompt": "Spouse or partner highest completed education.",
+      "options": [
+        "less_than_secondary",
+        "secondary",
+        "one_year",
+        "two_year",
+        "bachelors",
+        "two_or_more",
+        "masters",
+        "phd"
+      ]
+    },
+    {
+      "key": "spouse.language_clb",
+      "kind": "number",
+      "prompt": "Spouse or partner lowest Canadian Language Benchmark across speaking, listening, reading, and writing."
+    },
+    {
+      "key": "spouse.canadian_years",
+      "kind": "number",
+      "prompt": "Spouse or partner years of skilled work in Canada."
+    },
+    {
+      "key": "pnp.nominated",
+      "kind": "choice",
+      "prompt": "Has a province or territory nominated you?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "trades.certificate",
+      "kind": "choice",
+      "prompt": "Do you have a certificate of qualification in a trade?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "work.employer",
+      "kind": "text",
+      "prompt": "Employer name for the work permit, if you have one."
+    },
+    {
+      "key": "work.noc",
+      "kind": "text",
+      "prompt": "NOC code for the job, if you have one."
+    },
+    {
+      "key": "family.relationship",
+      "kind": "choice",
+      "prompt": "Relationship that would be sponsored.",
+      "options": [
+        "spouse",
+        "partner",
+        "child",
+        "parent",
+        "other"
+      ]
+    },
+    {
+      "key": "aip.job_offer",
+      "kind": "choice",
+      "prompt": "Do you have a job offer from a designated Atlantic employer?",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "key": "rural.community",
+      "kind": "text",
+      "prompt": "Designated rural or francophone community, if you have one."
+    },
+    {
+      "key": "pathway.goal",
+      "kind": "text",
+      "prompt": "What you want the representative to sort out. This is not a choice of program."
     }
   ],
   "forms": [
@@ -1779,6 +2002,857 @@
         }
       ],
       "documents": []
+    },
+    {
+      "code": "PATHWAY",
+      "program": "exploratory",
+      "title": "Best PR pathway intake",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "person.family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Family name",
+          "csvColumn": "family_name",
+          "source": "answer"
+        },
+        {
+          "key": "person.given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Given names",
+          "csvColumn": "given_names",
+          "source": "answer"
+        },
+        {
+          "key": "person.date_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Date of birth",
+          "csvColumn": "dob",
+          "source": "answer"
+        },
+        {
+          "key": "person.marital_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Marital status",
+          "csvColumn": "marital",
+          "source": "answer"
+        },
+        {
+          "key": "pathway.goal",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "What to sort out",
+          "csvColumn": "pathway_goal",
+          "source": "answer"
+        },
+        {
+          "key": "education.level",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Education",
+          "csvColumn": "education_level",
+          "source": "answer"
+        },
+        {
+          "key": "education.eca_status",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "ECA",
+          "csvColumn": "eca",
+          "source": "answer"
+        },
+        {
+          "key": "education.canadian",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Canadian study",
+          "csvColumn": "canadian_study",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_reading",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English reading",
+          "csvColumn": "en_reading",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_writing",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English writing",
+          "csvColumn": "en_writing",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_listening",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English listening",
+          "csvColumn": "en_listening",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_speaking",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English speaking",
+          "csvColumn": "en_speaking",
+          "source": "answer"
+        },
+        {
+          "key": "language.french_reading",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 9,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "French reading",
+          "csvColumn": "fr_reading",
+          "source": "answer"
+        },
+        {
+          "key": "language.french_writing",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "French writing",
+          "csvColumn": "fr_writing",
+          "source": "answer"
+        },
+        {
+          "key": "language.french_listening",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 11,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "French listening",
+          "csvColumn": "fr_listening",
+          "source": "answer"
+        },
+        {
+          "key": "language.french_speaking",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "French speaking",
+          "csvColumn": "fr_speaking",
+          "source": "answer"
+        },
+        {
+          "key": "employment.foreign_years",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 13,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Foreign work years",
+          "csvColumn": "foreign_years",
+          "source": "answer"
+        },
+        {
+          "key": "employment.canadian_years",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 14,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Canadian work years",
+          "csvColumn": "canadian_years",
+          "source": "answer"
+        },
+        {
+          "key": "employment.teer",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 15,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "TEER",
+          "csvColumn": "teer",
+          "source": "answer"
+        },
+        {
+          "key": "employment.history",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Activity history",
+          "csvColumn": "activity_history",
+          "source": "answer",
+          "lookbackYears": 10,
+          "detailLevel": "full"
+        },
+        {
+          "key": "offer.arranged",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 16,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Job offer",
+          "csvColumn": "job_offer",
+          "source": "answer"
+        },
+        {
+          "key": "ties.province",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 17,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Provincial ties",
+          "csvColumn": "ties_province",
+          "source": "answer"
+        },
+        {
+          "key": "ties.sibling",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 18,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Sibling in Canada",
+          "csvColumn": "sibling",
+          "source": "answer"
+        },
+        {
+          "key": "finance.settlement_funds",
+          "section": "Funds",
+          "sectionOrder": 4,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Settlement funds",
+          "csvColumn": "funds",
+          "source": "answer"
+        },
+        {
+          "key": "admissibility.refusal",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Prior refusal",
+          "csvColumn": "refusal",
+          "source": "answer"
+        },
+        {
+          "key": "spouse.education_level",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 19,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Spouse education",
+          "csvColumn": "spouse_education",
+          "source": "answer"
+        },
+        {
+          "key": "spouse.language_clb",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 20,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Spouse language",
+          "csvColumn": "spouse_clb",
+          "source": "answer"
+        },
+        {
+          "key": "spouse.canadian_years",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 21,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Spouse Canadian work",
+          "csvColumn": "spouse_ca_years",
+          "source": "answer"
+        },
+        {
+          "key": "pnp.nominated",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 22,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Nomination",
+          "csvColumn": "nominated",
+          "source": "answer"
+        },
+        {
+          "key": "trades.certificate",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 23,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Trade certificate",
+          "csvColumn": "trade_cert",
+          "source": "answer"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply.html"
+    },
+    {
+      "code": "WORK1295",
+      "program": "work",
+      "title": "Work permit extras",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "work.employer",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Employer",
+          "csvColumn": "employer",
+          "source": "answer"
+        },
+        {
+          "key": "work.noc",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "NOC",
+          "csvColumn": "noc",
+          "source": "answer"
+        },
+        {
+          "key": "employment.history",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Activity history",
+          "csvColumn": "activity_history",
+          "source": "answer",
+          "lookbackYears": 3,
+          "detailLevel": "summary"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/permit/temporary/apply.html"
+    },
+    {
+      "code": "EEPATH",
+      "program": "ee",
+      "title": "Express Entry extras",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "education.level",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Education",
+          "csvColumn": "education_level",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_reading",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English reading",
+          "csvColumn": "en_reading",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_writing",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English writing",
+          "csvColumn": "en_writing",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_listening",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English listening",
+          "csvColumn": "en_listening",
+          "source": "answer"
+        },
+        {
+          "key": "language.english_speaking",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English speaking",
+          "csvColumn": "en_speaking",
+          "source": "answer"
+        },
+        {
+          "key": "employment.foreign_years",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 13,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Foreign work years",
+          "csvColumn": "foreign_years",
+          "source": "answer"
+        },
+        {
+          "key": "employment.canadian_years",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 14,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Canadian work years",
+          "csvColumn": "canadian_years",
+          "source": "answer"
+        },
+        {
+          "key": "employment.history",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Activity history",
+          "csvColumn": "activity_history",
+          "source": "answer",
+          "lookbackYears": 10,
+          "detailLevel": "full"
+        },
+        {
+          "key": "offer.arranged",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 16,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Job offer",
+          "csvColumn": "job_offer",
+          "source": "answer"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html"
+    },
+    {
+      "code": "PNPPATH",
+      "program": "pnp",
+      "title": "Provincial nominee extras",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "ties.province",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 17,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Provincial ties",
+          "csvColumn": "ties_province",
+          "source": "answer"
+        },
+        {
+          "key": "pnp.nominated",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 22,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Nomination",
+          "csvColumn": "nominated",
+          "source": "answer"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/provincial-nominees.html"
+    },
+    {
+      "code": "FAMSP",
+      "program": "family",
+      "title": "Family sponsorship extras",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "family.relationship",
+          "section": "Family information",
+          "sectionOrder": 6,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Relationship",
+          "csvColumn": "relationship",
+          "source": "answer"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship.html"
+    },
+    {
+      "code": "AIPPATH",
+      "program": "aip",
+      "title": "Atlantic Immigration Program extras",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "aip.job_offer",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 24,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Atlantic job offer",
+          "csvColumn": "aip_offer",
+          "source": "answer"
+        },
+        {
+          "key": "ties.province",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 17,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Provincial ties",
+          "csvColumn": "ties_province",
+          "source": "answer"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration.html"
+    },
+    {
+      "code": "RURALPATH",
+      "program": "rural",
+      "title": "Rural and francophone community extras",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "rural.community",
+          "section": "Pathway",
+          "sectionOrder": 2,
+          "order": 25,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Community",
+          "csvColumn": "community",
+          "source": "answer"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-community-immigration-pilot.html"
     }
   ]
 }

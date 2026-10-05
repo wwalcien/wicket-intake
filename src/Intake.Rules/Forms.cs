@@ -64,11 +64,21 @@ public static class FormRules
         bool represented,
         DateOnly asOf,
         string? familyForm = null)
+        => Progress(release, new[] { program }, answers, representative, represented, asOf, familyForm);
+
+    public static IReadOnlyList<FormProgress> Progress(
+        ReleaseBody release,
+        IReadOnlyList<string> programs,
+        IReadOnlyDictionary<string, string> answers,
+        IReadOnlyDictionary<string, string> representative,
+        bool represented,
+        DateOnly asOf,
+        string? familyForm = null)
     {
         var configured = FamilyForms.Apply(answers, familyForm);
         var defs = release.Questions.ToDictionary(q => q.Key, StringComparer.Ordinal);
         var rows = new List<FormProgress>();
-        foreach (var form in CatalogueRules.FormsFor(release, program, configured, asOf, represented, familyForm))
+        foreach (var form in CatalogueRules.FormsFor(release, programs, configured, asOf, represented, familyForm))
         {
             var gaps = new List<FormGap>();
             var filled = 0;
@@ -99,9 +109,20 @@ public static class FormRules
         bool represented,
         DateOnly asOf,
         string? familyForm = null)
+        => Plan(release, new[] { program }, code, answers, representative, represented, asOf, familyForm);
+
+    public static FieldPlan? Plan(
+        ReleaseBody release,
+        IReadOnlyList<string> programs,
+        string code,
+        IReadOnlyDictionary<string, string> answers,
+        IReadOnlyDictionary<string, string> representative,
+        bool represented,
+        DateOnly asOf,
+        string? familyForm = null)
     {
         var configured = FamilyForms.Apply(answers, familyForm);
-        var form = CatalogueRules.FormsFor(release, program, configured, asOf, represented, familyForm).FirstOrDefault(item => item.Code == code);
+        var form = CatalogueRules.FormsFor(release, programs, configured, asOf, represented, familyForm).FirstOrDefault(item => item.Code == code);
         if (form is null)
             return null;
         var defs = release.Questions.ToDictionary(q => q.Key, StringComparer.Ordinal);

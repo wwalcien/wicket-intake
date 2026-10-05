@@ -75,7 +75,9 @@ using (var scope = app.Services.CreateScope())
     var catalogue = FindCatalogue(app);
     await IntakeSeeder.PatchFamilyFormAsync(db);
     await IntakeSeeder.PatchDocumentsAsync(db);
+    await IntakeSeeder.PatchApplicationsAsync(db);
     await IntakeSeeder.SeedAsync(scope.ServiceProvider, catalogue);
+    await IntakeSeeder.EnsureMultiDemoAsync(scope.ServiceProvider);
     await IntakeSeeder.PublishCurrentAsync(db, catalogue, repinOpenCases: app.Environment.IsDevelopment());
     await scope.ServiceProvider.GetRequiredService<IBlobStore>().EnsureAsync(CancellationToken.None);
 }
