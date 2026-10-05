@@ -258,3 +258,7 @@ git branch -f main upstream-main; git checkout main; git branch -D upstream-main
 
 | d1d9c4edb295efc880383ffcb8dedecc58a2a00a | e1509afde452bc955d2672f596930f9261867b09 | slices 1-6 multi-app invite, compatibility, chips, Best PR pathway, indicative CRS; CaseMode/ApplicationsJson |
 | b96eb82c61b1fd6d3db43828f69faeeebf03c193 | 40218bb3fbe388ebdb6b90fd6cb7bfb5af3220ff | structured personal-history timeline replacing Education/work free-text |
+
+
+Imported tip 02aaae837d434651fed91e0b3870f11c7cb9a939 (documents-first + passport/CV draft-fill Accept review).
+
