@@ -1,4 +1,4 @@
-# Wicket intake: local setup on WEBERN-ASUS
+﻿# Wicket intake: local setup on WEBERN-ASUS
 
 This copy runs on this PC against the local SQL Server. Uploaded documents go to Azure Blob
 Storage emulated by **Azurite** in Docker Desktop (container `wicket-azurite`, see
@@ -253,3 +253,5 @@ git checkout main -- run-local.ps1 LOCAL-SETUP.md
 git commit -m "Add local run script and setup notes"
 git branch -f main upstream-main; git checkout main; git branch -D upstream-main
 ```
+
+| d1d9c4edb295efc880383ffcb8dedecc58a2a00a | e1509afde452bc955d2672f596930f9261867b09 | slices 1-6 multi-app invite, compatibility, chips, Best PR pathway, indicative CRS; CaseMode/ApplicationsJson |
