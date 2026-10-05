@@ -1,4 +1,4 @@
-﻿# Wicket intake: local setup on WEBERN-ASUS
+# Wicket intake: local setup on WEBERN-ASUS
 
 This copy runs on this PC against the local SQL Server. Uploaded documents go to Azure Blob
 Storage emulated by **Azurite** in Docker Desktop (container `wicket-azurite`, see
@@ -240,7 +240,9 @@ Cursor Origin API (git clone had no credentials). Every file was checked against
 | Import @ 71ddce9... | `71ddce9ae4d51e0ba7443333fdcdbbe2e98248c2` |
 | Import @ 2baefb1... | `2baefb1bf698fff8be9acbeb13a13e64bbbe0442` |
 | Import @ fdfdac9... | `fdfdac958ba93a985b1f493b854b6c9577e5b3a8` |
-| Import @ f3e264d... | `f3e264d59eaa15edccc55e873bbc2bf21085dfdb` (current; tree `873815ff...`) |
+| Import @ f3e264d... | `f3e264d59eaa15edccc55e873bbc2bf21085dfdb` |
+| Import @ b96eb82... | `b96eb82c61b1fd6d3db43828f69faeeebf03c193` (current; tree `e8ebb7ce...`) |
+
 
 The local commit ids differ from upstream, and the local history also has the commits that add and
 update `run-local.ps1` and `LOCAL-SETUP.md`. To switch to the real remote later:
@@ -255,3 +257,4 @@ git branch -f main upstream-main; git checkout main; git branch -D upstream-main
 ```
 
 | d1d9c4edb295efc880383ffcb8dedecc58a2a00a | e1509afde452bc955d2672f596930f9261867b09 | slices 1-6 multi-app invite, compatibility, chips, Best PR pathway, indicative CRS; CaseMode/ApplicationsJson |
+| b96eb82c61b1fd6d3db43828f69faeeebf03c193 | 40218bb3fbe388ebdb6b90fd6cb7bfb5af3220ff | structured personal-history timeline replacing Education/work free-text |
