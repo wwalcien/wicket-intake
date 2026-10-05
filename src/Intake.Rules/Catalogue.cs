@@ -401,7 +401,7 @@ public static class CatalogueRules
                 var bag = placement.Source == "representative" ? representative : answers;
                 string? value = null;
                 if (bag is not null && bag.TryGetValue(placement.Key, out var stored) && stored.Length > 0)
-                    value = stored;
+                    value = placement.Key == HistoryRules.Key ? HistoryRules.Plain(stored) : stored;
                 fields.Add(new ExportField(
                     placement.Key,
                     placement.LegalLabel,
@@ -431,8 +431,15 @@ public static class CatalogueRules
     public static IReadOnlyList<string> Missing(Interview interview)
     {
         var missing = new List<string>();
-        foreach (var question in interview.Questions.Where(q => q.Required && string.IsNullOrWhiteSpace(q.Value)))
-            missing.Add(question.Key);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        foreach (var question in interview.Questions.Where(q => q.Required))
+        {
+            var open = question.Key == HistoryRules.Key
+                ? !HistoryRules.IsComplete(question.Value, question.LookbackYears, today)
+                : string.IsNullOrWhiteSpace(question.Value);
+            if (open)
+                missing.Add(question.Key);
+        }
         foreach (var document in interview.Documents.Where(d => d.Required && !d.Uploaded))
             missing.Add(document.Key);
         return missing;

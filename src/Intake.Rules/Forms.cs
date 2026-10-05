@@ -88,7 +88,7 @@ public static class FormRules
                 if (!CatalogueRules.IsTrue(placement.RequiredWhen, configured, asOf))
                     continue;
                 total++;
-                if (Value(placement, configured, representative) is null)
+                if (Value(placement, configured, representative, asOf) is null)
                     gaps.Add(new FormGap(placement.Key, defs.TryGetValue(placement.Key, out var def) ? def.Prompt : placement.LegalLabel));
                 else
                     filled++;
@@ -131,7 +131,10 @@ public static class FormRules
         foreach (var placement in Visible(form, configured, asOf))
         {
             var question = defs.TryGetValue(placement.Key, out var def) ? def.Prompt : placement.LegalLabel;
-            steps.Add(new FieldStep(order++, placement.Key, question, placement.LegalLabel, placement.PdfField, Value(placement, answers, representative), placement.Source));
+            var stored = Value(placement, answers, representative, asOf);
+            if (placement.Key == HistoryRules.Key && answers.TryGetValue(placement.Key, out var history) && !string.IsNullOrWhiteSpace(history))
+                stored = HistoryRules.Plain(history);
+            steps.Add(new FieldStep(order++, placement.Key, question, placement.LegalLabel, placement.PdfField, stored, placement.Source));
         }
 
         var mode = form.PdfKind == "acroform" ? "library" : "desktop-agent";
@@ -151,10 +154,12 @@ public static class FormRules
             .ThenBy(placement => placement.Order);
     }
 
-    private static string? Value(QuestionPlacement placement, IReadOnlyDictionary<string, string> answers, IReadOnlyDictionary<string, string> representative)
+    private static string? Value(QuestionPlacement placement, IReadOnlyDictionary<string, string> answers, IReadOnlyDictionary<string, string> representative, DateOnly asOf)
     {
         var bag = placement.Source == "representative" ? representative : answers;
         if (!bag.TryGetValue(placement.Key, out var value) || string.IsNullOrWhiteSpace(value))
+            return null;
+        if (placement.Key == HistoryRules.Key && !HistoryRules.IsComplete(value, placement.LookbackYears, asOf))
             return null;
         return value.Trim();
     }

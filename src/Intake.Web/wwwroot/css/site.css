@@ -169,6 +169,36 @@ details.flag summary { cursor: pointer; min-height: 44px; display: flex; align-i
 .crs-lines li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; border-bottom: 1px solid var(--line); }
 .pathway { border-top: 1px solid var(--line); padding-top: 0.6rem; margin-top: 0.6rem; }
 .preview { margin-top: 0.8rem; }
+.history-cards { list-style: none; margin: 0; padding: 0; }
+.history-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.8rem;
+  margin: 0.55rem 0;
+}
+.history-title { font-weight: 700; margin: 0 0 0.2rem; }
+.history-previous {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+}
+.history-dates { display: grid; grid-template-columns: 1fr; gap: 0.4rem; }
+.coverage {
+  display: flex;
+  gap: 1px;
+  height: 0.7rem;
+  margin: 0.35rem 0 0.55rem;
+}
+.coverage i { flex: 1 1 0; background: var(--line); min-width: 0; }
+.coverage i.is-covered { background: var(--ok); }
+.coverage i.is-gap { background: var(--warn); }
+.coverage i.is-overlap { background: var(--accent); }
+@media (min-width: 700px) {
+  .history-dates { grid-template-columns: 1fr 1fr; }
+}
 .sr-only {
   position: absolute;
   width: 1px;

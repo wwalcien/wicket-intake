@@ -1,0 +1,154 @@
+@model Intake.Web.HistoryPanel
+@using Intake.Rules
+@{
+    var document = HistoryRules.Read(Model.Value);
+    var years = Model.LookbackYears ?? 0;
+    var asOf = DateOnly.FromDateTime(DateTime.UtcNow);
+    var coverage = years > 0 ? HistoryRules.Assess(document, years, asOf) : null;
+    var entries = HistoryRules.NewestFirst(document.Entries);
+}
+<div class="history" data-history data-editable="@(Model.CanEdit ? "true" : "false")" data-lookback="@years" data-asof="@asOf.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">
+    @if (coverage is not null)
+    {
+        <div class="coverage" data-coverage role="img" aria-label="Coverage of the last @years years">
+            @foreach (var month in coverage.Months)
+            {
+                <i class="is-@month.Kind" title="@month.Label"></i>
+            }
+        </div>
+        <div data-messages>
+            @foreach (var gap in coverage.Gaps)
+            {
+                <p class="banner">@gap</p>
+            }
+            @foreach (var overlap in coverage.Overlaps)
+            {
+                <p class="meta">@overlap</p>
+            }
+        </div>
+    }
+    @if (!string.IsNullOrWhiteSpace(document.PreviousText))
+    {
+        <p class="history-previous">Previous answer. @document.PreviousText</p>
+    }
+    <div data-list>
+        @if (entries.Count == 0)
+        {
+            <p class="meta" data-empty>No entries yet.</p>
+        }
+        <ol class="history-cards">
+            @foreach (var entry in entries)
+            {
+                <li class="history-card">
+                    <p class="history-title">@HistoryRules.TypeLabel(entry.Type)</p>
+                    <p>@HistoryRules.When(entry)</p>
+                    <p class="meta">@entry.City, @entry.Country</p>
+                </li>
+            }
+        </ol>
+    </div>
+    @if (Model.CanEdit)
+    {
+        <div data-editor hidden>
+            <p class="history-title" data-editor-title>Add an entry</p>
+            <label>Type
+                <select data-field="type">
+                    <option value="work">Work</option>
+                    <option value="study">Study</option>
+                    <option value="unemployed">Unemployed</option>
+                    <option value="homemaker">Homemaker/caregiving</option>
+                    <option value="travel">Travel</option>
+                    <option value="retired">Retired</option>
+                    <option value="other">Other</option>
+                </select>
+            </label>
+            <div class="history-dates">
+                <label>From
+                    <input data-field="from" type="month" />
+                </label>
+                <label>To
+                    <input data-field="to" type="month" />
+                </label>
+            </div>
+            <label class="tick"><input data-field="present" type="checkbox" /> <span>Present</span></label>
+            <label>City
+                <input data-field="city" type="text" />
+            </label>
+            <label>Country
+                <input data-field="country" type="text" />
+            </label>
+            <div data-for="work">
+                <label>Employer
+                    <input data-field="employer" type="text" />
+                </label>
+                <label>Job title
+                    <input data-field="jobTitle" type="text" />
+                </label>
+                <label>NOC, if you know it
+                    <input data-field="noc" type="text" />
+                </label>
+                <label>TEER, if you know it
+                    <select data-field="teer">
+                        <option value="">Not entered</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </label>
+                <label>Hours per week
+                    <input data-field="hoursPerWeek" type="number" min="1" max="80" />
+                </label>
+                <label>Paid or unpaid
+                    <select data-field="paid">
+                        <option value="">Choose</option>
+                        <option value="paid">Paid</option>
+                        <option value="unpaid">Unpaid</option>
+                    </select>
+                </label>
+            </div>
+            <div data-for="study" hidden>
+                <label>Institution
+                    <input data-field="institution" type="text" />
+                </label>
+                <label>Program
+                    <input data-field="program" type="text" />
+                </label>
+                <label>Credential
+                    <select data-field="credential">
+                        <option value="">Choose</option>
+                        <option value="less_than_secondary">Less than secondary</option>
+                        <option value="secondary">Secondary</option>
+                        <option value="one_year">One-year post-secondary</option>
+                        <option value="two_year">Two-year post-secondary</option>
+                        <option value="bachelors">Bachelor's degree</option>
+                        <option value="two_or_more">Two or more credentials</option>
+                        <option value="masters">Master's degree</option>
+                        <option value="phd">Doctoral degree</option>
+                    </select>
+                </label>
+                <label>Full or part time
+                    <select data-field="studyLoad">
+                        <option value="">Choose</option>
+                        <option value="full">Full time</option>
+                        <option value="part">Part time</option>
+                    </select>
+                </label>
+            </div>
+            <div data-for="note" hidden>
+                <label>Short note
+                    <input data-field="note" type="text" />
+                </label>
+            </div>
+            <p class="meta" data-editor-error role="alert"></p>
+            <p class="row">
+                <button type="button" class="secondary" data-cancel>Back to the list</button>
+                <button type="button" class="secondary" data-commit>Save this entry</button>
+            </p>
+        </div>
+        <p class="row" data-add-row><button type="button" class="secondary" data-add>Add an entry</button></p>
+        <input type="hidden" name="q.@HistoryRules.Key" value="@HistoryRules.Write(document)" data-store />
+    }
+</div>

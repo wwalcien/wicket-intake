@@ -20,7 +20,8 @@ public sealed record ApplicantField(
     bool Document,
     string? FileName,
     bool Locked = false,
-    IReadOnlyList<string>? Tags = null);
+    IReadOnlyList<string>? Tags = null,
+    int? LookbackYears = null);
 
 public sealed record ApplicantAsk(Guid Id, string Key, string Note);
 
@@ -89,7 +90,7 @@ public static class ApplicantBoard
                 {
                     if (!claimed.Add(question.Key))
                         continue;
-                    fields.Add(new ApplicantField(question.Key, question.Prompt, question.Kind, question.Required, question.Value, question.Options, false, null, false, question.Apps));
+                    fields.Add(new ApplicantField(question.Key, question.Prompt, question.Kind, question.Required, question.Value, question.Options, false, null, false, question.Apps, question.LookbackYears));
                 }
             }
 
@@ -102,6 +103,7 @@ public static class ApplicantBoard
             if (pool.Length == 0)
                 pool = fields.ToArray();
             var answered = pool.Count(Done);
+            var started = pool.Count(field => Done(field) || Started(field));
             var percent = pool.Length == 0 ? 0 : 100 * answered / pool.Length;
             ApplicantPace pace;
             string label;
@@ -110,7 +112,7 @@ public static class ApplicantBoard
                 pace = ApplicantPace.ChangesRequested;
                 label = "Changes requested";
             }
-            else if (answered == 0)
+            else if (started == 0)
             {
                 pace = ApplicantPace.NotStarted;
                 label = "Not started";
@@ -188,7 +190,17 @@ public static class ApplicantBoard
     {
         if (field.Document)
             return field.FileName is not null || !string.IsNullOrWhiteSpace(field.Value);
+        if (field.Key == HistoryRules.Key)
+            return HistoryRules.IsComplete(field.Value, field.LookbackYears, DateOnly.FromDateTime(DateTime.UtcNow));
         return !string.IsNullOrWhiteSpace(field.Value);
+    }
+
+    private static bool Started(ApplicantField field)
+    {
+        if (field.Key != HistoryRules.Key)
+            return !string.IsNullOrWhiteSpace(field.Value);
+        var document = HistoryRules.Read(field.Value);
+        return document.Entries.Count > 0 || !string.IsNullOrWhiteSpace(document.PreviousText);
     }
 
     private static bool Belongs(AskedQuestion question, (string Id, string Title, string[] Sections) slot)

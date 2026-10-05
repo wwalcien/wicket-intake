@@ -720,7 +720,9 @@ public sealed class CaseDesk
         {
             if (!posted.ContainsKey(key))
                 continue;
-            var value = posted[key].Trim();
+            var value = key == HistoryRules.Key
+                ? HistoryRules.MergePrevious(rows.FirstOrDefault(item => item.Key == key)?.Value, posted[key])
+                : posted[key].Trim();
             var current = rows.FirstOrDefault(item => item.Key == key);
             if (current is null)
             {

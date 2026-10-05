@@ -202,14 +202,25 @@ else
                     {
                         var ask = open.Asks.FirstOrDefault(item => item.Key == field.Key);
                         <div class="qa @(ask is null ? "" : "ask-field line-change")">
-                            <label for="@field.Key">@field.Prompt @(field.Required ? "" : "(optional)")</label>
+                            @if (field.Key == HistoryRules.Key)
+                            {
+                                <p class="prompt" id="history-prompt">@field.Prompt @(field.Required ? "" : "(optional)")</p>
+                            }
+                            else
+                            {
+                                <label for="@field.Key">@field.Prompt @(field.Required ? "" : "(optional)")</label>
+                            }
                             @if (ask is not null)
                             {
                                 <div class="ask-note">
                                     <p>The firm asked for a change. @ask.Note</p>
                                 </div>
                             }
-                            @if (field.Kind == AnswerKind.LongText)
+                            @if (field.Key == HistoryRules.Key)
+                            {
+                                <partial name="_History" model="new HistoryPanel(field.Value, field.LookbackYears, true)" />
+                            }
+                            else if (field.Kind == AnswerKind.LongText)
                             {
                                 <textarea id="@field.Key" name="q.@field.Key">@field.Value</textarea>
                             }
@@ -287,7 +298,14 @@ else
                 {
                     <div class="qa">
                         <p class="prompt">@field.Prompt</p>
-                        <p class="answer @(string.IsNullOrWhiteSpace(field.Value) && field.FileName is null ? "blank" : "")">@(field.Document ? (field.FileName ?? "Not uploaded") : (string.IsNullOrWhiteSpace(field.Value) ? "Not answered" : field.Value))</p>
+                        @if (field.Key == HistoryRules.Key)
+                        {
+                            <partial name="_History" model="new HistoryPanel(field.Value, field.LookbackYears, false)" />
+                        }
+                        else
+                        {
+                            <p class="answer @(string.IsNullOrWhiteSpace(field.Value) && field.FileName is null ? "blank" : "")">@(field.Document ? (field.FileName ?? "Not uploaded") : (string.IsNullOrWhiteSpace(field.Value) ? "Not answered" : field.Value))</p>
+                        }
                     </div>
                 }
                 <p class="cta-row">
@@ -304,5 +322,6 @@ else
         </dialog>
         <script src="~/js/ask.js"></script>
         <script src="~/js/files.js"></script>
+        <script src="~/js/history.js"></script>
     }
 }

@@ -27,11 +27,10 @@ public static class CrsRules
         var gaps = new List<string>();
         var withSpouse = Married(answers, gaps);
         var age = Age(answers, asOf, gaps);
-        var education = Education(answers, gaps);
+        var education = EducationFromHistory(answers, gaps);
         var first = FirstLanguage(answers, gaps);
         var second = SecondLanguage(answers, withSpouse == true);
-        var canadianYears = Years(answers, "employment.canadian_years", "Canadian work experience", gaps);
-        var foreignYears = Years(answers, "employment.foreign_years", "Foreign work experience", gaps);
+        var (canadianYears, foreignYears) = WorkYears(answers, asOf, gaps);
         int? spouseEducation = withSpouse == true ? Education(answers, gaps, "spouse.education_level", "Spouse education") : null;
         var spouseLanguage = withSpouse == true ? OptionalInt(answers, "spouse.language_clb", "Spouse language", gaps) : null;
         var spouseCanadian = withSpouse == true ? Years(answers, "spouse.canadian_years", "Spouse Canadian work", gaps) : null;
@@ -113,6 +112,30 @@ public static class CrsRules
 
     private static CrsGroup Group(string name, IReadOnlyList<CrsLine> lines) =>
         new(name, lines.Any(line => line.Gap) ? null : lines.Sum(line => line.Points ?? 0), lines);
+
+    private static int EducationFromHistory(IReadOnlyDictionary<string, string> answers, List<string> gaps)
+    {
+        if (answers.TryGetValue("education.level", out var level) && !string.IsNullOrWhiteSpace(level))
+            return Education(answers, gaps);
+        var credential = HistoryRules.HighestCredential(HistoryRules.Read(answers.TryGetValue(HistoryRules.Key, out var raw) ? raw : null).Entries);
+        if (credential is null)
+            return Education(answers, gaps);
+        var rank = HistoryRules.CredentialRank(credential);
+        if (rank < 0)
+            gaps.Add("Education level is not a CRS level.");
+        return rank;
+    }
+
+    private static (int? Canadian, int? Foreign) WorkYears(IReadOnlyDictionary<string, string> answers, DateOnly asOf, List<string> gaps)
+    {
+        var document = HistoryRules.Read(answers.TryGetValue(HistoryRules.Key, out var raw) ? raw : null);
+        if (document.Entries.Count == 0)
+            return (Years(answers, "employment.canadian_years", "Canadian work experience", gaps), Years(answers, "employment.foreign_years", "Foreign work experience", gaps));
+        var skilled = HistoryRules.SkilledYears(document.Entries, asOf);
+        foreach (var gap in skilled.Gaps)
+            gaps.Add(gap);
+        return (skilled.CanadianYears, skilled.ForeignYears);
+    }
 
     private static bool? Married(IReadOnlyDictionary<string, string> answers, List<string> gaps)
     {

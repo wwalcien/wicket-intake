@@ -443,7 +443,12 @@ else
                             : "";
                         <div class="qa" id="@Anchor(field.Key)">
                             <p class="prompt">@field.Prompt</p>
-                            @if (string.IsNullOrWhiteSpace(field.Value))
+                            @if (field.Key == HistoryRules.Key)
+                            {
+                                var historyQuestion = file.Questions.FirstOrDefault(item => item.Key == field.Key);
+                                <partial name="_History" model="new HistoryPanel(field.Value, historyQuestion?.LookbackYears, false)" />
+                            }
+                            else if (string.IsNullOrWhiteSpace(field.Value))
                             {
                                 <p class="answer blank @line">Not answered</p>
                             }

@@ -8,7 +8,7 @@ public enum BoardTone
     Risk
 }
 
-public sealed record BoardField(string Key, string Prompt, string? Value, bool Required);
+public sealed record BoardField(string Key, string Prompt, string? Value, bool Required, bool Answered = true);
 
 public sealed record BoardCard(
     string Id,
@@ -84,7 +84,7 @@ public static class BoardRules
                 foreach (var document in documents.OrderBy(item => item.Order))
                 {
                     var stored = files.FirstOrDefault(item => item.Key == document.Key);
-                    fields.Add(new BoardField(document.Key, document.Prompt, stored?.Name, document.Required));
+                    fields.Add(new BoardField(document.Key, document.Prompt, stored?.Name, document.Required, !string.IsNullOrWhiteSpace(stored?.Name)));
                 }
             }
             else if (slot.Id != "forms" && slot.Id != "flags")
@@ -93,7 +93,8 @@ public static class BoardRules
                 {
                     if (!claimed.Add(question.Key))
                         continue;
-                    fields.Add(new BoardField(question.Key, question.Prompt, question.Value, question.Required));
+                    var answered = question.Key != HistoryRules.Key || HistoryRules.IsComplete(question.Value, question.LookbackYears, DateOnly.FromDateTime(DateTime.UtcNow));
+                    fields.Add(new BoardField(question.Key, question.Prompt, question.Value, question.Required, answered && !string.IsNullOrWhiteSpace(question.Value)));
                 }
             }
 
@@ -104,7 +105,7 @@ public static class BoardRules
                     if (fields.Any(item => item.Key == field.Key))
                         continue;
                     representative.TryGetValue(field.Key, out var value);
-                    fields.Add(new BoardField(field.Key, field.Prompt, string.IsNullOrWhiteSpace(value) ? null : value.Trim(), true));
+                    fields.Add(new BoardField(field.Key, field.Prompt, string.IsNullOrWhiteSpace(value) ? null : value.Trim(), true, !string.IsNullOrWhiteSpace(value)));
                 }
             }
 
@@ -195,9 +196,9 @@ public static class BoardRules
         var warningsOnCard = suggestions.Count(item => item.Severity == Severity.Warning && item.Citations.Any(citation => keys.Contains(citation.Key)));
         var required = fields.Where(field => field.Required).ToArray();
         var pool = required.Length > 0 ? required : fields.ToArray();
-        var done = pool.Count(field => !string.IsNullOrWhiteSpace(field.Value));
+        var done = pool.Count(field => field.Answered);
         var percentFields = pool.Length == 0 ? 0 : 100 * done / pool.Length;
-        var missingFields = pool.Count(field => string.IsNullOrWhiteSpace(field.Value));
+        var missingFields = pool.Count(field => !field.Answered);
         BoardTone cardTone;
         string cardLabel;
         if (risksOnCard > 0)

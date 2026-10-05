@@ -317,6 +317,13 @@ public static class IntakeSeeder
             Answer(db, DemoIds.PathwayCase, "offer.arranged", "yes");
         }
 
+        var pathwayKnown = db.ChangeTracker.Entries<CaseRecord>().Any(entry => entry.Entity.Id == DemoIds.PathwayCase)
+            || await db.Cases.AnyAsync(item => item.Id == DemoIds.PathwayCase, cancellationToken);
+        var historyKnown = db.ChangeTracker.Entries<AnswerRecord>().Any(entry => entry.Entity.CaseId == DemoIds.PathwayCase && entry.Entity.Key == HistoryRules.Key)
+            || await db.Answers.AnyAsync(item => item.CaseId == DemoIds.PathwayCase && item.Key == HistoryRules.Key, cancellationToken);
+        if (pathwayKnown && !historyKnown)
+            Answer(db, DemoIds.PathwayCase, HistoryRules.Key, "Worked at a cafe in Hanoi from 2018 to 2021, then studied.");
+
         await db.SaveChangesAsync(cancellationToken);
     }
 

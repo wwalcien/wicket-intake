@@ -27,11 +27,14 @@ public static class PathwayRules
     {
         var signals = new List<string>();
         var gaps = new List<string>();
-        if (answers.TryGetValue(signalKey, out var present) && !string.IsNullOrWhiteSpace(present) && present is not "no" and not "0")
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        var present = HistoryRules.Fact(answers, signalKey, day);
+        if (!string.IsNullOrWhiteSpace(present) && present is not "no" and not "0")
             signals.Add(signal);
         else
             gaps.Add(signal);
-        if (!answers.TryGetValue(gapKey, out var extra) || string.IsNullOrWhiteSpace(extra))
+        var extra = HistoryRules.Fact(answers, gapKey, day);
+        if (string.IsNullOrWhiteSpace(extra))
             gaps.Add(gap);
         else if (extra is not "no" and not "0")
             signals.Add(gap);

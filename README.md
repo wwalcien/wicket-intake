@@ -4,7 +4,7 @@ Intake for immigration firms. An applicant answers one interview. The firm revie
 
 The catalogue is provisional. The prompts paraphrase public IRCC pages. A licensed RCIC or lawyer must verify them before production. See [docs/DESIGN.md](docs/DESIGN.md) and [docs/DESIGN-multi-application.md](docs/DESIGN-multi-application.md).
 
-An invite can tick more than one application. Shared questions are asked once. Best PR pathway is a separate invite. The representative sees an indicative CRS estimate on the case desk. The applicant does not.
+An invite can tick more than one application. Shared questions are asked once. Best PR pathway is a separate invite. The representative sees an indicative CRS estimate on the case desk. The applicant does not. Personal history is a timeline of work, study, and other activities. The lookback is the strictest selected application, and skilled years for the CRS estimate are read from those entries.
 
 ## Run locally
 

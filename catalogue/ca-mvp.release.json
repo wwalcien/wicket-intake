@@ -932,6 +932,20 @@
           "pdfField": "Occupation"
         },
         {
+          "key": "employment.history",
+          "section": "Employment",
+          "sectionOrder": 5,
+          "order": 2,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Personal history",
+          "csvColumn": "personal_history",
+          "pdfField": "PersonalHistory",
+          "source": "answer",
+          "lookbackYears": 10,
+          "detailLevel": "full"
+        },
+        {
           "key": "background.visa_refused",
           "section": "Background",
           "sectionOrder": 6,
@@ -1456,6 +1470,20 @@
           "legalLabel": "CAQ number",
           "csvColumn": "caq_number",
           "pdfField": "CAQ"
+        },
+        {
+          "key": "employment.history",
+          "section": "Employment",
+          "sectionOrder": 4,
+          "order": 9,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Personal history",
+          "csvColumn": "personal_history",
+          "pdfField": "PersonalHistory",
+          "source": "answer",
+          "lookbackYears": 10,
+          "detailLevel": "full"
         },
         {
           "key": "background.visa_refused",
@@ -2326,6 +2354,7 @@
           },
           "legalLabel": "Activity history",
           "csvColumn": "activity_history",
+          "pdfField": "PersonalHistory",
           "source": "answer",
           "lookbackYears": 10,
           "detailLevel": "full"
@@ -2555,6 +2584,7 @@
           },
           "legalLabel": "Activity history",
           "csvColumn": "activity_history",
+          "pdfField": "PersonalHistory",
           "source": "answer",
           "lookbackYears": 3,
           "detailLevel": "summary"
@@ -2688,6 +2718,7 @@
           },
           "legalLabel": "Activity history",
           "csvColumn": "activity_history",
+          "pdfField": "PersonalHistory",
           "source": "answer",
           "lookbackYears": 10,
           "detailLevel": "full"
@@ -2853,6 +2884,32 @@
       ],
       "documents": [],
       "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-community-immigration-pilot.html"
+    },
+
+    {
+      "code": "IMM5669",
+      "program": "ee",
+      "title": "Schedule A, background declaration",
+      "edition": "2023-09",
+      "pdfKind": "xfa",
+      "questions": [
+        {
+          "key": "employment.history",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 2,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Personal history",
+          "csvColumn": "personal_history",
+          "pdfField": "PersonalHistory",
+          "source": "answer",
+          "lookbackYears": 10,
+          "detailLevel": "full"
+        }
+      ],
+      "documents": [],
+      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm5669.html"
     }
   ]
 }
