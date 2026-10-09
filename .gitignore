@@ -11,3 +11,15 @@ azurite/
 TestResults/
 *.db
 appsettings.*.local.json
+
+# added on import
+node_modules/
+publish/
+[Pp]ublish[Pp]rofiles/*.pubxml
+logs/
+*.log
+*.pfx
+*.pem
+*.key
+*.p12
+.env.*
