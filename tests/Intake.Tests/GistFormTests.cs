@@ -215,7 +215,7 @@ public class GistFormTests
         var visitor = CatalogueRules.Compose(Release(), "visitor", visitorAnswers, new HashSet<string>(), Day, false);
         var visitorHome = ApplicantBoard.Build(visitor.Questions, visitor.Documents, Array.Empty<StoredName>(), Array.Empty<ApplicantChange>());
         Assert.Equal("documents", visitorHome.Sections[0].Id);
-        Assert.Equal("Uploads come first. A passport or a resume can draft answers for you to check.", visitorHome.Line);
+        Assert.Equal("Uploads come first. A passport or a CV can be read into your answers. You choose on the upload.", visitorHome.Line);
         Assert.Contains(visitorHome.Sections, section => section.Id == "travel");
         Assert.DoesNotContain(visitorHome.Sections, section => section.Id == "representative");
         Assert.DoesNotContain(visitorHome.Sections, section => section.Id == "education" && section.Fields.Any(field => field.Key.StartsWith("study.")));

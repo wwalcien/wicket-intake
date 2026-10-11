@@ -1,9 +1,14 @@
+@using Intake.Domain.Products
+@using Intake.Domain.Tenancy
 @inject Intake.Data.TenantContext Firm
+@inject Intake.Application.Products.IEntitlementGate Products
 @{
     var branded = !string.IsNullOrEmpty(Firm.Slug);
-    var primary = Hex(Firm.PrimaryColor) ? Firm.PrimaryColor : "#1C1915";
-    var accent = Hex(Firm.AccentColor) ? Firm.AccentColor : "#8A5A44";
-    var name = branded ? Firm.Name : "Wicket";
+    var primary = Hex(Firm.PrimaryColor) ? Firm.PrimaryColor : "#171b22";
+    var accent = Hex(Firm.AccentColor) ? Firm.AccentColor : "#e0a01a";
+    var name = branded ? Firm.Name : WellKnownTenants.PlatformName;
+    var mark = branded ? Firm.Name : WellKnownTenants.PlatformMark;
+    var line = branded ? WellKnownTenants.PlatformName : WellKnownTenants.PlatformLine;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -11,23 +16,36 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#171b22" />
     <title>@ViewData["Title"] · @name</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" />
     @await RenderSectionAsync("Head", required: false)
     @if (branded)
     {
-        <style>:root { --brand: @primary; --accent: @accent; }</style>
+        <style>:root { --brand: @primary; --accent: @accent; --on-accent: #fffdf8; }</style>
     }
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="bar">
-        <a class="mark" href="@(branded ? $"/t/{Firm.Slug}" : "/")">
+    <header class="site-header">
+        <div class="header-inner">
+        <a class="logo" href="@(branded ? $"/t/{Firm.Slug}" : "/")">
             @if (branded && !string.IsNullOrEmpty(Firm.LogoPath))
             {
-                <img src="@Firm.LogoPath" alt="" width="36" height="36" />
+                <img src="@Firm.LogoPath" alt="" width="42" height="42" />
             }
-            <span>@name</span>
+            else
+            {
+                <partial name="_Mark" />
+            }
+            <span class="logo-type">
+                <span class="logo-name">@mark</span>
+                <span class="logo-sub">@line</span>
+            </span>
         </a>
         <nav class="nav" aria-label="Account">
             @if (branded && Firm.IsMember && Firm.Role == Intake.Rules.FirmRole.Applicant)
@@ -36,7 +54,11 @@
             }
             @if (branded && Firm.IsMember && Firm.Role is Intake.Rules.FirmRole.Professional or Intake.Rules.FirmRole.FirmAdmin or Intake.Rules.FirmRole.Assistant)
             {
-                <a href="/t/@Firm.Slug/work">Files</a>
+                <a href="/t/@Firm.Slug/desk">Desk</a>
+                @if (await Products.IsEnabledAsync(ProductId.Intake))
+                {
+                    <a href="/t/@Firm.Slug/work">Files</a>
+                }
             }
             @if (branded && Firm.IsMember && Firm.Role is Intake.Rules.FirmRole.Professional or Intake.Rules.FirmRole.FirmAdmin)
             {
@@ -51,9 +73,14 @@
             }
             else if (branded)
             {
-                <a href="/t/@Firm.Slug/login">Sign in</a>
+                <a class="button" href="/t/@Firm.Slug/login">Sign in</a>
+            }
+            else
+            {
+                <a class="button button-gold" href="/admin/login">Sign in</a>
             }
         </nav>
+        </div>
     </header>
     <main id="main" class="@ViewData["MainClass"]">
         @RenderBody()

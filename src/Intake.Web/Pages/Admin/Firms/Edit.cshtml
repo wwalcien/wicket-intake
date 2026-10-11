@@ -1,0 +1,42 @@
+@page "/admin/firms/{id:guid}"
+@model Intake.Web.Pages.Admin.Firms.EditModel
+@{
+    ViewData["Title"] = "Edit firm";
+    var firm = Model.Firm;
+}
+<h1>Edit firm</h1>
+@if (Model.Error is not null)
+{
+    <p class="errors" role="alert">@Model.Error</p>
+}
+@if (firm is null)
+{
+    <p class="card">That firm was not found.</p>
+}
+else
+{
+    <p class="lede">Data key <code>@firm.DataKey</code>. Local host <code>@firm.Host</code>.</p>
+    <form method="post" class="card">
+        <label for="name">Name</label>
+        <input id="name" name="name" value="@firm.Name" required />
+        <label for="slug">Slug</label>
+        <input id="slug" name="slug" value="@firm.Slug" required />
+        <label for="contactEmail">Contact email</label>
+        <input id="contactEmail" name="contactEmail" value="@firm.ContactEmail" />
+        <label for="contactPhone">Contact phone</label>
+        <input id="contactPhone" name="contactPhone" value="@firm.ContactPhone" />
+        <label for="primaryColor">Primary color</label>
+        <input id="primaryColor" name="primaryColor" type="color" value="@firm.PrimaryColor" />
+        <label for="accentColor">Accent color</label>
+        <input id="accentColor" name="accentColor" type="color" value="@firm.AccentColor" />
+        <div class="checks">
+            <label><input type="checkbox" name="intake" value="true" @(firm.Intake ? "checked" : null) /> Intake</label>
+            <label><input type="checkbox" name="forms" value="true" @(firm.Forms ? "checked" : null) /> Forms</label>
+            <label><input type="checkbox" name="crm" value="true" @(firm.Crm ? "checked" : null) /> CRM</label>
+            <label><input type="checkbox" name="suspended" value="true" @(firm.Status == "Suspended" ? "checked" : null) /> Suspended</label>
+        </div>
+        <button type="submit">Save</button>
+        <a class="button secondary" href="/admin/firms/@firm.Id/admin">Assign admin</a>
+        <a class="button secondary" href="/admin/firms">Back</a>
+    </form>
+}

@@ -1,0 +1,23 @@
+@page "/t/{slug}/code"
+@model Intake.Web.Pages.T.CodeModel
+@{
+    ViewData["Title"] = "Email code";
+}
+<h1>Email code</h1>
+<p class="lede">We emailed a six-digit code. Enter it to finish signing in.</p>
+@if (Model.Error is not null)
+{
+    <div class="errors" role="alert">@Model.Error</div>
+}
+@if (Model.DemoCode is not null)
+{
+    <p class="banner">Development code <strong>@Model.DemoCode</strong>. It was also emailed.</p>
+}
+<form method="post" class="card">
+    <label for="code">Code</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required />
+    <p class="row"><button type="submit">Sign in</button></p>
+</form>
+<form method="post" asp-page-handler="Resend">
+    <p class="row"><button class="secondary" type="submit">Email a new code</button></p>
+</form>

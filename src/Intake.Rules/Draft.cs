@@ -13,6 +13,13 @@ public static class DraftRules
     public const string High = "high";
     public const string Low = "low";
     public const string BlankFile = "Nothing on this file could be read. Fields were left blank.";
+    public const string MissingVisionKey = "This scan could not be read because the vision key is not set. Fields were left blank.";
+    public const string UnreadableScan = "This scan could not be read. Fields were left blank.";
+
+    public static string NoScanPhoto(string documentKey) =>
+        documentKey == ResumeDocument
+            ? "This scan has no photo the reader can send. Upload a JPEG or PNG of the CV. Fields were left blank."
+            : "This scan has no photo the reader can send. Upload a JPEG or PNG of the passport. Fields were left blank.";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -79,6 +86,37 @@ public static class DraftRules
         IReadOnlyList<Proposal> Blocked,
         IReadOnlyList<Proposal> Skipped);
 
+    public sealed record PassportSight(
+        [property: JsonPropertyName("family_name")] string? FamilyName,
+        [property: JsonPropertyName("given_names")] string? GivenNames,
+        [property: JsonPropertyName("date_of_birth")] string? DateOfBirth,
+        [property: JsonPropertyName("passport_number")] string? PassportNumber,
+        [property: JsonPropertyName("issue_date")] string? IssueDate,
+        [property: JsonPropertyName("expiry_date")] string? ExpiryDate,
+        [property: JsonPropertyName("nationality")] string? Nationality,
+        [property: JsonPropertyName("issuing_country")] string? IssuingCountry);
+
+    public sealed record HistorySight(
+        [property: JsonPropertyName("type")] string? Type,
+        [property: JsonPropertyName("from")] string? From,
+        [property: JsonPropertyName("to")] string? To,
+        [property: JsonPropertyName("city")] string? City,
+        [property: JsonPropertyName("country")] string? Country,
+        [property: JsonPropertyName("employer")] string? Employer,
+        [property: JsonPropertyName("job_title")] string? JobTitle,
+        [property: JsonPropertyName("institution")] string? Institution,
+        [property: JsonPropertyName("program")] string? Program,
+        [property: JsonPropertyName("credential")] string? Credential,
+        [property: JsonPropertyName("study_load")] string? StudyLoad,
+        [property: JsonPropertyName("hours_per_week")] int? HoursPerWeek,
+        [property: JsonPropertyName("paid")] string? Paid,
+        [property: JsonPropertyName("teer")] string? Teer,
+        [property: JsonPropertyName("note")] string? Note);
+
+    public sealed record ResumeSight(
+        [property: JsonPropertyName("entries")] IReadOnlyList<HistorySight>? Entries,
+        [property: JsonPropertyName("highest_credential")] string? HighestCredential);
+
     public static bool Reads(string? key) =>
         key is PassportDocument or ResumeDocument;
 
@@ -103,7 +141,7 @@ public static class DraftRules
 
     public static Batch Read(string documentKey, string documentName, string? text)
     {
-        var name = string.IsNullOrWhiteSpace(documentName) ? documentKey : documentName.Trim();
+        var name = Shown(documentKey, documentName);
         if (string.IsNullOrWhiteSpace(text))
             return new Batch(documentKey, name, Array.Empty<Proposal>(), BlankFile);
         var notes = new List<string>();
@@ -113,9 +151,150 @@ public static class DraftRules
             ResumeDocument => Resume(documentKey, name, text, notes),
             _ => new List<Proposal>()
         };
-        if (proposals.Count == 0 && notes.Count == 0)
-            notes.Add(BlankFile);
-        return new Batch(documentKey, name, proposals, notes.Count == 0 ? null : string.Join(" ", notes.Distinct(StringComparer.Ordinal)));
+        return Finish(documentKey, name, proposals, notes);
+    }
+
+    public static Batch SeePassport(string documentName, PassportSight sight)
+    {
+        var name = Shown(PassportDocument, documentName);
+        var notes = new List<string>();
+        var proposals = new List<Proposal>();
+        AddName(proposals, PassportDocument, name, "person.family_name", "Family name", sight.FamilyName, null, notes);
+        AddName(proposals, PassportDocument, name, "person.given_names", "Given names", sight.GivenNames, null, notes);
+        AddDate(proposals, PassportDocument, name, "person.date_of_birth", "Date of birth", sight.DateOfBirth, null, notes);
+        AddPassportNumber(proposals, PassportDocument, name, sight.PassportNumber, null, notes);
+        AddDate(proposals, PassportDocument, name, "passport.issue_date", "Issue date", sight.IssueDate, null, notes);
+        AddDate(proposals, PassportDocument, name, "passport.expiry_date", "Expiry date", sight.ExpiryDate, null, notes);
+        AddCountry(proposals, PassportDocument, name, "person.citizenship", "Citizenship", sight.Nationality, null, false, notes, true);
+        if (!string.IsNullOrWhiteSpace(sight.IssuingCountry))
+            AddCountry(proposals, PassportDocument, name, "passport.issuing_country", "Issuing country", sight.IssuingCountry, null, false, notes, true);
+        else if (!string.IsNullOrWhiteSpace(sight.Nationality))
+            AddCountry(proposals, PassportDocument, name, "passport.issuing_country", "Issuing country", sight.Nationality, null, true, notes, true);
+        return Finish(PassportDocument, name, proposals, notes);
+    }
+
+    public static Batch SeeResume(string documentName, ResumeSight sight)
+    {
+        var name = Shown(ResumeDocument, documentName);
+        var notes = new List<string>();
+        var entries = new List<HistoryRules.Entry>();
+        var omittedSkill = false;
+        var skippedWork = false;
+        var skippedStudy = false;
+        foreach (var item in sight.Entries ?? Array.Empty<HistorySight>())
+        {
+            var type = (item.Type ?? "").Trim().ToLowerInvariant();
+            if (!Month(item.From ?? "", out var from) || !Month(item.To ?? "", out var to) || !PlainCountry(item.Country ?? "", out var country))
+            {
+                NoteSkip(type, notes, ref skippedStudy, ref skippedWork);
+                continue;
+            }
+
+            var city = TitlePlace(item.City ?? "");
+            if (city.Length == 0)
+            {
+                NoteSkip(type, notes, ref skippedStudy, ref skippedWork);
+                continue;
+            }
+
+            var id = type + "-" + (entries.Count(entry => entry.Type == type) + 1).ToString(CultureInfo.InvariantCulture);
+            HistoryRules.Entry entry;
+            if (type == "work")
+            {
+                var teer = TeerOf(item.Teer);
+                entry = new HistoryRules.Entry(
+                    id,
+                    "work",
+                    from,
+                    to,
+                    city,
+                    country,
+                    Employer: TitlePlace(item.Employer ?? ""),
+                    JobTitle: TitlePlace(item.JobTitle ?? ""),
+                    HoursPerWeek: item.HoursPerWeek,
+                    Paid: (item.Paid ?? "").Trim().ToLowerInvariant(),
+                    Teer: teer);
+            }
+            else if (type == "study")
+            {
+                entry = new HistoryRules.Entry(
+                    id,
+                    "study",
+                    from,
+                    to,
+                    city,
+                    country,
+                    Institution: TitlePlace(item.Institution ?? ""),
+                    Program: TitlePlace(item.Program ?? ""),
+                    Credential: (item.Credential ?? "").Trim().ToLowerInvariant(),
+                    StudyLoad: StudyLoad(item.StudyLoad ?? ""));
+            }
+            else
+            {
+                entry = new HistoryRules.Entry(
+                    id,
+                    type,
+                    from,
+                    to,
+                    city,
+                    country,
+                    Note: string.IsNullOrWhiteSpace(item.Note) ? null : item.Note.Trim());
+            }
+
+            if (!HistoryRules.CanStore(entry))
+            {
+                NoteSkip(type, notes, ref skippedStudy, ref skippedWork);
+                continue;
+            }
+
+            if (type == "work" && entry.Teer is null)
+                omittedSkill = true;
+            entries.Add(entry);
+        }
+
+        if (skippedStudy)
+            notes.Add("An education line could not be read, so it was left blank.");
+        if (skippedWork)
+            notes.Add("A work line was missing dates or hours, so it was left blank.");
+
+        var proposals = new List<Proposal>();
+        if (entries.Count > 0)
+        {
+            var history = HistoryRules.Write(new HistoryRules.Document(HistoryRules.SchemaVersion, null, entries));
+            var notice = omittedSkill
+                ? "NOC and TEER were not on the resume, so they were left blank."
+                : null;
+            proposals.Add(new Proposal(
+                HistoryRules.Key,
+                "Personal history",
+                history,
+                HistoryRules.Plain(history),
+                ResumeDocument,
+                name,
+                null,
+                null,
+                High,
+                notice));
+        }
+
+        var stated = (sight.HighestCredential ?? "").Trim().ToLowerInvariant();
+        var level = HistoryRules.CredentialRank(stated) >= 0 ? stated : HistoryRules.HighestCredential(entries);
+        if (level is not null)
+        {
+            proposals.Add(new Proposal(
+                "education.level",
+                "Education level",
+                level,
+                level,
+                ResumeDocument,
+                name,
+                null,
+                null,
+                High,
+                null));
+        }
+
+        return Finish(ResumeDocument, name, proposals, notes);
     }
 
     public static Batch ForCase(Batch batch, IReadOnlySet<string> questionKeys)
@@ -463,12 +642,20 @@ public static class DraftRules
         proposals.Add(Item(documentKey, documentName, "passport.number", "Passport number", value, value, line, High, null));
     }
 
-    private static void AddCountry(List<Proposal> proposals, string documentKey, string documentName, string key, string label, string? raw, string? line, bool inferred, List<string> notes)
+    private static void AddCountry(List<Proposal> proposals, string documentKey, string documentName, string key, string label, string? raw, string? line, bool inferred, List<string> notes, bool allowPlain = false)
     {
         if (string.IsNullOrWhiteSpace(raw))
             return;
         if (!Place(raw, out var name, out var named))
         {
+            if (allowPlain && PlainCountry(raw, out name))
+            {
+                var plainConfidence = inferred ? Low : High;
+                var plainNotice = inferred ? "Taken from the nationality line. Check the issuing country before you accept." : null;
+                proposals.Add(Item(documentKey, documentName, key, label, name, name, line, plainConfidence, plainNotice));
+                return;
+            }
+
             notes.Add(label + " could not be matched to a country, so it was left blank.");
             return;
         }
@@ -519,10 +706,24 @@ public static class DraftRules
         return false;
     }
 
+    private static bool PlainCountry(string raw, out string name)
+    {
+        var cleaned = string.Join(' ', raw.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (cleaned.Length < 2 || cleaned.Length > 56 || cleaned.Any(c => !char.IsLetter(c) && c is not (' ' or '-' or '\'')))
+        {
+            name = "";
+            return false;
+        }
+
+        name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(cleaned.ToLowerInvariant());
+        return true;
+    }
+
     private static bool Date(string raw, out string iso)
     {
+        var text = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(raw.Trim().ToLowerInvariant());
         var formats = new[] { "d MMM yyyy", "dd MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy", "MMM d yyyy", "MMMM d yyyy" };
-        if (DateTime.TryParseExact(raw.Trim(), formats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var parsed))
+        if (DateTime.TryParseExact(text, formats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var parsed))
         {
             iso = parsed.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             return true;
@@ -577,6 +778,32 @@ public static class DraftRules
 
     private static List<string> Split(string text) =>
         text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
+
+    private static string Shown(string documentKey, string documentName) =>
+        string.IsNullOrWhiteSpace(documentName) ? documentKey : documentName.Trim();
+
+    private static Batch Finish(string documentKey, string name, List<Proposal> proposals, List<string> notes)
+    {
+        if (proposals.Count == 0 && notes.Count == 0)
+            notes.Add(BlankFile);
+        return new Batch(documentKey, name, proposals, notes.Count == 0 ? null : string.Join(" ", notes.Distinct(StringComparer.Ordinal)));
+    }
+
+    private static void NoteSkip(string type, List<string> notes, ref bool skippedStudy, ref bool skippedWork)
+    {
+        if (type == "study")
+            skippedStudy = true;
+        else if (type == "work")
+            skippedWork = true;
+        else
+            notes.Add("A history line could not be read, so it was left blank.");
+    }
+
+    private static string? TeerOf(string? raw)
+    {
+        var token = (raw ?? "").Trim();
+        return token is "0" or "1" or "2" or "3" or "4" or "5" ? token : null;
+    }
 
     private static string? FirstUseful(IReadOnlyList<string> lines) =>
         lines.FirstOrDefault(line => !line.Equals("RESUME", StringComparison.OrdinalIgnoreCase) && !line.Equals("PASSPORT", StringComparison.OrdinalIgnoreCase));

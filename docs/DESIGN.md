@@ -206,31 +206,17 @@ The glow, the aurora, the ring draw, and the typed reveal are presentation. `pre
 
 ## Official forms and the fill path
 
-`FormRules.Progress` is the forms panel. Each row has the code, title, edition, PDF kind, filled count, total, and the missing prompts. `pdfField` on each placement is the later mapping into the official file.
+`FormRules.Progress` is the forms panel. Each row has the code, title, edition, PDF kind, filled count, total, and the missing prompts. `pdfField` on each placement is the catalogue label. `Imm5476` maps the stored answers onto the real AcroForm paths of the November 2025 file.
 
-The official PDFs were downloaded from canada.ca and were not committed. Measured with pypdf on 4 October 2026.
+That file is checked in at `forms/ca/imm5476e.pdf`. It is a static XFA form that also has an AcroForm. Acrobat Reader shows a text value when three things are true: the AcroForm `/V` is set (and `/RV` for a rich-text family name), the widget has a normal appearance, and the matching XFA datasets node is set. The file is then rewritten without the Reader security wrapper. `tools/fill_imm5476.py` does that with pikepdf. It does not set NeedAppearances, because that rebuilds the radio buttons and drops their marks. Text widgets ship without an appearance, so the script draws the value in Courier New. It does not draw the 2D barcode and it does not submit the form.
 
-| File | Result |
-| --- | --- |
-| IMM 5257, path `01-09-2023` | XFA. pypdf exposed 2 AcroForm names, the shell, not the data fields. |
-| IMM 5645, path `01-01-2021` | XFA. 173 names in the XFA tree. |
-| IMM 5476, path `01-11-2021` | XFA. Name fields are XHTML in the dataset, not plain text. The public page also announces a November 2025 edition. This probe used the 2021 file the URL returned. |
-| IMM 5707, path `01-01-2023` | XFA. One wrapper page. |
+Generate filled forms downloads `form-pack.zip` at the moment it is clicked. When Python and pikepdf are available, the zip includes `IMM5476.pdf`. The form pack page does the same fill when the professional clicks View PDF. The click saves the answers on that page, then opens the new PDF in the browser (`Content-Disposition: inline`). Staff can save those answers while the file is in draft, changes have been requested, or it is ready for you. A filled PDF is not stored. The next click fills again from the answers and the firm representative record at that moment. Every form in the zip still contributes a JSON field plan and a plain data sheet. The other forms on the pack page open that data sheet in the browser. The plan is the ordered list of visible placements, with the question, the legal label, `pdfField`, the stored value or null, and the source (`answer` or `representative`). Hidden placements, such as a spouse when the applicant is single, are absent. `fillMode` stays `desktop-agent` for an XFA form, including IMM 5476. If the filler cannot run, the read-me says the official form could not be filled on this computer and the field plan is included. The pack page does not offer CSV or JSON.
 
-IMM 1294's binary URL was not retrieved in this run. Its catalogue kind is `unverified`. The instruction page tells the reader to open the file in Acrobat Reader, which is the same pattern as the XFA forms above.
+IMM 5257, IMM 5645, IMM 5707, and IMM 1294 are not filled. Their rows in the zip are the field plan and the data sheet. The data sheet says it is not the official IMM PDF.
 
-iText's XFA add-on is a paid product. The open libraries that set AcroForm values do not update the XFA dataset Acrobat draws, and they do not produce the 2D barcode. This machine has no Acrobat Reader, so a hand-edited dataset was not treated as a filled form. The app does not write into the official PDF.
+The professional opens `IMM5476.pdf` in Acrobat Reader, reviews every field, validates the barcode, and signs. There is no IRCC send action in this app.
 
-Generate field plans downloads a zip. Each required form contributes a JSON field plan and a plain data sheet. The plan is the ordered list of visible placements, with the question, the legal label, `pdfField`, the stored value or null, and the source (`answer` or `representative`). Hidden placements, such as a spouse when the applicant is single, are absent. `fillMode` is `desktop-agent` unless the catalogue says `acroform`.
-
-Two ways to use that plan, neither of which submits anything.
-
-- Desktop agent. A small Windows helper, not built in this repo, runs on the professional's computer. It opens the official PDF in Acrobat Reader and types each step. Acrobat generates the barcode when the professional validates. The professional reviews and signs.
-- Field by field. The same JSON is the checklist a person can follow, or the script the agent follows. The data sheet is the paper copy of that list.
-
-The agent never submits. There is no IRCC send action in this app.
-
-The zip contains applicant answers. The server writes an access event `field-plan` and then the bytes go to the professional's browser. They stay on that machine. The server does not post the plan to Azure OpenAI or any other model. A desktop agent that calls a cloud model would break that rule, so the helper has to run its model locally or not at all. Do not paste the plan into a chat tool.
+The zip contains applicant answers. The server writes an access event `field-plan` and then the bytes go to the professional's browser. They stay on that machine. The server does not post the plan or the PDF to a model. Do not paste the pack into a chat tool.
 
 ## Security and privacy
 
@@ -272,7 +258,7 @@ The web app's SQL setting is `Authentication=Active Directory Default`. No SQL p
 ## Roadmap
 
 1. MVP, this repo. Two Canadian programs, shared questions, conditions, documents, branding, invite, review suggestions, change requests, JSON and CSV export.
-2. Desktop fill helper. The field plan is the contract. The helper opens Acrobat on the professional's machine, types the plan, and stops before validate and sign. A licensee still has to check every `pdfField` before that helper is trusted.
+2. The other official forms. IMM 5476 is filled in the pack. IMM 5257, IMM 5645, IMM 5707, and IMM 1294 are still a field plan. A later writer can follow the same AcroForm-plus-datasets path after each file is checked in Acrobat. The barcode is still validated by the professional. The app does not submit.
 3. Australia. Add a Home Affairs release under jurisdiction `AU`, watch those URLs, and deploy the same template to Australia East. No new tables.
 4. Billing. Read `SubscriptionStatus`. Add a plan and an invoice when Web is ready to charge. The column is already the gate.
 

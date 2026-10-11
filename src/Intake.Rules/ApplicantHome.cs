@@ -56,7 +56,7 @@ public static class ApplicantBoard
         ("passport", "Passport and identity", new[] { "Passport" }),
         ("travel", "Travel and purpose", new[] { "Details of the visit" }),
         ("family", "Family", new[] { "Family information", "Parents", "Children", "Siblings" }),
-        ("education", "Education and work", new[] { "Intended study", "Employment" }),
+        ("education", "Education and work", new[] { "Intended study", "Education", "Employment" }),
         ("finances", "Finances", new[] { "Finances", "Funds" }),
         ("pathway", "Pathway", new[] { "Pathway" }),
         ("representative", "Representative and consent", new[] { "Appointment", "Representative" })
@@ -147,8 +147,8 @@ public static class ApplicantBoard
                 ? "The firm asked for a change. Next up: " + next.Title + "."
                 : next.Id == "documents"
                     ? draftsWaiting
-                        ? "A draft is ready. Review it before anything is saved."
-                        : "Uploads come first. A passport or a resume can draft answers for you to check."
+                        ? "Some lines from your upload are not in the form yet. Add the ones you want."
+                        : "Uploads come first. A passport or a CV can be read into your answers. You choose on the upload."
                     : "You're " + whole + "% there. Next up: " + next.Title + ".";
         return new ApplicantHome(whole, done, total, next?.Title, line, sections);
     }

@@ -327,6 +327,8 @@ public static class HistoryRules
         return TypeLabel(entry.Type) + ", " + When(entry) + (string.IsNullOrWhiteSpace(where) ? "" : ", " + where) + tail;
     }
 
+    public static bool CanStore(Entry entry) => IsValid(entry);
+
     private static bool IsValid(Entry entry)
     {
         if (!Types.Contains(entry.Type))

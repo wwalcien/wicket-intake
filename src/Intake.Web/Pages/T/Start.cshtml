@@ -9,20 +9,43 @@
 {
     <div class="errors" role="alert">@Model.Error</div>
 }
-<form method="post" class="card">
-    <fieldset>
-        <legend>Application type</legend>
-        <div class="choices">
-            <label><input type="radio" name="program" value="visitor" checked /> Visitor visa</label>
-            <label><input type="radio" name="program" value="study" /> Study permit</label>
-        </div>
-    </fieldset>
-    <label for="name">Your name</label>
-    <input id="name" name="displayName" autocomplete="name" required />
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" autocomplete="username" required />
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="new-password" required />
-    <label><input type="checkbox" name="consent" value="true" /> I agree that this firm may store my answers and documents in @Model.Region to prepare an immigration file. This is not legal advice.</label>
-    <p class="row"><button type="submit">Create the file</button></p>
-</form>
+@if (Model.NeedsCode)
+{
+    <p class="lede">Enter the six-digit code emailed to @Model.Email.</p>
+    @if (Model.DemoCode is not null)
+    {
+        <p class="banner">Development code @Model.DemoCode. It was also emailed.</p>
+    }
+    <form method="post" asp-page-handler="Confirm" class="card">
+        <input type="hidden" name="token" value="@Model.Token" />
+        <label for="code">Email code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required />
+        <p class="row"><button type="submit">Confirm and open the file</button></p>
+    </form>
+    <form method="post" asp-page-handler="Resend">
+        <input type="hidden" name="token" value="@Model.Token" />
+        <input type="hidden" name="email" value="@Model.Email" />
+        <p class="row"><button class="secondary" type="submit">Email a new code</button></p>
+    </form>
+}
+else
+{
+    <form method="post" class="card">
+        <fieldset>
+            <legend>Application type</legend>
+            <div class="choices">
+                <label><input type="radio" name="program" value="visitor" checked /> Visitor visa</label>
+                <label><input type="radio" name="program" value="study" /> Study permit</label>
+            </div>
+        </fieldset>
+        <label for="name">Your name</label>
+        <input id="name" name="displayName" autocomplete="name" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required />
+        <p class="meta">At least 10 characters, with a capital letter and a digit.</p>
+        <label><input type="checkbox" name="consent" value="true" /> I agree that this firm may store my answers and documents in @Model.Region to prepare an immigration file. This is not legal advice.</label>
+        <p class="row"><button type="submit">Email me the code</button></p>
+    </form>
+}

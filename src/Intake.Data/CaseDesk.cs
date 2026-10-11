@@ -1,5 +1,8 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using Intake.Application.Products;
+using Intake.Domain.Products;
 using Intake.Rules;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -53,9 +56,18 @@ public sealed record CaseFile(
     PathwayReport? Pathways = null,
     IReadOnlyDictionary<string, string>? Origins = null,
     IReadOnlyList<DraftRules.Batch>? Drafts = null,
-    IReadOnlyDictionary<string, DraftRules.AnswerState>? AnswerStates = null);
+    IReadOnlyDictionary<string, DraftRules.AnswerState>? AnswerStates = null,
+    string? CarryNote = null);
 
 public sealed record ReviewOutcome(bool Ran, string Message, IReadOnlyList<Suggestion> Suggestions);
+
+public sealed record PackField(string Key, string Label, string? Value, string? PdfField);
+
+public sealed record PackForm(string Code, string Title, IReadOnlyList<PackField> Fields);
+
+public sealed record PackView(Guid Id, string ClientName, string Program, string Phase, bool CanEdit, IReadOnlyList<PackForm> Forms, string? CarryNote = null);
+
+public sealed record FormPdf(string Code, byte[]? Bytes, string? Reason, bool Official);
 
 public sealed class CaseDesk
 {
@@ -65,14 +77,18 @@ public sealed class CaseDesk
     private readonly UserManager<AppUser> _users;
     private readonly IBlobStore _blobs;
     private readonly ICaseReviewer _reviewer;
+    private readonly IEntitlementGate _gate;
+    private readonly IDocumentVision _vision;
 
-    public CaseDesk(AppDbContext db, TenantContext tenant, UserManager<AppUser> users, IBlobStore blobs, ICaseReviewer reviewer)
+    public CaseDesk(AppDbContext db, TenantContext tenant, UserManager<AppUser> users, IBlobStore blobs, ICaseReviewer reviewer, IEntitlementGate gate, IDocumentVision vision)
     {
         _db = db;
         _tenant = tenant;
         _users = users;
         _blobs = blobs;
         _reviewer = reviewer;
+        _gate = gate;
+        _vision = vision;
     }
 
     public async Task<IReadOnlyList<CaseCard>> ListFirmAsync(CancellationToken ct = default)
@@ -103,6 +119,22 @@ public sealed class CaseDesk
         var row = await EditableCase(caseId, ct);
         if (row is null)
             return new[] { "This file cannot be edited." };
+        if (Suspended())
+            return new[] { "This firm is suspended. New answers are paused. Export is still available." };
+        await WriteAnswers(row, posted, ct);
+        row.UpdatedAt = DateTimeOffset.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Array.Empty<string>();
+    }
+
+    public async Task<IReadOnlyList<string>> SavePackAsync(Guid caseId, IReadOnlyDictionary<string, string> posted, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        var row = await FindCase(caseId, ct);
+        if (row is null || row.ErasedAt is not null)
+            return new[] { "This file cannot be edited." };
+        if (row.Phase is not (CasePhase.Draft or CasePhase.ChangesRequested or CasePhase.Submitted))
+            return new[] { "Answers on a form pack can be saved while the file is with the applicant, waiting on them, or ready for you." };
         if (Suspended())
             return new[] { "This firm is suspended. New answers are paused. Export is still available." };
         await WriteAnswers(row, posted, ct);
@@ -407,12 +439,42 @@ public sealed class CaseDesk
         await LogAsync(caseId, "accept:" + documentKey, ct);
         await _db.SaveChangesAsync(ct);
         if (written == 0 && decision.Blocked.Count > 0)
-            return "Those answers are already confirmed. Tick Replace to change them. Nothing else was saved.";
+            return "Those answers are already confirmed. Tick Replace to change them. Nothing else was read in.";
         if (written == 0)
-            return "Nothing was saved. Low confidence lines stay blank unless you select them.";
+            return "Nothing was read into the form. Low confidence lines stay blank unless you select them.";
         return decision.Blocked.Count > 0
-            ? "Saved " + written + " from the document. Confirmed answers were left as they were. This is a draft you accepted, not a verified record."
-            : "Saved " + written + " from the document. This is a draft you accepted, not a verified record.";
+            ? "Read " + written + " answers into the form. Confirmed answers were left as they were. Check the fields and change anything that is wrong."
+            : "Read " + written + " answers into the form. Check them and change anything that is wrong.";
+    }
+
+    public async Task<string> ReadIntoFieldsAsync(Guid caseId, string documentKey, CancellationToken ct = default)
+    {
+        var draft = await _db.Drafts.FirstOrDefaultAsync(item => item.CaseId == caseId && item.DocumentKey == documentKey && item.Status == "open", ct);
+        if (draft is null)
+            return "That file was saved. Nothing on it could be read into the form.";
+        var batch = DraftRules.Unpack(draft.Json);
+        if (batch is null || batch.Proposals.Count == 0)
+            return string.IsNullOrWhiteSpace(batch?.Failure) ? DraftRules.BlankFile : batch.Failure;
+        return await AcceptDraftAsync(caseId, documentKey, true, null, null, ct);
+    }
+
+    public async Task<string> RereadAsync(Guid caseId, string documentKey, CancellationToken ct = default)
+    {
+        if (Suspended())
+            return "This firm is suspended. New answers are paused. Export is still available.";
+        var row = await EditableCase(caseId, ct);
+        if (row is null)
+            return "This file cannot take answers right now.";
+        if (!DraftRules.Reads(documentKey))
+            return "That document does not draft answers.";
+        var doc = await _db.Documents.FirstOrDefaultAsync(item => item.CaseId == caseId && item.RequirementKey == documentKey, ct);
+        if (doc is null)
+            return "Upload that document before reading it into the form.";
+        var bytes = await _blobs.ReadAsync(doc.BlobName, ct);
+        if (bytes is null || bytes.Length == 0)
+            return "That file could not be read. Fields were left blank.";
+        await StoreDraftAsync(row, documentKey, doc.DisplayName, bytes, ct);
+        return await ReadIntoFieldsAsync(caseId, documentKey, ct);
     }
 
     public async Task<string> DiscardDraftAsync(Guid caseId, string documentKey, CancellationToken ct = default)
@@ -574,6 +636,36 @@ public sealed class CaseDesk
             return "That file was not found.";
         if (row.Phase is not (CasePhase.Accepted or CasePhase.Withdrawn))
             return "Erase a file after it is accepted or withdrawn.";
+        await PurgeCaseContentsAsync(caseId, ct);
+        row.ApplicantName = "Erased";
+        row.ApplicantEmail = "";
+        row.ErasedAt = DateTimeOffset.UtcNow;
+        row.UpdatedAt = row.ErasedAt.Value;
+        await LogAsync(caseId, "erase", ct);
+        await _db.SaveChangesAsync(ct);
+        return null;
+    }
+
+    public async Task<string?> ArchiveAsync(Guid clientId, Guid caseId, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin);
+        var row = await FindCase(caseId, ct);
+        if (row is null || row.ErasedAt is not null)
+            return "That file was not found.";
+        if (row.ClientId != clientId)
+            return "That file is not on this client.";
+        await PurgeCaseContentsAsync(caseId, ct);
+        row.ApplicantName = "Archived";
+        row.ApplicantEmail = "";
+        row.ErasedAt = DateTimeOffset.UtcNow;
+        row.UpdatedAt = row.ErasedAt.Value;
+        await LogAsync(caseId, "archive", ct);
+        await _db.SaveChangesAsync(ct);
+        return null;
+    }
+
+    private async Task PurgeCaseContentsAsync(Guid caseId, CancellationToken ct)
+    {
         var docs = await _db.Documents.Where(doc => doc.CaseId == caseId).ToListAsync(ct);
         var versions = await _db.DocumentVersions.Where(item => item.CaseId == caseId).ToListAsync(ct);
         var removed = new HashSet<string>(StringComparer.Ordinal);
@@ -589,17 +681,11 @@ public sealed class CaseDesk
         }
         _db.DocumentVersions.RemoveRange(versions);
         _db.Documents.RemoveRange(docs);
+        _db.Drafts.RemoveRange(await _db.Drafts.Where(item => item.CaseId == caseId).ToListAsync(ct));
         _db.Answers.RemoveRange(await _db.Answers.Where(a => a.CaseId == caseId).ToListAsync(ct));
         _db.Messages.RemoveRange(await _db.Messages.Where(m => m.CaseId == caseId).ToListAsync(ct));
         _db.ChangeRequests.RemoveRange(await _db.ChangeRequests.Where(c => c.CaseId == caseId).ToListAsync(ct));
         _db.AiRuns.RemoveRange(await _db.AiRuns.Where(a => a.CaseId == caseId).ToListAsync(ct));
-        row.ApplicantName = "Erased";
-        row.ApplicantEmail = "";
-        row.ErasedAt = DateTimeOffset.UtcNow;
-        row.UpdatedAt = row.ErasedAt.Value;
-        await LogAsync(caseId, "erase", ct);
-        await _db.SaveChangesAsync(ct);
-        return null;
     }
 
     public Task<(string? Error, string? Token)> InviteAsync(string email, string program, string familyForm, CancellationToken ct = default)
@@ -608,11 +694,16 @@ public sealed class CaseDesk
         return InviteAsync(email, new[] { code }, familyForm, true, ct);
     }
 
-    public async Task<(string? Error, string? Token)> InviteAsync(string email, IReadOnlyList<string> codes, string familyForm, bool acknowledgeWarnings, CancellationToken ct = default)
+    public Task<(string? Error, string? Token)> InviteAsync(string email, IReadOnlyList<string> codes, string familyForm, bool acknowledgeWarnings, CancellationToken ct = default)
+        => InviteAsync(email, codes, familyForm, acknowledgeWarnings, null, ct);
+
+    public async Task<(string? Error, string? Token)> InviteAsync(string email, IReadOnlyList<string> codes, string familyForm, bool acknowledgeWarnings, Guid? clientId, CancellationToken ct = default)
     {
         Require(FirmRole.Professional, FirmRole.FirmAdmin);
         if (Suspended())
             return ("This firm is suspended.", null);
+        if (!await _gate.IsEnabledAsync(ProductId.Intake, ct))
+            return (EntitlementService.Missing(ProductId.Intake), null);
         var chosen = (codes ?? Array.Empty<string>()).Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.Ordinal).ToArray();
         if (chosen.Length == 0)
             return ("Tick at least one application.", null);
@@ -628,23 +719,63 @@ public sealed class CaseDesk
         var form = FamilyForms.NormalizeOrNull(familyForm);
         if (form is null)
             return ("Choose IMM 5645 or IMM 5707 for the family information form.", null);
-        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+        Guid? linked = clientId;
+        if (linked is Guid requested)
+        {
+            var client = await _db.Clients.FirstOrDefaultAsync(item => item.Id == requested, ct);
+            if (client is null)
+                return ("That client was not found.", null);
+            if (string.IsNullOrWhiteSpace(client.Email) || !client.Email.Contains('@'))
+                return ("Add an email on the client before sending an invite.", null);
+            email = client.Email.Trim();
+        }
+        else if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+        {
             return ("Enter an email address.", null);
+        }
+        else
+        {
+            email = email.Trim();
+            linked = await AttachClientAsync(email, ct);
+        }
+
         var apps = chosen.Select(code => new CaseApp(code, ApplicationRules.Active, DateTimeOffset.UtcNow)).ToArray();
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
         _db.Invites.Add(new InviteRecord
         {
             Id = Guid.NewGuid(),
-            Email = email.Trim(),
+            Email = email,
             Token = token,
             Program = ApplicationRules.PrimaryProgram(apps, chosen[0]),
             FamilyForm = form,
             CaseMode = ApplicationRules.ModeOf(apps),
             ApplicationsJson = ApplicationRules.Write(apps),
+            ClientId = linked,
             ExpiresAt = DateTimeOffset.UtcNow.AddDays(14)
         });
         await _db.SaveChangesAsync(ct);
         return (null, token);
+    }
+
+    public async Task<bool> HasConfirmedAccountAsync(string email, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return false;
+        var user = await _users.FindByEmailAsync(email.Trim());
+        return user is not null && user.EmailConfirmed;
+    }
+
+    public async Task<bool> HasOpenInviteAsync(string email, CancellationToken ct = default)
+    {
+        if (!_tenant.TenantId.HasValue || string.IsNullOrWhiteSpace(email))
+            return false;
+        var lowered = email.Trim().ToLowerInvariant();
+        var now = DateTimeOffset.UtcNow;
+        return await _db.Invites.AnyAsync(item =>
+            item.TenantId == _tenant.TenantId.Value
+            && item.AcceptedAt == null
+            && item.ExpiresAt > now
+            && item.Email.ToLower() == lowered, ct);
     }
 
     public async Task<InvitePreview> PreviewInviteAsync(IReadOnlyList<string> codes, string familyForm, CancellationToken ct = default)
@@ -669,10 +800,159 @@ public sealed class CaseDesk
         if (created.Error is not null)
             return (created.Error, null, null);
         _tenant.BindForQuery(_tenant.TenantId.Value, true, FirmRole.Applicant, created.UserId);
-        var caseId = await OpenCaseAsync(created.UserId!.Value, invite.Email, displayName, invite.Program, invite.FamilyForm, invite.CaseMode, invite.ApplicationsJson, ct);
+        var caseId = await OpenCaseAsync(created.UserId!.Value, invite.Email, displayName, invite.Program, invite.FamilyForm, invite.CaseMode, invite.ApplicationsJson, invite.ClientId, ct);
+        if (invite.ClientId is Guid linked)
+            await LinkClientAsync(linked, created.UserId!.Value, displayName, ct);
         invite.AcceptedAt = DateTimeOffset.UtcNow;
         await _db.SaveChangesAsync(ct);
         return (null, caseId, created.UserId);
+    }
+
+    public async Task<(string? Error, string? Code)> BeginJoinAsync(string token, string password, bool consent, string? displayName = null, CancellationToken ct = default)
+    {
+        if (!_tenant.TenantId.HasValue)
+            return ("Open the link from the firm.", null);
+        if (!consent)
+            return ("Consent is required before a file can be started.", null);
+        var invite = await OpenInviteAsync(token, ct);
+        if (invite is null)
+            return ("This invite is no longer valid.", null);
+        AllowFirmWrite();
+        var name = string.IsNullOrWhiteSpace(displayName) ? await NameForInviteAsync(invite, ct) : displayName.Trim();
+        var existing = await _users.FindByEmailAsync(invite.Email);
+        AppUser user;
+        if (existing is not null && existing.EmailConfirmed)
+            return ("That email already has an account. Sign in instead.", null);
+        if (existing is not null)
+        {
+            if (await _users.HasPasswordAsync(existing))
+                await _users.RemovePasswordAsync(existing);
+            var reset = await _users.AddPasswordAsync(existing, password ?? "");
+            if (!reset.Succeeded)
+                return (string.Join(" ", reset.Errors.Select(error => error.Description)), null);
+            existing.DisplayName = name;
+            existing.EmailConfirmed = false;
+            existing.TotpSecret = null;
+            existing.TotpConfirmed = false;
+            await _users.UpdateAsync(existing);
+            user = existing;
+        }
+        else
+        {
+            var created = await CreateApplicantAsync(invite.Email, name, password, ct, emailConfirmed: false);
+            if (created.Error is not null || created.UserId is null)
+                return (created.Error ?? "The account could not be created.", null);
+            user = (await _users.FindByIdAsync(created.UserId.Value.ToString()))!;
+        }
+
+        invite.PendingUserId = user.Id;
+        var code = IssueCode(invite);
+        AllowFirmWrite(user.Id);
+        await _db.SaveChangesAsync(ct);
+        return (null, code);
+    }
+
+    public async Task<(string? Error, string? Code)> ResendCodeAsync(string token, CancellationToken ct = default)
+    {
+        var invite = await OpenInviteAsync(token, ct);
+        if (invite?.PendingUserId is null)
+            return ("Choose a password first.", null);
+        var user = await _users.FindByIdAsync(invite.PendingUserId.Value.ToString());
+        if (user is null || user.EmailConfirmed)
+            return ("This invite is no longer valid.", null);
+        var code = IssueCode(invite);
+        AllowFirmWrite(user.Id);
+        await _db.SaveChangesAsync(ct);
+        return (null, code);
+    }
+
+    public async Task<(string? Error, Guid? CaseId, Guid? UserId)> ConfirmJoinAsync(string token, string code, CancellationToken ct = default)
+    {
+        if (!_tenant.TenantId.HasValue)
+            return ("Open the link from the firm.", null, null);
+        var invite = await OpenInviteAsync(token, ct);
+        if (invite?.PendingUserId is null || invite.VerificationHash is null || invite.VerificationExpiresAt is null)
+            return ("Choose a password first.", null, null);
+        AllowFirmWrite(invite.PendingUserId);
+        if (invite.VerificationExpiresAt < DateTimeOffset.UtcNow || invite.VerificationAttempts >= 5)
+        {
+            invite.VerificationHash = null;
+            await _db.SaveChangesAsync(ct);
+            return ("That code has expired. Email a new one.", null, null);
+        }
+
+        if (!string.Equals(invite.VerificationHash, HashCode(invite.Id, code ?? ""), StringComparison.Ordinal))
+        {
+            invite.VerificationAttempts += 1;
+            await _db.SaveChangesAsync(ct);
+            return (invite.VerificationAttempts >= 5 ? "That code has expired. Email a new one." : "That code does not match.", null, null);
+        }
+
+        var user = await _users.FindByIdAsync(invite.PendingUserId.Value.ToString());
+        if (user is null)
+            return ("This invite is no longer valid.", null, null);
+        user.EmailConfirmed = true;
+        user.TotpSecret = null;
+        user.TotpConfirmed = false;
+        var updated = await _users.UpdateAsync(user);
+        if (!updated.Succeeded)
+            return (string.Join(" ", updated.Errors.Select(error => error.Description)), null, null);
+        _tenant.BindForQuery(_tenant.TenantId.Value, true, FirmRole.Applicant, user.Id);
+        var caseId = await OpenCaseAsync(user.Id, invite.Email, user.DisplayName, invite.Program, invite.FamilyForm, invite.CaseMode, invite.ApplicationsJson, invite.ClientId, ct);
+        if (invite.ClientId is Guid linked)
+            await LinkClientAsync(linked, user.Id, user.DisplayName, ct);
+        invite.AcceptedAt = DateTimeOffset.UtcNow;
+        invite.VerificationHash = null;
+        invite.VerificationExpiresAt = null;
+        await _db.SaveChangesAsync(ct);
+        return (null, caseId, user.Id);
+    }
+
+    public async Task<(string? Error, string? Code)> BeginSignInCodeAsync(Guid userId, CancellationToken ct = default)
+    {
+        var user = await _users.FindByIdAsync(userId.ToString());
+        if (user is null || string.IsNullOrWhiteSpace(user.Email))
+            return ("Sign in again.", null);
+        var code = RandomNumberGenerator.GetInt32(0, 1000000).ToString("D6");
+        user.EmailCodeHash = HashLoginCode(user.Id, code);
+        user.EmailCodeExpiresAt = DateTimeOffset.UtcNow.AddMinutes(15);
+        user.EmailCodeAttempts = 0;
+        var updated = await _users.UpdateAsync(user);
+        if (!updated.Succeeded)
+            return (string.Join(" ", updated.Errors.Select(error => error.Description)), null);
+        return (null, code);
+    }
+
+    public async Task<(string? Error, Guid? CaseId)> ConfirmSignInCodeAsync(Guid userId, string code, CancellationToken ct = default)
+    {
+        var user = await _users.FindByIdAsync(userId.ToString());
+        if (user?.EmailCodeHash is null || user.EmailCodeExpiresAt is null)
+            return ("Sign in again.", null);
+        if (user.EmailCodeExpiresAt < DateTimeOffset.UtcNow || user.EmailCodeAttempts >= 5)
+        {
+            user.EmailCodeHash = null;
+            user.EmailCodeExpiresAt = null;
+            await _users.UpdateAsync(user);
+            return ("That code has expired. Email a new one.", null);
+        }
+
+        if (!string.Equals(user.EmailCodeHash, HashLoginCode(user.Id, code ?? ""), StringComparison.Ordinal))
+        {
+            user.EmailCodeAttempts += 1;
+            if (user.EmailCodeAttempts >= 5)
+                user.EmailCodeHash = null;
+            await _users.UpdateAsync(user);
+            return (user.EmailCodeAttempts >= 5 ? "That code has expired. Email a new one." : "That code does not match.", null);
+        }
+
+        user.EmailCodeHash = null;
+        user.EmailCodeExpiresAt = null;
+        user.EmailCodeAttempts = 0;
+        var updated = await _users.UpdateAsync(user);
+        if (!updated.Succeeded)
+            return (string.Join(" ", updated.Errors.Select(error => error.Description)), null);
+        var caseId = await ClaimOpenInvitesAsync(user, ct);
+        return (null, caseId);
     }
 
     public async Task<(string? Error, Guid? CaseId, Guid? UserId)> StartAsync(string email, string displayName, string password, string program, bool consent, CancellationToken ct = default)
@@ -681,6 +961,8 @@ public sealed class CaseDesk
             return ("Choose a firm first.", null, null);
         if (Suspended())
             return ("This firm is not taking new files.", null, null);
+        if (!await _gate.IsEnabledAsync(ProductId.Intake, ct))
+            return (EntitlementService.Missing(ProductId.Intake), null, null);
         if (!consent)
             return ("Consent is required before a file can be started.", null, null);
         if (program is not ("visitor" or "study"))
@@ -689,9 +971,57 @@ public sealed class CaseDesk
         if (created.Error is not null)
             return (created.Error, null, null);
         _tenant.BindForQuery(_tenant.TenantId!.Value, true, FirmRole.Applicant, created.UserId);
-        var caseId = await OpenCaseAsync(created.UserId!.Value, email.Trim(), displayName.Trim(), program, FamilyForms.Standard, ct: ct);
+        var clientId = await AttachClientAsync(email.Trim(), ct);
+        var caseId = await OpenCaseAsync(created.UserId!.Value, email.Trim(), displayName.Trim(), program, FamilyForms.Standard, clientId: clientId, ct: ct);
+        if (clientId is Guid linked)
+            await LinkClientAsync(linked, created.UserId!.Value, displayName, ct);
         await _db.SaveChangesAsync(ct);
         return (null, caseId, created.UserId);
+    }
+
+    public async Task<(string? Error, string? Token, string? Code)> BeginStartAsync(string email, string displayName, string password, string program, bool consent, CancellationToken ct = default)
+    {
+        if (!_tenant.TenantId.HasValue)
+            return ("Choose a firm first.", null, null);
+        if (Suspended())
+            return ("This firm is not taking new files.", null, null);
+        if (!await _gate.IsEnabledAsync(ProductId.Intake, ct))
+            return (EntitlementService.Missing(ProductId.Intake), null, null);
+        if (!consent)
+            return ("Consent is required before a file can be started.", null, null);
+        if (program is not ("visitor" or "study"))
+            return ("Choose a visitor visa or a study permit.", null, null);
+        if (string.IsNullOrWhiteSpace(displayName))
+            return ("Enter your name.", null, null);
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+            return ("Enter an email address.", null, null);
+        var codeName = program == "study" ? "study_permit" : "visitor_trv";
+        var trimmed = email.Trim();
+        var clientId = await AttachClientAsync(trimmed, ct);
+        if (clientId is Guid id)
+        {
+            var client = _db.Clients.Local.FirstOrDefault(item => item.Id == id);
+            if (client is not null)
+                client.DisplayName = displayName.Trim();
+        }
+
+        var apps = new[] { new CaseApp(codeName, ApplicationRules.Active, DateTimeOffset.UtcNow) };
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        _db.Invites.Add(new InviteRecord
+        {
+            Id = Guid.NewGuid(),
+            Email = trimmed,
+            Token = token,
+            Program = program,
+            FamilyForm = FamilyForms.Standard,
+            CaseMode = ApplicationRules.ModeOf(apps),
+            ApplicationsJson = ApplicationRules.Write(apps),
+            ClientId = clientId,
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(14)
+        });
+        await _db.SaveChangesAsync(ct);
+        var started = await BeginJoinAsync(token, password, true, displayName.Trim(), ct);
+        return (started.Error, token, started.Code);
     }
 
     public async Task<PacketRebuild?> RebuildPacketAsync(Guid caseId, CancellationToken ct = default)
@@ -775,20 +1105,313 @@ public sealed class CaseDesk
         return null;
     }
 
-    private async Task<Guid> OpenCaseAsync(Guid userId, string email, string name, string program, string familyForm, string? mode = null, string? applicationsJson = null, CancellationToken ct = default)
+    private async Task CarryIntoAsync(CaseRecord row, IReadOnlyList<CaseApp> apps, CancellationToken ct)
+    {
+        if (row.ClientId is not Guid clientId)
+            return;
+        var siblings = await SiblingCasesAsync(clientId, row.Id, ct);
+        if (siblings.Count == 0)
+            return;
+        var releaseRow = await _db.Releases.AsNoTracking().FirstOrDefaultAsync(item => item.Hash == row.ReleaseHash, ct);
+        if (releaseRow is null)
+            return;
+        ReleaseBody release;
+        try
+        {
+            release = ReleaseCodec.Parse(releaseRow.Json);
+        }
+        catch (CatalogueException)
+        {
+            return;
+        }
+
+        var programs = apps.Select(app => ApplicationRules.ProgramOf(app.Code) ?? row.Program).Distinct(StringComparer.Ordinal).ToArray();
+        var forms = CatalogueRules.FormsFor(release, programs, new Dictionary<string, string>(), represented: true, familyForm: row.FamilyForm).ToArray();
+        var questionKeys = forms.SelectMany(form => form.Questions).Select(item => item.Key)
+            .Where(key => !CarryRules.StaysOnTheFile(key))
+            .ToHashSet(StringComparer.Ordinal);
+        var documentKeys = forms.SelectMany(form => form.Documents).Select(item => item.Key)
+            .Where(key => !CarryRules.StaysOnTheFile(key))
+            .ToHashSet(StringComparer.Ordinal);
+        if (questionKeys.Count == 0 && documentKeys.Count == 0)
+            return;
+
+        var siblingIds = siblings.Select(item => item.Id).ToHashSet();
+        var now = DateTimeOffset.UtcNow;
+        var contributed = new HashSet<Guid>();
+        if (questionKeys.Count > 0)
+        {
+            var answers = await _db.Answers.Where(item => siblingIds.Contains(item.CaseId) && questionKeys.Contains(item.Key)).ToListAsync(ct);
+            foreach (var local in _db.Answers.Local)
+            {
+                if (siblingIds.Contains(local.CaseId) && questionKeys.Contains(local.Key) && answers.All(item => item.Id != local.Id))
+                    answers.Add(local);
+            }
+
+            var held = _db.Answers.Local
+                .Where(item => item.CaseId == row.Id && !string.IsNullOrWhiteSpace(item.Value))
+                .Select(item => item.Key)
+                .ToHashSet(StringComparer.Ordinal);
+            foreach (var key in questionKeys)
+            {
+                if (held.Contains(key))
+                    continue;
+                var chosen = answers
+                    .Where(item => item.Key == key && !string.IsNullOrWhiteSpace(item.Value))
+                    .OrderByDescending(item => item.UpdatedAt)
+                    .FirstOrDefault();
+                if (chosen is null)
+                    continue;
+                contributed.Add(chosen.CaseId);
+                _db.Answers.Add(new AnswerRecord
+                {
+                    Id = Guid.NewGuid(),
+                    CaseId = row.Id,
+                    Key = key,
+                    Value = chosen.Value.Trim(),
+                    Origin = CarryRules.Origin,
+                    Confirmed = chosen.Confirmed,
+                    UpdatedAt = now
+                });
+            }
+        }
+
+        if (documentKeys.Count > 0)
+        {
+            var documents = await _db.Documents.Where(item => siblingIds.Contains(item.CaseId) && documentKeys.Contains(item.RequirementKey)).ToListAsync(ct);
+            foreach (var local in _db.Documents.Local)
+            {
+                if (siblingIds.Contains(local.CaseId) && documentKeys.Contains(local.RequirementKey) && documents.All(item => item.Id != local.Id))
+                    documents.Add(local);
+            }
+
+            var versions = await _db.DocumentVersions.Where(item => siblingIds.Contains(item.CaseId) && item.IsCurrent).ToListAsync(ct);
+            foreach (var local in _db.DocumentVersions.Local)
+            {
+                if (siblingIds.Contains(local.CaseId) && local.IsCurrent && versions.All(item => item.Id != local.Id))
+                    versions.Add(local);
+            }
+
+            var heldDocs = _db.Documents.Local
+                .Where(item => item.CaseId == row.Id)
+                .Select(item => item.RequirementKey)
+                .ToHashSet(StringComparer.Ordinal);
+            foreach (var key in documentKeys)
+            {
+                if (heldDocs.Contains(key))
+                    continue;
+                var chosen = documents
+                    .Where(item => item.RequirementKey == key && !string.IsNullOrWhiteSpace(item.BlobName))
+                    .OrderByDescending(item => item.UploadedAt)
+                    .FirstOrDefault();
+                if (chosen is null)
+                    continue;
+                var bytes = await _blobs.ReadAsync(chosen.BlobName, ct);
+                if (bytes is null || bytes.Length == 0)
+                    continue;
+                var versionId = Guid.NewGuid();
+                var blobName = _tenant.CaseTenantId.ToString("N") + "/" + row.Id.ToString("N") + "/" + versionId.ToString("N");
+                var contentType = Clip(string.IsNullOrWhiteSpace(chosen.ContentType) ? "application/octet-stream" : chosen.ContentType.Trim(), 100);
+                var display = Clip(string.IsNullOrWhiteSpace(chosen.DisplayName) ? "document" : chosen.DisplayName.Trim(), 200);
+                await _blobs.SaveAsync(blobName, bytes, contentType, ct);
+                var prior = versions.FirstOrDefault(item => item.DocumentId == chosen.Id && item.IsCurrent)
+                    ?? versions.FirstOrDefault(item => item.CaseId == chosen.CaseId && item.RequirementKey == key && item.IsCurrent);
+                var owner = siblings.First(item => item.Id == chosen.CaseId);
+                var uploadedBy = Clip(string.IsNullOrWhiteSpace(prior?.UploadedByName) ? owner.ApplicantName : prior!.UploadedByName.Trim(), 200);
+                var documentId = Guid.NewGuid();
+                _db.Documents.Add(new DocumentRecord
+                {
+                    Id = documentId,
+                    CaseId = row.Id,
+                    RequirementKey = key,
+                    BlobName = blobName,
+                    DisplayName = display,
+                    ContentType = contentType,
+                    Size = bytes.Length,
+                    Locked = false,
+                    UploadedAt = now
+                });
+                _db.DocumentVersions.Add(new DocumentVersionRecord
+                {
+                    Id = versionId,
+                    CaseId = row.Id,
+                    DocumentId = documentId,
+                    RequirementKey = key,
+                    BlobName = blobName,
+                    DisplayName = display,
+                    ContentType = contentType,
+                    Size = bytes.Length,
+                    UploadedByUserId = prior?.UploadedByUserId ?? owner.ApplicantUserId,
+                    UploadedByName = string.IsNullOrWhiteSpace(uploadedBy) ? "Member" : uploadedBy,
+                    UploadedAt = now,
+                    IsCurrent = true
+                });
+                contributed.Add(chosen.CaseId);
+            }
+        }
+
+        var names = siblings
+            .Where(item => contributed.Contains(item.Id))
+            .OrderByDescending(item => item.UpdatedAt)
+            .Select(item => CarryRules.SourceName(item.ApplicationsJson, item.Program));
+        row.CarryNote = CarryRules.Note(names);
+    }
+
+    private async Task<List<CaseRecord>> SiblingCasesAsync(Guid clientId, Guid caseId, CancellationToken ct)
+    {
+        var saved = await _db.Cases
+            .Where(item => item.ClientId == clientId && item.Id != caseId && item.ErasedAt == null)
+            .ToListAsync(ct);
+        foreach (var local in _db.Cases.Local)
+        {
+            if (local.ClientId == clientId && local.Id != caseId && local.ErasedAt == null && saved.All(item => item.Id != local.Id))
+                saved.Add(local);
+        }
+
+        return saved;
+    }
+
+    private static string Clip(string value, int max) => value.Length <= max ? value : value[..max];
+
+    public async Task<(string? Error, Guid? Id)> OpenPackAsync(Guid clientId, string program, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        if (!await _gate.IsEnabledAsync(ProductId.Forms, ct))
+            return (EntitlementService.Missing(ProductId.Forms), null);
+        if (Suspended())
+            return ("This firm is suspended. New form packs are paused. Export is still available.", null);
+        if (program is not ("visitor" or "study"))
+            return ("Choose a visitor visa or a study permit.", null);
+        var client = await _db.Clients.FirstOrDefaultAsync(item => item.Id == clientId, ct);
+        if (client is null)
+            return ("That client was not found.", null);
+        if (!await _db.Releases.AnyAsync(ct))
+            return ("A catalogue release is required before a form pack can be opened.", null);
+        var apps = ApplicationRules.FromProgram(program);
+        var release = await _db.Releases.OrderByDescending(item => item.PublishedAt).FirstAsync(ct);
+        var id = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        var opened = new CaseRecord
+        {
+            Id = id,
+            Program = ApplicationRules.PrimaryProgram(apps, program),
+            FamilyForm = FamilyForms.Standard,
+            CaseMode = ApplicationRules.Targeted,
+            ApplicationsJson = ApplicationRules.Write(apps),
+            ReleaseHash = release.Hash,
+            Phase = CasePhase.Draft,
+            ApplicantUserId = client.LinkedUserId ?? Guid.Empty,
+            ApplicantEmail = client.Email,
+            ApplicantName = client.DisplayName,
+            ClientId = client.Id,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+        _db.Cases.Add(opened);
+        await CarryIntoAsync(opened, apps, ct);
+        await LogAsync(id, "open-pack", ct);
+        await _db.SaveChangesAsync(ct);
+        return (null, id);
+    }
+
+    public async Task<PackView?> PackAsync(Guid caseId, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        if (!await _gate.IsEnabledAsync(ProductId.Forms, ct))
+            return null;
+        var row = await FindCase(caseId, ct);
+        if (row is null || row.ErasedAt is not null)
+            return null;
+        var release = await ReleaseAsync(row.ReleaseHash, ct);
+        if (release is null)
+            return null;
+        var answers = await WithAccountEmail(row, ct);
+        var docs = await DocKeys(caseId, ct);
+        var programs = ApplicationRules.ActiveRefs(row.ApplicationsJson, row.Program).Select(item => item.Program).Distinct(StringComparer.Ordinal).ToArray();
+        var exports = CatalogueRules.Project(
+            release, programs, answers, docs, DateOnly.FromDateTime(DateTime.UtcNow), await Represents(ct), await RepresentativeMap(ct), row.FamilyForm);
+        var clientName = row.ApplicantName;
+        if (row.ClientId is Guid clientId)
+        {
+            var client = await _db.Clients.AsNoTracking().FirstOrDefaultAsync(item => item.Id == clientId, ct);
+            if (client is not null)
+                clientName = client.DisplayName;
+        }
+
+        var canEdit = !Suspended()
+            && row.Phase is CasePhase.Draft or CasePhase.ChangesRequested or CasePhase.Submitted;
+        var forms = exports.Select(export => new PackForm(
+            export.FormCode,
+            export.Title,
+            export.Fields.Select(field => new PackField(field.Key, field.LegalLabel, field.Value, field.PdfField)).ToArray())).ToArray();
+        return new PackView(
+            row.Id,
+            clientName,
+            ApplicationRules.Summary(ApplicationRules.Read(row.ApplicationsJson), row.Program),
+            row.Phase.ToString(),
+            canEdit,
+            forms,
+            row.CarryNote);
+    }
+
+    private async Task<Guid?> AttachClientAsync(string email, CancellationToken ct)
+    {
+        if (!await _gate.IsEnabledAsync(ProductId.Crm, ct))
+            return null;
+        var lowered = email.ToLowerInvariant();
+        var existing = await _db.Clients.FirstOrDefaultAsync(item => item.Email.ToLower() == lowered, ct);
+        if (existing is not null)
+            return existing.Id;
+        var now = DateTimeOffset.UtcNow;
+        var client = new ClientRecord
+        {
+            Id = Guid.NewGuid(),
+            DisplayName = email,
+            Email = email,
+            Phone = "",
+            Status = ClientStatus.Lead,
+            OwnerUserId = _tenant.UserId,
+            Notes = "",
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+        _db.Clients.Add(client);
+        return client.Id;
+    }
+
+    private async Task LinkClientAsync(Guid clientId, Guid userId, string displayName, CancellationToken ct)
+    {
+        var client = await _db.Clients.FirstOrDefaultAsync(item => item.Id == clientId, ct);
+        if (client is null)
+            return;
+        client.LinkedUserId ??= userId;
+        if (client.Status == ClientStatus.Lead)
+            client.Status = ClientStatus.Active;
+        if (!string.IsNullOrWhiteSpace(displayName))
+            client.DisplayName = displayName.Trim();
+        client.UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    private async Task<Guid> OpenCaseAsync(Guid userId, string email, string name, string program, string familyForm, string? mode = null, string? applicationsJson = null, Guid? clientId = null, CancellationToken ct = default)
     {
         var release = await _db.Releases.OrderByDescending(item => item.PublishedAt).FirstAsync(ct);
         var id = Guid.NewGuid();
         var apps = string.IsNullOrWhiteSpace(applicationsJson) || applicationsJson.Trim() == "[]"
             ? ApplicationRules.FromProgram(program)
             : ApplicationRules.Read(applicationsJson);
-        _db.Memberships.Add(new MembershipRecord
+        var firmId = _tenant.CaseTenantId;
+        var member = _db.Memberships.Local.Any(item => item.UserId == userId && (item.TenantId == Guid.Empty || item.TenantId == firmId))
+            || await _db.Memberships.AnyAsync(item => item.UserId == userId, ct);
+        if (!member)
         {
-            Id = Guid.NewGuid(),
-            UserId = userId,
-            Role = FirmRole.Applicant
-        });
-        _db.Cases.Add(new CaseRecord
+            _db.Memberships.Add(new MembershipRecord
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                Role = FirmRole.Applicant
+            });
+        }
+        var opened = new CaseRecord
         {
             Id = id,
             Program = ApplicationRules.PrimaryProgram(apps, program),
@@ -800,9 +1423,11 @@ public sealed class CaseDesk
             ApplicantUserId = userId,
             ApplicantEmail = email,
             ApplicantName = name.Trim(),
+            ClientId = clientId,
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow
-        });
+        };
+        _db.Cases.Add(opened);
         _db.Consents.Add(new ConsentRecord
         {
             Id = Guid.NewGuid(),
@@ -811,10 +1436,99 @@ public sealed class CaseDesk
             PolicyVersion = _tenant.PolicyVersion,
             At = DateTimeOffset.UtcNow
         });
+        await CarryIntoAsync(opened, apps, ct);
         return id;
     }
 
-    private async Task<(string? Error, Guid? UserId)> CreateApplicantAsync(string email, string displayName, string password, CancellationToken ct)
+    private void AllowFirmWrite(Guid? userId = null)
+    {
+        if (_tenant.TenantId is not Guid firmId)
+            return;
+        if (_tenant.IsMember)
+        {
+            if (userId is Guid id && _tenant.UserId is null && _tenant.Role == FirmRole.Applicant)
+                _tenant.BindForQuery(firmId, true, FirmRole.Applicant, id);
+            return;
+        }
+
+        _tenant.BindForQuery(firmId, true, FirmRole.Applicant, userId);
+    }
+
+    private async Task<InviteRecord?> OpenInviteAsync(string token, CancellationToken ct)
+    {
+        if (!_tenant.TenantId.HasValue || string.IsNullOrWhiteSpace(token))
+            return null;
+        var invite = await _db.Invites.FirstOrDefaultAsync(item => item.Token == token && item.TenantId == _tenant.TenantId.Value, ct);
+        if (invite is null || invite.AcceptedAt is not null || invite.ExpiresAt < DateTimeOffset.UtcNow)
+            return null;
+        return invite;
+    }
+
+    private async Task<string> NameForInviteAsync(InviteRecord invite, CancellationToken ct)
+    {
+        if (invite.ClientId is Guid id)
+        {
+            var client = await _db.Clients.FirstOrDefaultAsync(item => item.Id == id, ct);
+            if (!string.IsNullOrWhiteSpace(client?.DisplayName))
+                return client.DisplayName.Trim();
+        }
+
+        var local = invite.Email.Split('@')[0];
+        return string.IsNullOrWhiteSpace(local) ? "Applicant" : local;
+    }
+
+    private static string IssueCode(InviteRecord invite)
+    {
+        var code = RandomNumberGenerator.GetInt32(0, 1000000).ToString("D6");
+        invite.VerificationHash = HashCode(invite.Id, code);
+        invite.VerificationExpiresAt = DateTimeOffset.UtcNow.AddMinutes(15);
+        invite.VerificationAttempts = 0;
+        return code;
+    }
+
+    private static string HashCode(Guid inviteId, string code)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(inviteId.ToString("N") + ":" + (code ?? "").Trim()));
+        return Convert.ToHexString(bytes);
+    }
+
+    private static string HashLoginCode(Guid userId, string code)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes("login:" + userId.ToString("N") + ":" + (code ?? "").Trim()));
+        return Convert.ToHexString(bytes);
+    }
+
+    private async Task<Guid?> ClaimOpenInvitesAsync(AppUser user, CancellationToken ct)
+    {
+        if (_tenant.TenantId is not Guid tenantId || string.IsNullOrWhiteSpace(user.Email))
+            return null;
+        _tenant.BindForQuery(tenantId, true, FirmRole.Applicant, user.Id);
+        var lowered = user.Email.Trim().ToLowerInvariant();
+        var now = DateTimeOffset.UtcNow;
+        var invites = await _db.Invites.Where(item =>
+            item.TenantId == tenantId
+            && item.AcceptedAt == null
+            && item.ExpiresAt > now
+            && item.Email.ToLower() == lowered).ToListAsync(ct);
+        var opened = new List<Guid>();
+        foreach (var invite in invites)
+        {
+            var name = string.IsNullOrWhiteSpace(user.DisplayName) ? await NameForInviteAsync(invite, ct) : user.DisplayName.Trim();
+            var caseId = await OpenCaseAsync(user.Id, invite.Email, name, invite.Program, invite.FamilyForm, invite.CaseMode, invite.ApplicationsJson, invite.ClientId, ct);
+            if (invite.ClientId is Guid linked)
+                await LinkClientAsync(linked, user.Id, name, ct);
+            invite.AcceptedAt = now;
+            invite.VerificationHash = null;
+            invite.VerificationExpiresAt = null;
+            opened.Add(caseId);
+        }
+
+        if (opened.Count > 0)
+            await _db.SaveChangesAsync(ct);
+        return opened.Count == 1 ? opened[0] : null;
+    }
+
+    private async Task<(string? Error, Guid? UserId)> CreateApplicantAsync(string email, string displayName, string password, CancellationToken ct = default, bool emailConfirmed = true)
     {
         if (string.IsNullOrWhiteSpace(displayName))
             return ("Enter your name.", null);
@@ -827,7 +1541,8 @@ public sealed class CaseDesk
             UserName = email.Trim(),
             Email = email.Trim(),
             DisplayName = displayName.Trim(),
-            EmailConfirmed = true
+            EmailConfirmed = emailConfirmed,
+            TotpConfirmed = false
         };
         var result = await _users.CreateAsync(user, password);
         if (!result.Succeeded)
@@ -838,6 +1553,13 @@ public sealed class CaseDesk
     private async Task StoreDraftAsync(CaseRecord row, string requirementKey, string documentName, byte[] content, CancellationToken ct)
     {
         var batch = DraftRules.Read(requirementKey, documentName, DraftRules.TextOf(content));
+        if (batch.Proposals.Count == 0 && DraftRules.Reads(requirementKey))
+        {
+            var seen = await _vision.SeeAsync(requirementKey, documentName, content, ct);
+            if (seen is not null)
+                batch = seen;
+        }
+
         var release = await ReleaseAsync(row.ReleaseHash, ct);
         if (release is not null)
         {
@@ -867,6 +1589,8 @@ public sealed class CaseDesk
         await _db.SaveChangesAsync(ct);
     }
 
+    private static string Clean(string? value) => value?.Trim() ?? "";
+
     private async Task WriteAnswers(CaseRecord row, IReadOnlyDictionary<string, string> posted, CancellationToken ct)
     {
         var release = await ReleaseAsync(row.ReleaseHash, ct) ?? throw new InvalidOperationException("The pinned catalogue is missing.");
@@ -878,7 +1602,7 @@ public sealed class CaseDesk
             if (pair.Key == FamilyForms.Key)
                 continue;
             if (known.Contains(pair.Key))
-                map[pair.Key] = pair.Value.Trim();
+                map[pair.Key] = Clean(pair.Value);
         }
         var visible = CatalogueRules.Compose(
             release, row.Program, map, await DocKeys(row.Id, ct), DateOnly.FromDateTime(DateTime.UtcNow), await Represents(ct), row.FamilyForm)
@@ -889,8 +1613,8 @@ public sealed class CaseDesk
             if (!posted.ContainsKey(key))
                 continue;
             var value = key == HistoryRules.Key
-                ? HistoryRules.MergePrevious(rows.FirstOrDefault(item => item.Key == key)?.Value, posted[key])
-                : posted[key].Trim();
+                ? HistoryRules.MergePrevious(rows.FirstOrDefault(item => item.Key == key)?.Value, Clean(posted[key]))
+                : Clean(posted[key]);
             var current = rows.FirstOrDefault(item => item.Key == key);
             if (current is null)
             {
@@ -909,9 +1633,13 @@ public sealed class CaseDesk
             }
             else
             {
+                var same = string.Equals(current.Value, value, StringComparison.Ordinal);
                 current.Value = value;
-                current.Origin = "applicant";
-                current.Confirmed = true;
+                if (!same)
+                {
+                    current.Origin = "applicant";
+                    current.Confirmed = true;
+                }
                 current.UpdatedAt = DateTimeOffset.UtcNow;
             }
         }
@@ -920,7 +1648,7 @@ public sealed class CaseDesk
     private async Task<CaseFile> BuildFile(CaseRecord row, CancellationToken ct)
     {
         var release = await ReleaseAsync(row.ReleaseHash, ct) ?? throw new InvalidOperationException("The pinned catalogue is missing.");
-        var answers = await AnswerMap(row.Id, ct);
+        var answers = await WithAccountEmail(row, ct);
         var docs = await DocKeys(row.Id, ct);
         var stored = await _db.Documents.AsNoTracking().Where(d => d.CaseId == row.Id).ToListAsync(ct);
         var versions = await _db.DocumentVersions.AsNoTracking().Where(v => v.CaseId == row.Id).OrderByDescending(v => v.UploadedAt).ToListAsync(ct);
@@ -1004,7 +1732,8 @@ public sealed class CaseDesk
             staff && ApplicationRules.IsExploratory(row.CaseMode, row.ApplicationsJson) ? PathwayRules.Assess(answers) : null,
             origins,
             openDrafts,
-            answerStates);
+            answerStates,
+            row.CarryNote);
     }
 
     public async Task<IReadOnlyList<FieldPlan>?> PlansAsync(Guid caseId, CancellationToken ct = default)
@@ -1017,7 +1746,7 @@ public sealed class CaseDesk
         if (release is null)
             return null;
         var day = DateOnly.FromDateTime(DateTime.UtcNow);
-        var answers = await AnswerMap(caseId, ct);
+        var answers = await WithAccountEmail(row, ct);
         var representative = await RepresentativeMap(ct);
         var represented = await Represents(ct);
         var programs = ApplicationRules.ActiveRefs(row.ApplicationsJson, row.Program).Select(item => item.Program).Distinct(StringComparer.Ordinal).ToArray();
@@ -1032,6 +1761,70 @@ public sealed class CaseDesk
         await LogAsync(caseId, "field-plan", ct);
         await _db.SaveChangesAsync(ct);
         return plans;
+    }
+
+    public async Task<Imm5476Instruction?> Imm5476Async(Guid caseId, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return null;
+        return Imm5476.Build(await WithAccountEmail(row, ct), await RepresentativeMap(ct));
+    }
+
+    public async Task<FillAttempt?> TryOfficialAsync(Guid caseId, string formCode, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        if (!OfficialForms.HasBlank(formCode))
+            return null;
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return null;
+        var answers = await WithAccountEmail(row, ct);
+        var programs = ApplicationRules.ActiveRefs(row.ApplicationsJson, row.Program).Select(item => item.Program).Distinct(StringComparer.Ordinal).ToArray();
+        return FillOfficial(formCode, answers, await RepresentativeMap(ct), programs);
+    }
+
+    public async Task<FormPdf?> PdfAsync(Guid caseId, string formCode, CancellationToken ct = default)
+    {
+        Require(FirmRole.Professional, FirmRole.FirmAdmin, FirmRole.Assistant);
+        if (string.IsNullOrWhiteSpace(formCode))
+            return null;
+        var row = await FindCase(caseId, ct);
+        if (row is null)
+            return null;
+        var release = await ReleaseAsync(row.ReleaseHash, ct);
+        if (release is null)
+            return null;
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        var answers = await WithAccountEmail(row, ct);
+        var representative = await RepresentativeMap(ct);
+        var represented = await Represents(ct);
+        var programs = ApplicationRules.ActiveRefs(row.ApplicationsJson, row.Program).Select(item => item.Program).Distinct(StringComparer.Ordinal).ToArray();
+        var plan = FormRules.Plan(release, programs, formCode, answers, representative, represented, day, row.FamilyForm);
+        if (plan is null)
+            return null;
+
+        var official = OfficialForms.HasBlank(plan.FormCode);
+        byte[]? bytes;
+        string? reason = null;
+        if (official)
+        {
+            var filled = FillOfficial(plan.FormCode, answers, representative, programs);
+            bytes = filled.Pdf;
+            reason = filled.Reason;
+        }
+        else
+        {
+            bytes = DataSheet.Pdf(plan);
+        }
+
+        if (bytes is null)
+            return new FormPdf(plan.FormCode, null, reason, official);
+
+        await LogAsync(caseId, "export", ct);
+        await _db.SaveChangesAsync(ct);
+        return new FormPdf(plan.FormCode, bytes, null, official);
     }
 
     private async Task<Dictionary<string, string>> RepresentativeMap(CancellationToken ct)
@@ -1120,6 +1913,40 @@ public sealed class CaseDesk
         if (_tenant.Role == FirmRole.Applicant && row.ApplicantUserId != _tenant.UserId)
             return null;
         return row;
+    }
+
+    private FillAttempt FillOfficial(
+        string code,
+        IReadOnlyDictionary<string, string> answers,
+        IReadOnlyDictionary<string, string> representative,
+        IReadOnlyList<string> programs)
+    {
+        return code switch
+        {
+            Imm5476.Code => OfficialPdf.FillImm5476(Imm5476.Build(answers, representative)),
+            Imm5645.Code => OfficialPdf.Fill("IMM 5645", "imm5645e.pdf", Imm5645.Build(answers, programs)),
+            Imm5707.Code => OfficialPdf.Fill("IMM 5707", "imm5707e.pdf", Imm5707.Build(answers)),
+            Imm5257.Code => OfficialPdf.Fill("IMM 5257", "imm5257e.pdf", Imm5257.Build(answers)),
+            Imm1294.Code => OfficialPdf.Fill("IMM 1294", "imm1294e.pdf", Imm1294.Build(answers)),
+            Imm5669.Code => OfficialPdf.Fill("IMM 5669", "imm5669e.pdf", Imm5669.Build(answers)),
+            _ => new FillAttempt(null, "The official form could not be filled on this computer.")
+        };
+    }
+
+    private async Task<Dictionary<string, string>> WithAccountEmail(CaseRecord row, CancellationToken ct)
+    {
+        var answers = await AnswerMap(row.Id, ct);
+        var email = row.ApplicantEmail;
+        if (string.IsNullOrWhiteSpace(email) && row.ClientId is Guid clientId)
+        {
+            var client = await _db.Clients.AsNoTracking().FirstOrDefaultAsync(item => item.Id == clientId, ct);
+            email = client?.Email;
+        }
+
+        if (!string.IsNullOrWhiteSpace(email)
+            && (!answers.TryGetValue("person.email", out var current) || string.IsNullOrWhiteSpace(current)))
+            answers["person.email"] = email.Trim();
+        return answers;
     }
 
     private async Task<Dictionary<string, string>> AnswerMap(Guid caseId, CancellationToken ct)

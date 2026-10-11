@@ -4,14 +4,33 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>wicket-intake-web</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="Intake.Domain.Products" />
+    <Using Include="Intake.Web" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Intake.Application\Intake.Application.csproj" />
     <ProjectReference Include="..\Intake.Data\Intake.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="..\..\catalogue\ca-mvp.release.json" Link="catalogue\ca-mvp.release.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5476e.pdf" Link="forms\ca\imm5476e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5645e.pdf" Link="forms\ca\imm5645e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5707e.pdf" Link="forms\ca\imm5707e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5257e.pdf" Link="forms\ca\imm5257e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm1294e.pdf" Link="forms\ca\imm1294e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5669e.pdf" Link="forms\ca\imm5669e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\tools\fill_imm5476.py" Link="tools\fill_imm5476.py" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.16.0" />
+    <PackageReference Include="MimeKit" Version="4.16.0" />
   </ItemGroup>
 
 </Project>

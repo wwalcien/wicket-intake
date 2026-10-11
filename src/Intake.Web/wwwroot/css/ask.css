@@ -33,7 +33,7 @@
   min-height: 148px;
 }
 .ask-card .card-title {
-  font-family: Georgia, Palatino, serif;
+  font-family: var(--font-serif);
   font-size: 1.15rem;
   color: var(--ink);
 }
@@ -77,7 +77,7 @@
   margin: 0.75rem 0 1rem;
 }
 .draft-review h3 {
-  font-family: Georgia, Palatino, serif;
+  font-family: var(--font-serif);
   font-size: 1.05rem;
   margin: 0 0 0.35rem;
 }

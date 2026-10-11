@@ -43,7 +43,7 @@ public static class BoardRules
         ("passport", "Passport and identity", new[] { "Passport" }),
         ("travel", "Travel and purpose", new[] { "Details of the visit" }),
         ("family", "Family", new[] { "Family information", "Parents", "Children", "Siblings" }),
-        ("education", "Education and work", new[] { "Intended study", "Employment" }),
+        ("education", "Education and work", new[] { "Intended study", "Education", "Employment" }),
         ("finances", "Finances", new[] { "Finances", "Funds" }),
         ("pathway", "Pathway", new[] { "Pathway" }),
         ("documents", "Documents", new[] { "Documents" }),

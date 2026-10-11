@@ -23,3 +23,8 @@ logs/
 *.key
 *.p12
 .env.*
+
+# verification runs (skill stays; proof and process state do not)
+.grok/verify-evidence/
+.grok/verify-state/
+__pycache__/

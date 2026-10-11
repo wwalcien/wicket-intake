@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Intake.Web.Pages.T;
 
+[RequireProduct(ProductId.Intake)]
 public class MineModel : PageModel
 {
     private readonly TenantContext _tenant;

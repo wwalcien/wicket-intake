@@ -21,6 +21,7 @@ public sealed class FileTile
     public string ViewHandler { get; init; } = "File";
     public bool ShowVersions { get; init; }
     public bool CanLock { get; init; }
+    public bool OfferRead { get; init; }
     public IReadOnlyList<DocumentCopy> Earlier { get; init; } = Array.Empty<DocumentCopy>();
 
     public string Tone =>

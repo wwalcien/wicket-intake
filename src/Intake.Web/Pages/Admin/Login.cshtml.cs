@@ -37,6 +37,6 @@ public class AdminLoginModel : PageModel
         }
 
         await _signIn.SignInAsync(user, isPersistent: false);
-        return RedirectToPage("Notices");
+        return RedirectToPage("Index");
     }
 }

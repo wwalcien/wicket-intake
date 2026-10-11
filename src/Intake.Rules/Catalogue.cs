@@ -221,10 +221,15 @@ public static class CatalogueRules
     {
         var configured = FamilyForms.Apply(answers, familyForm);
         var selected = new HashSet<string>(programs, StringComparer.Ordinal);
-        return release.Forms.Where(form =>
+        var matches = release.Forms.Where(form =>
             (selected.Contains(form.Program) || form.Program == "shared")
             && (!form.Representative || represented)
-            && IsTrue(form.IncludeWhen ?? new Expr.Always(), configured, asOf));
+            && IsTrue(form.IncludeWhen ?? new Expr.Always(), configured, asOf)).ToList();
+        // IDENTITY is the shared passport block. Visitor, study, and pathway already
+        // place doc.passport, so those interviews keep their own card.
+        if (matches.Any(form => form.Code != CarryRules.IdentityForm && form.Documents.Any(doc => doc.Key == CarryRules.PassportSlot)))
+            matches.RemoveAll(form => form.Code == CarryRules.IdentityForm);
+        return matches;
     }
 
     public static Interview Compose(

@@ -1,19 +1,25 @@
 @page "/t/{slug}/work"
 @model Intake.Web.Pages.T.WorkModel
 @{
+    Layout = "_Layout.Admin";
     ViewData["Title"] = "Files";
+    ViewData["Guide"] = "Each card is one interview. Open it to see the gaps and the suggestions. The applicant does not see those suggestions as advice.";
 }
 <h1>Files</h1>
-<p class="row"><a class="button" href="/t/@Model.Slug/invite">Invite an applicant</a></p>
+<p class="lede">Interviews for this practice. Ready for you comes first.</p>
+@if (!Model.Crm)
+{
+    <p class="row"><a class="button" href="/t/@Model.Slug/invite">Invite an applicant</a></p>
+}
 <div class="counts" aria-label="Files by phase">
     @foreach (var pair in Model.Counts)
     {
-        <div class="count"><b>@pair.Value</b> @pair.Key</div>
+        <div class="count"><b>@pair.Value</b> @StaffGuide.Phase(pair.Key)</div>
     }
 </div>
 @if (Model.Cards.Count == 0)
 {
-    <p class="card">No files yet. Invite an applicant to open one.</p>
+    <p class="card">@(Model.Crm ? "No files yet. Add a client, then invite them from their page." : "No files yet. Invite an applicant to open one.")</p>
 }
 else
 {
@@ -21,9 +27,10 @@ else
         @foreach (var card in Model.Cards)
         {
             <a class="firm" href="/t/@Model.Slug/cases/@card.Id">
+                <span class="phase">@StaffGuide.Phase(card.Phase)</span>
                 <strong>@card.ApplicantName</strong>
-                <p>@card.Program <span class="phase">@card.Phase</span></p>
-                <p class="meta">@card.Missing missing · @card.OpenRequests open requests@(card.TopSeverity is null ? "" : " · review " + card.TopSeverity)</p>
+                <p>@card.Program</p>
+                <p class="meta">@StaffGuide.Next(card.Phase, card.ApplicantName, card.Missing, card.OpenRequests)</p>
             </a>
         }
     </div>

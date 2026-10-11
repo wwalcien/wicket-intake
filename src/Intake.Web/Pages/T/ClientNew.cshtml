@@ -1,0 +1,33 @@
+@page "/t/{slug}/clients/new"
+@model Intake.Web.Pages.T.ClientNewModel
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = "New client";
+    ViewData["Guide"] = "Add the person. The next page is where you invite them to fill out the forms.";
+}
+<p class="crumb"><a href="/t/@Model.Slug/clients">Clients</a></p>
+<h1>New client</h1>
+@if (Model.Error is not null)
+{
+    <p class="errors" role="alert">@Model.Error</p>
+}
+<form method="post" class="card">
+    <label for="displayName">Name</label>
+    <input id="displayName" name="displayName" value="@Model.DisplayName" required />
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="@Model.Email" required />
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" value="@Model.Phone" />
+    <label for="status">Status</label>
+    <select id="status" name="status">
+        <option value="Lead">Lead</option>
+        <option value="Active">Active</option>
+        <option value="Closed">Closed</option>
+    </select>
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes" rows="4">@Model.Notes</textarea>
+    <p>
+        <button type="submit">Save client</button>
+        <a class="button secondary" href="/t/@Model.Slug/clients">Cancel</a>
+    </p>
+</form>

@@ -1,0 +1,105 @@
+@using Intake.Domain.Tenancy
+@using Intake.Rules
+@using Intake.Web
+@inject SiteChrome Chrome
+@inject Intake.Data.TenantContext Firm
+@{
+    var chrome = await Chrome.LoadAsync(User);
+    var path = Context.Request.Path.Value ?? "";
+    bool On(string piece) => path.Contains(piece, StringComparison.OrdinalIgnoreCase);
+    bool Here(string tail) => path.EndsWith(tail, StringComparison.OrdinalIgnoreCase);
+    var platformHome = path.Equals("/admin", StringComparison.OrdinalIgnoreCase) || path.Equals("/admin/", StringComparison.OrdinalIgnoreCase);
+    var firm = chrome.FirmStaff && !string.IsNullOrEmpty(chrome.Slug);
+    var onFiles = On("/work") || On("/invite") || On("/cases/");
+    var guide = ViewData["Guide"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#171b22" />
+    <title>@ViewData["Title"] · @(firm ? chrome.Name : WellKnownTenants.PlatformName)</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/admin.css" />
+    <style>:root { --brand: @chrome.Primary; --accent: @chrome.Accent; --on-accent: @(firm ? "#fffdf8" : "#1a1408"); }</style>
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+        <nav class="side" aria-label="Desk">
+            <a class="side-brand" href="@(firm ? $"/t/{chrome.Slug}/desk" : "/admin")">
+                @if (firm && !string.IsNullOrEmpty(chrome.LogoPath))
+                {
+                    <img src="@chrome.LogoPath" alt="" width="42" height="42" />
+                }
+                else
+                {
+                    <partial name="_Mark" />
+                }
+                <span class="logo-type">
+                    <span class="logo-name">@(firm ? chrome.Name : WellKnownTenants.PlatformMark)</span>
+                    <span class="logo-sub">@(firm ? WellKnownTenants.PlatformName : WellKnownTenants.PlatformLine)</span>
+                </span>
+            </a>
+            @if (!firm && chrome.Platform)
+            {
+                <p class="side-label">Platform</p>
+                <a class="item @(platformHome ? "active" : null)" href="/admin">Dashboard</a>
+                <a class="item @(On("/admin/firms") ? "active" : null)" href="/admin/firms">Firms</a>
+                <a class="item @(On("/admin/notices") ? "active" : null)" href="/admin/notices">Catalogue notices</a>
+            }
+            @if (firm)
+            {
+                <p class="side-label">Work</p>
+                <a class="item @(Here("/desk") ? "active" : null)" aria-current="@(Here("/desk") ? "page" : null)" href="/t/@chrome.Slug/desk">Today</a>
+                @if (chrome.Crm)
+                {
+                    <a class="item @(On("/clients") ? "active" : null)" aria-current="@(On("/clients") ? "page" : null)" href="/t/@chrome.Slug/clients">Clients</a>
+                }
+                @if (chrome.Intake)
+                {
+                    <a class="item @(onFiles ? "active" : null)" aria-current="@(onFiles ? "page" : null)" href="/t/@chrome.Slug/work">Files</a>
+                }
+                @if (chrome.Forms)
+                {
+                    <a class="item @(On("/forms") ? "active" : null)" aria-current="@(On("/forms") ? "page" : null)" href="/t/@chrome.Slug/forms">Form packs</a>
+                }
+                <p class="side-label">Practice</p>
+                <a class="item @(On("/brand") ? "active" : null)" aria-current="@(On("/brand") ? "page" : null)" href="/t/@chrome.Slug/brand">Brand</a>
+                <a class="item @(On("/people") ? "active" : null)" aria-current="@(On("/people") ? "page" : null)" href="/t/@chrome.Slug/people">People</a>
+                @if (Firm.Role is FirmRole.Professional or FirmRole.FirmAdmin)
+                {
+                    <a class="item @(On("/profile") ? "active" : null)" aria-current="@(On("/profile") ? "page" : null)" href="/t/@chrome.Slug/profile">Representative</a>
+                }
+                @if (chrome.Platform)
+                {
+                    <a class="item" href="/admin">Platform</a>
+                }
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" action="/logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit">Sign out</button>
+                </form>
+            }
+        </nav>
+        <div class="content">
+            <div class="accent-line" aria-hidden="true"></div>
+            @if (!string.IsNullOrWhiteSpace(guide))
+            {
+                <p class="guide">@guide</p>
+            }
+            <main id="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</body>
+</html>

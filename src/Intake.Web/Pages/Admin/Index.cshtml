@@ -1,0 +1,19 @@
+@page "/admin"
+@model Intake.Web.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Platform";
+}
+<h1>Platform</h1>
+<p class="lede">Create firms, turn products on, and watch the catalogue. Case work stays with the firm.</p>
+<div class="cards">
+    <section class="card">
+        <h2>Firms</h2>
+        <p>@Model.FirmCount on this platform.</p>
+        <a class="button" href="/admin/firms">Manage firms</a>
+    </section>
+    <section class="card">
+        <h2>Catalogue notices</h2>
+        <p>@Model.PendingNotices waiting for review.</p>
+        <a class="button secondary" href="/admin/notices">Open notices</a>
+    </section>
+</div>

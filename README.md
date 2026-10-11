@@ -1,4 +1,4 @@
-# Wicket
+# Hexagon Forms
 
 Intake for immigration firms. An applicant answers one interview. The firm reviews the file. Suggestions stay with the professional.
 
@@ -6,7 +6,7 @@ The catalogue is provisional. The prompts paraphrase public IRCC pages. A licens
 
 An invite can tick more than one application. Shared questions are asked once. Best PR pathway is a separate invite. The representative sees an indicative CRS estimate on the case desk. The applicant does not. Personal history is a timeline of work, study, and other activities. The lookback is the strictest selected application, and skilled years for the CRS estimate are read from those entries.
 
-The applicant starts with documents. A passport or a resume can draft answers. Nothing is written until the applicant accepts the draft, and a confirmed answer stays until they choose to replace it. The representative can see which answers came from a document.
+The applicant starts with documents. A passport or a CV can be read into the answers when they choose that on the upload. A photo or a scanned PDF is read the same way when `Vision:ApiKey` or `XAI_API_KEY` is set. Leave the key empty in appsettings and set it with user secrets or the environment. A confirmed answer stays until they choose to replace it. The representative can see which answers came from a document.
 
 ## Run locally
 
@@ -46,7 +46,7 @@ Blob__Container=intake
 
 ## Demo accounts
 
-Password for every account is `Northline-demo-1`. Staff also enter the six digit code shown on the authenticator screen. That hint exists only when `Demo:ShowMfaCode` is true.
+Password for every account is `Northline-demo-1`. Staff also enter the six digit code shown on the authenticator screen. That hint exists only when `Demo:ShowMfaCode` is true. Applicants enter a code emailed to them. In Development that code is also shown on the sign-in page.
 
 | Who | Email | Firm |
 | --- | --- | --- |
@@ -54,11 +54,17 @@ Password for every account is `Northline-demo-1`. Staff also enter the six digit
 | Mei Nguyen, applicant | mei@northline.example | Northline |
 | Sam Okonkwo, firm admin | sam@northline.example | Northline |
 | Leo Marsh, professional | leo@harbour.example | Harbour, review off |
-| Ada Pell, platform admin | ada@webern.example | Admin at /admin/login |
+| Ada Pell, platform admin | ada@webern.example | Platform desk at /admin/login |
+
+Northline has intake, forms, and CRM. Harbour has intake only, so the other products stay off. Staff open `/t/northline/desk`. Ada manages firms and product switches from `/admin`.
 
 Mei has a visitor file in draft, a study file with a change request, a visitor-plus-study file, and a Best PR pathway file. The study passport expiry is in the past so the fake reviewer can cite it. None of these people are real applicants. The pathway file's answers are a sample single-applicant profile so the case desk can show an indicative CRS.
 
-In Development, the documents step can upload `samples/sample-passport.pdf` and `samples/sample-resume.pdf`. Accepting that draft fills empty identity fields and the personal-history timeline. A confirmed answer stays until Replace is ticked.
+In Development, the documents step can upload `samples/sample-passport.pdf` and `samples/sample-resume.pdf`. With Read this into my answers left on, that fills empty identity fields and the personal-history timeline. A confirmed answer stays until Replace is ticked. A scanned passport or CV uses the vision key:
+
+```bash
+dotnet user-secrets set "Vision:ApiKey" "<key>" --project src/Intake.Web
+```
 
 ## Tests
 
@@ -71,4 +77,4 @@ The tenancy tests create a database on `127.0.0.1,14333` and drop it. Override t
 
 ## What is intentionally absent
 
-No billing. `SubscriptionStatus` is the seam. Official IMM PDFs checked in this repo are XFA, so Generate downloads a field plan and a data sheet instead of a filled official file. No email sender. An invite is a link the professional copies. No Azure deploy from this repo. The template is `infra/main.bicep`.
+No billing. `SubscriptionStatus` is the seam. Generate writes the November 2025 IMM 5476 from the answers when Python and pikepdf are installed (`tools/requirements-fill.txt`). The other forms in the pack are still a field plan and a data sheet. The app does not submit the form. An invite is emailed from hello@hexagonfusion.com.au. A new client chooses a password and confirms a code from that inbox. Someone who already has an account is asked to log in, and a code is emailed at sign-in. Staff still use an authenticator. No Azure deploy from this repo. The template is `infra/main.bicep`.

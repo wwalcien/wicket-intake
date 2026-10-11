@@ -52,6 +52,6 @@ public class MfaModel : PageModel
         await _directory.OpenAsync(slug, user.Id);
         return _tenant.Role == FirmRole.Applicant
             ? RedirectToPage("Mine", new { slug })
-            : RedirectToPage("Work", new { slug });
+            : RedirectToPage("Desk", new { slug });
     }
 }

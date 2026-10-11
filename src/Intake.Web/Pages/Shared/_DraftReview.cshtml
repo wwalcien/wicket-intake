@@ -5,8 +5,8 @@
     var states = Model.States;
 }
 <section class="draft-review" aria-label="Draft from @batch.DocumentName">
-    <h3>Draft from the document, not verified</h3>
-    <p class="hint">@batch.DocumentName. Nothing here is saved until you accept it.</p>
+    <h3>Found on @batch.DocumentName</h3>
+    <p class="hint">Nothing here is in the form until you add it. You can change an answer after it is read in.</p>
     @if (!string.IsNullOrWhiteSpace(batch.Failure))
     {
         <p class="draft-fail" role="status">@batch.Failure</p>
@@ -32,7 +32,7 @@
                         <label for="@boxId">@item.Label</label>
                         <p class="draft-value">@item.Display</p>
                         <p class="meta">@item.DocumentName@(item.Page is null ? "" : ", page " + item.Page)@(string.IsNullOrWhiteSpace(item.Snippet) ? "" : ". " + item.Snippet)</p>
-                        <p class="meta @(item.Confidence == DraftRules.Low ? "draft-low" : "")">@(item.Confidence == DraftRules.High ? "High confidence" : "Low confidence. It stays blank unless you select it.")</p>
+                        <p class="meta @(item.Confidence == DraftRules.Low ? "draft-low" : "")">@(item.Confidence == DraftRules.High ? "Clear read. It can go straight into the form." : "Low confidence. It stays blank unless you select it.")</p>
                         @if (!string.IsNullOrWhiteSpace(item.Notice))
                         {
                             <p class="meta">@item.Notice</p>
@@ -48,10 +48,13 @@
             <p class="row">
                 @if (batch.Proposals.Count > 0)
                 {
-                    <button type="submit" name="decision" value="all" class="secondary">Accept all</button>
-                    <button type="submit" name="decision" value="selected" class="secondary">Accept selected</button>
+                    <button type="submit" name="decision" value="selected">Read selected into my answers</button>
                 }
-                <button type="submit" name="decision" value="discard" class="secondary">Discard</button>
+                else
+                {
+                    <button type="submit" name="decision" value="reread">Read this into my answers</button>
+                }
+                <button type="submit" name="decision" value="discard" class="secondary">Leave them out</button>
             </p>
         </form>
     }
@@ -64,7 +67,7 @@
                     <p class="prompt">@item.Label</p>
                     <p class="draft-value">@item.Display</p>
                     <p class="meta">@item.DocumentName@(item.Page is null ? "" : ", page " + item.Page)@(string.IsNullOrWhiteSpace(item.Snippet) ? "" : ". " + item.Snippet)</p>
-                    <p class="meta @(item.Confidence == DraftRules.Low ? "draft-low" : "")">@(item.Confidence == DraftRules.High ? "High confidence" : "Low confidence. It stays blank unless you select it.")</p>
+                    <p class="meta @(item.Confidence == DraftRules.Low ? "draft-low" : "")">@(item.Confidence == DraftRules.High ? "Clear read. It can go straight into the form." : "Low confidence. It stays blank unless you select it.")</p>
                     @if (!string.IsNullOrWhiteSpace(item.Notice))
                     {
                         <p class="meta">@item.Notice</p>

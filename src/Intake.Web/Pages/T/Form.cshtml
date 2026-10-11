@@ -37,6 +37,10 @@ else
     var to = from + pageFields.Count - 1;
     <div class="ask">
         <p class="meta"><span class="phase">@file.Phase</span> @ApplicationRules.Summary(file.Applications, file.Program)</p>
+        @if (!string.IsNullOrWhiteSpace(file.CarryNote))
+        {
+            <p class="banner" role="status">@file.CarryNote</p>
+        }
         @if (file.CaseMode == ApplicationRules.Exploratory)
         {
             <p class="banner">This intake asks what your representative needs in order to compare permanent residence pathways. It is not a decision that you should apply, and it is not a retainer.</p>
@@ -80,7 +84,7 @@ else
                 <p class="assistant-kicker">Your file</p>
                 <h1>@file.ApplicantName</h1>
                 <p class="ask-line">@home.Line</p>
-                <p class="meta">Start by uploading a passport or a resume. You review every draft before it is saved.</p>
+                <p class="meta">Start with a passport or a CV. Leave Read this into my answers ticked, and the form fills in. You can change any of it.</p>
                 <p class="meta">@home.Answered of @home.Total answered.</p>
             </div>
         </section>
@@ -157,7 +161,7 @@ else
             }
             @if (open.Id == "documents")
             {
-                <p class="hint">Uploads come first. A passport or a resume can draft answers for you to check.</p>
+                <p class="hint">Tick Read this into my answers. A passport or CV then fills the form, including a photo or a scanned PDF. Turn the box off to keep the file only.</p>
                 @if (Model.ShowSamples && file.CanEdit)
                 {
                     <div class="row">
@@ -205,7 +209,8 @@ else
                         CanReplace = file.CanEdit && DocumentRules.ApplicantMayReplace(field.Locked, ask is not null, true),
                         ChangeNote = ask?.Note,
                         UploadHandler = "Upload",
-                        ViewHandler = "File"
+                        ViewHandler = "File",
+                        OfferRead = file.CanEdit && DraftRules.Reads(field.Key)
                     };
                     <partial name="_FileTile" model="tile" />
                 }
@@ -241,6 +246,10 @@ else
                                 <div class="ask-note">
                                     <p>The firm asked for a change. @ask.Note</p>
                                 </div>
+                            }
+                            @if (file.Origins is not null && file.Origins.TryGetValue(field.Key, out var fromUpload) && fromUpload == "document")
+                            {
+                                <p class="meta">Read from your upload. Change it if it is wrong.</p>
                             }
                             @if (field.Key == HistoryRules.Key)
                             {
@@ -347,7 +356,7 @@ else
             }
         </dialog>
         <script src="~/js/ask.js"></script>
-        <script src="~/js/files.js"></script>
+        <script src="~/js/files.js" asp-append-version="true"></script>
         <script src="~/js/history.js"></script>
     }
 }

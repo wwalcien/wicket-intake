@@ -145,12 +145,14 @@ public sealed class SqlBox : IAsyncDisposable
     public TenantContext Tenant { get; }
     public AppDbContext Db { get; }
     public CaseDesk Desk { get; }
+    public UserManager<AppUser> Users { get; }
+    public MemoryBlobStore Blobs { get; }
     private readonly string _name;
     private readonly string _password;
     private readonly ServiceProvider _services;
     private readonly IServiceScope _scope;
 
-    private SqlBox(string name, string password, ServiceProvider services, IServiceScope scope, TenantContext tenant, AppDbContext db, CaseDesk desk)
+    private SqlBox(string name, string password, ServiceProvider services, IServiceScope scope, TenantContext tenant, AppDbContext db, CaseDesk desk, UserManager<AppUser> users, MemoryBlobStore blobs)
     {
         _name = name;
         _password = password;
@@ -159,9 +161,13 @@ public sealed class SqlBox : IAsyncDisposable
         Tenant = tenant;
         Db = db;
         Desk = desk;
+        Users = users;
+        Blobs = blobs;
     }
 
-    public static async Task<SqlBox> Open()
+    public static Task<SqlBox> Open() => Open(null);
+
+    public static async Task<SqlBox> Open(IDocumentVision? vision)
     {
         var password = Environment.GetEnvironmentVariable("INTAKE_SA_PASSWORD") ?? "DevOnly_ChangeMe_1a";
         var name = "intake_" + Guid.NewGuid().ToString("N");
@@ -181,15 +187,20 @@ public sealed class SqlBox : IAsyncDisposable
         services.AddLogging();
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(cs));
         services.AddIdentity<AppUser, IdentityRole<Guid>>().AddEntityFrameworkStores<AppDbContext>();
-        services.AddSingleton<IBlobStore>(new MemoryBlobStore());
+        var blobs = new MemoryBlobStore();
+        services.AddSingleton<IBlobStore>(blobs);
         services.AddSingleton<ICaseReviewer>(new FakeCaseReviewer());
+        services.AddSingleton<IDocumentVision>(vision ?? new NoDocumentVision());
+        services.AddScoped<EntitlementService>();
+        services.AddScoped<Intake.Application.Products.IEntitlementGate>(provider => provider.GetRequiredService<EntitlementService>());
         services.AddScoped<CaseDesk>();
         var provider = services.BuildServiceProvider();
         var scope = provider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.EnsureCreatedAsync();
         var desk = scope.ServiceProvider.GetRequiredService<CaseDesk>();
-        return new SqlBox(name, password, provider, scope, tenant, db, desk);
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        return new SqlBox(name, password, provider, scope, tenant, db, desk, users, blobs);
     }
 
     public async ValueTask DisposeAsync()

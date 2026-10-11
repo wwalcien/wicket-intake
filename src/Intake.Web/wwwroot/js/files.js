@@ -121,8 +121,14 @@
     data.set("file", file, file.name);
     var xhr = new XMLHttpRequest();
     xhr.open("POST", form.getAttribute("action"));
+    xhr.timeout = 150000;
     xhr.setRequestHeader("X-Wicket-Upload", "1");
     xhr.setRequestHeader("Accept", "application/json");
+    xhr.upload.onload = function () {
+      var fill = form.querySelector("[name=fill]");
+      if (status) status.textContent = fill && fill.checked ? "Reading the scan into your answers." : "Saving the file.";
+      if (pick) pick.textContent = "Reading";
+    };
     xhr.upload.onprogress = function (event) {
       if (!bar || !event.lengthComputable || !event.total) return;
       var percent = Math.max(8, Math.round((event.loaded / event.total) * 100));
@@ -173,6 +179,17 @@
       if (progress) progress.hidden = true;
       if (status) {
         status.textContent = "Upload failed.";
+        status.className = "file-status is-bad";
+      }
+    };
+    xhr.ontimeout = function () {
+      if (pick) {
+        pick.disabled = false;
+        pick.textContent = previous && previous.name ? "Replace" : "Upload";
+      }
+      if (progress) progress.hidden = true;
+      if (status) {
+        status.textContent = "The scan took too long to read. Try again.";
         status.className = "file-status is-bad";
       }
     };

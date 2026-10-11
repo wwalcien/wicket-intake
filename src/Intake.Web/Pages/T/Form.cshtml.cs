@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Intake.Web.Pages.T;
 
+[RequireProduct(ProductId.Intake)]
 public class FormModel : PageModel
 {
     private readonly TenantContext _tenant;
@@ -102,9 +103,12 @@ public class FormModel : PageModel
 
         await using var stream = new MemoryStream();
         await file.CopyToAsync(stream);
+        var fill = string.Equals(Request.Form["fill"], "true", StringComparison.Ordinal);
         var error = await _desk.UploadAsync(id, requirementKey, file.FileName, stream.ToArray());
         if (error is null)
         {
+            if (fill && DraftRules.Reads(requirementKey))
+                DraftNote = await _desk.ReadIntoFieldsAsync(id, requirementKey);
             if (UploadJson.Requested(Request))
             {
                 var opened = await _desk.OpenAsync(id);
@@ -130,12 +134,13 @@ public class FormModel : PageModel
         if (!ShowSamples)
             return RedirectToPage(new { slug, id, section = "documents" });
         var resume = string.Equals(kind, "resume", StringComparison.Ordinal);
+        var documentKey = resume ? DraftRules.ResumeDocument : DraftRules.PassportDocument;
         var error = await _desk.UploadAsync(
             id,
-            resume ? DraftRules.ResumeDocument : DraftRules.PassportDocument,
+            documentKey,
             resume ? "sample-resume.pdf" : "sample-passport.pdf",
             resume ? SampleDocuments.ResumePdf() : SampleDocuments.PassportPdf());
-        DraftNote = error;
+        DraftNote = error ?? await _desk.ReadIntoFieldsAsync(id, documentKey);
         return RedirectToPage(new { slug, id, section = "documents" });
     }
 
@@ -143,9 +148,12 @@ public class FormModel : PageModel
     {
         if (_tenant.Role != FirmRole.Applicant)
             return RedirectToPage("Login", new { slug });
-        DraftNote = decision == "discard"
-            ? await _desk.DiscardDraftAsync(id, documentKey)
-            : await _desk.AcceptDraftAsync(id, documentKey, decision == "all", pick, replace);
+        DraftNote = decision switch
+        {
+            "discard" => await _desk.DiscardDraftAsync(id, documentKey),
+            "reread" => await _desk.RereadAsync(id, documentKey),
+            _ => await _desk.AcceptDraftAsync(id, documentKey, decision == "all", pick, replace)
+        };
         return RedirectToPage(new { slug, id, section = "documents" });
     }
 

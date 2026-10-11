@@ -1,0 +1,48 @@
+@page "/admin/firms"
+@model Intake.Web.Pages.Admin.Firms.IndexModel
+@{
+    ViewData["Title"] = "Firms";
+}
+<h1>Firms</h1>
+<p class="lede">Each firm is a site. Products decide whether that site has intake, immigration forms, and CRM.</p>
+<p><a class="button" href="/admin/firms/new">New firm</a></p>
+@if (Model.Firms.Count == 0)
+{
+    <p class="card">No firms yet.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Status</th>
+                    <th>Products</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var firm in Model.Firms)
+            {
+                var products = new List<string>();
+                if (firm.Intake) products.Add("Intake");
+                if (firm.Forms) products.Add("Forms");
+                if (firm.Crm) products.Add("CRM");
+                <tr>
+                    <td>@firm.Name</td>
+                    <td><code>@firm.Slug</code></td>
+                    <td>@firm.Status</td>
+                    <td>@(products.Count == 0 ? "None" : string.Join(", ", products))</td>
+                    <td>
+                        <a href="/admin/firms/@firm.Id">Edit</a>
+                        · <a href="/admin/firms/@firm.Id/admin">Assign admin</a>
+                        · <a href="/t/@firm.Slug">Open site</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

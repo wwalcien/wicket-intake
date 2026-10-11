@@ -150,6 +150,34 @@ public class CatalogueTests
         Assert.True(doc.RootElement.GetProperty("provisional").GetBoolean());
     }
 
+    [Fact]
+    public void Identity_is_added_only_when_the_file_has_no_passport_slot()
+    {
+        var release = ReleaseCodec.Parse(File.ReadAllText(SeedPath()));
+        var empty = new Dictionary<string, string>();
+        Assert.Contains(CatalogueRules.FormsFor(release, "family", empty), form => form.Code == "IDENTITY");
+        Assert.Contains(CatalogueRules.FormsFor(release, "work", empty), form => form.Code == "IDENTITY");
+        Assert.Contains(CatalogueRules.FormsFor(release, "ee", empty), form => form.Code == "IDENTITY");
+        Assert.Contains(CatalogueRules.FormsFor(release, "pnp", empty), form => form.Code == "IDENTITY");
+        Assert.Contains(CatalogueRules.FormsFor(release, "aip", empty), form => form.Code == "IDENTITY");
+        Assert.Contains(CatalogueRules.FormsFor(release, "rural", empty), form => form.Code == "IDENTITY");
+        Assert.DoesNotContain(CatalogueRules.FormsFor(release, "visitor", empty), form => form.Code == "IDENTITY");
+        Assert.DoesNotContain(CatalogueRules.FormsFor(release, "study", empty), form => form.Code == "IDENTITY");
+        Assert.DoesNotContain(CatalogueRules.FormsFor(release, "exploratory", empty), form => form.Code == "IDENTITY");
+
+        var family = CatalogueRules.Compose(release, "family", empty, NoDocs);
+        Assert.Contains(family.Documents, document => document.Key == "doc.passport");
+        Assert.Contains(family.Questions, question => question.Key == "passport.number");
+        var visitor = CatalogueRules.Compose(release, "visitor", empty, NoDocs);
+        Assert.Equal(1, visitor.Documents.Count(document => document.Key == "doc.passport"));
+        var mixed = CatalogueRules.Compose(
+            release,
+            new[] { new AppRef("visitor_trv", "visitor"), new AppRef("family_sponsor_outland", "family") },
+            empty,
+            NoDocs);
+        Assert.Equal(1, mixed.Documents.Count(document => document.Key == "doc.passport"));
+    }
+
     private static ExportField Field(FormExport export, string key) => export.Fields.Single(field => field.Key == key);
 
     private static string SeedPath()

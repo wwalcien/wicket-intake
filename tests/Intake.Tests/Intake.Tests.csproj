@@ -22,12 +22,20 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\Intake.Domain\Intake.Domain.csproj" />
     <ProjectReference Include="..\..\src\Intake.Rules\Intake.Rules.csproj" />
     <ProjectReference Include="..\..\src\Intake.Data\Intake.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="..\..\catalogue\ca-mvp.release.json" Link="catalogue\ca-mvp.release.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5476e.pdf" Link="forms\ca\imm5476e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5645e.pdf" Link="forms\ca\imm5645e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5707e.pdf" Link="forms\ca\imm5707e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5257e.pdf" Link="forms\ca\imm5257e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm1294e.pdf" Link="forms\ca\imm1294e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\forms\ca\imm5669e.pdf" Link="forms\ca\imm5669e.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\tools\fill_imm5476.py" Link="tools\fill_imm5476.py" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

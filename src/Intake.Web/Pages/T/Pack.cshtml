@@ -1,0 +1,85 @@
+@page "/t/{slug}/forms/{id:guid}"
+@model Intake.Web.Pages.T.PackModel
+@using Intake.Rules
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = "Form pack";
+    ViewData["Guide"] = "View PDF fills the form from these answers when you click it. Change a field, then view again. The interview stays on the file.";
+    var pack = Model.Pack;
+}
+<p class="crumb"><a href="/t/@Model.Slug/forms">Form packs</a></p>
+<h1>@(pack?.ClientName ?? "Form pack")</h1>
+@if (Model.Error is not null)
+{
+    <p class="errors" role="alert">@Model.Error</p>
+}
+@if (pack is null)
+{
+    <p class="card">That pack was not found.</p>
+}
+else
+{
+    <p class="lede">@pack.Program · @StaffGuide.Phase(pack.Phase). This screen does not give advice.</p>
+    @if (!string.IsNullOrWhiteSpace(pack.CarryNote))
+    {
+        <p class="banner" role="status">@pack.CarryNote</p>
+    }
+    @if (Model.Fields.Count > 0 && pack.CanEdit)
+    {
+        <form id="pack-answers" method="post" class="card">
+            @foreach (var field in Model.Fields)
+            {
+                <label for="f-@field.Key">@field.Label</label>
+                <input id="f-@field.Key" name="answers[@field.Key]" value="@field.Value" />
+            }
+            <p><button type="submit">Save answers</button></p>
+            <p class="meta">Representative name, membership, email, and phone are filled from Practice, Representative, when you click View PDF.</p>
+        </form>
+    }
+    @foreach (var form in pack.Forms)
+    {
+        var official = OfficialForms.HasBlank(form.Code);
+        var government = form.Code.StartsWith("IMM", StringComparison.Ordinal);
+        <section class="card">
+            <h2>@form.Title</h2>
+            <p class="meta">@form.Code</p>
+            <p class="row">
+                @if (pack.CanEdit && Model.Fields.Count > 0)
+                {
+                    <button type="submit" class="button" form="pack-answers" formtarget="_blank" asp-page-handler="Pdf" asp-route-form="@form.Code">@(official ? "View PDF" : "View data sheet")</button>
+                }
+                else
+                {
+                    <a class="button" asp-page-handler="Pdf" asp-route-form="@form.Code" target="_blank" rel="noopener">@(official ? "View PDF" : "View data sheet")</a>
+                }
+            </p>
+            @if (official)
+            {
+                <p class="meta">This fills the official form from these answers when you click it.@(pack.CanEdit ? " Change a field and click again to fill a new copy." : "") Review it in Acrobat Reader, validate the barcode, and sign. This app does not submit.</p>
+            }
+            else if (government)
+            {
+                <p class="meta">This fills a data sheet from these answers when you click it. The official @form.Code is still completed in Acrobat from this list.</p>
+            }
+            else
+            {
+                <p class="meta">This fills a PDF of these answers when you click it.</p>
+            }
+            <div class="table-wrap">
+                <table class="fields">
+                    <thead><tr><th>Field</th><th>Value</th><th>PDF field</th></tr></thead>
+                    <tbody>
+                    @foreach (var field in form.Fields)
+                    {
+                        <tr>
+                            <td>@field.Label</td>
+                            <td>@(string.IsNullOrEmpty(field.Value) ? "—" : field.Value)</td>
+                            <td><code>@(field.PdfField ?? "")</code></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}

@@ -1,3 +1,7 @@
+using System.Diagnostics;
+using Intake.Application.Brand;
+using Intake.Application.Products;
+using Intake.Application.Tenancy;
 using Intake.Data;
 using Intake.Rules;
 using Microsoft.AspNetCore.Identity;
@@ -33,7 +37,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<FirmDirectory>();
+builder.Services.AddScoped<EntitlementService>();
+builder.Services.AddScoped<IEntitlementGate>(services => services.GetRequiredService<EntitlementService>());
+builder.Services.AddScoped<FirmProvisioningService>();
+builder.Services.AddScoped<IFirmProvisioning>(services => services.GetRequiredService<FirmProvisioningService>());
+builder.Services.AddScoped<BrandEditor>();
+builder.Services.AddScoped<IBrandEditor>(services => services.GetRequiredService<BrandEditor>());
+builder.Services.AddScoped<ClientBook>();
+builder.Services.AddScoped<IClientBook>(services => services.GetRequiredService<ClientBook>());
+builder.Services.AddScoped<SiteChrome>();
 builder.Services.AddScoped<CaseDesk>();
+builder.Services.AddSingleton<SmtpMail>();
+builder.Services.AddSingleton<FirmMail>();
 builder.Services.AddScoped<SourceMonitor>();
 builder.Services.AddHttpClient("sources", client => client.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.AddHostedService<WatchHostedService>();
@@ -50,6 +65,18 @@ builder.Services.AddSingleton<ICaseReviewer>(_ =>
         return new AzureOpenAiReviewer(builder.Configuration["Ai:Deployment"]);
     return new FakeCaseReviewer();
 });
+
+if (string.Equals(builder.Configuration["Vision:Provider"], "xai", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHttpClient<IDocumentVision, XaiDocumentVision>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(120);
+    });
+}
+else
+{
+    builder.Services.AddSingleton<IDocumentVision, NoDocumentVision>();
+}
 
 var app = builder.Build();
 app.Use(async (context, next) =>
@@ -72,6 +99,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.EnsureCreatedAsync();
+    await IntakeSeeder.PatchPlatformAsync(db);
     var catalogue = FindCatalogue(app);
     await IntakeSeeder.PatchFamilyFormAsync(db);
     await IntakeSeeder.PatchDocumentsAsync(db);
@@ -79,11 +107,31 @@ using (var scope = app.Services.CreateScope())
     await IntakeSeeder.PatchDraftsAsync(db);
     await IntakeSeeder.SeedAsync(scope.ServiceProvider, catalogue);
     await IntakeSeeder.EnsureMultiDemoAsync(scope.ServiceProvider);
+    await IntakeSeeder.EnsurePlatformAsync(scope.ServiceProvider);
     await IntakeSeeder.PublishCurrentAsync(db, catalogue, repinOpenCases: app.Environment.IsDevelopment());
     await scope.ServiceProvider.GetRequiredService<IBlobStore>().EnsureAsync(CancellationToken.None);
 }
 
+app.Lifetime.ApplicationStarted.Register(() => OpenSite(app));
 app.Run();
+
+static void OpenSite(WebApplication app)
+{
+    if (!app.Environment.IsDevelopment())
+        return;
+    var url = app.Urls.FirstOrDefault(item => item.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        ?? app.Urls.FirstOrDefault(item => item.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        ?? "http://localhost:47231";
+    Console.WriteLine("Opening " + url);
+    try
+    {
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
+    catch (System.ComponentModel.Win32Exception)
+    {
+        Console.WriteLine("The site is running at " + url + ".");
+    }
+}
 
 static string FindCatalogue(WebApplication app)
 {

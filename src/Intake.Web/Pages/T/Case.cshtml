@@ -2,13 +2,14 @@
 @model Intake.Web.Pages.T.CaseModel
 @using Intake.Rules
 @{
+    Layout = "_Layout.Admin";
     ViewData["Title"] = "File";
-    ViewData["MainClass"] = "wide";
+    ViewData["Guide"] = "Review this interview. Suggestions on this page are for you. The applicant does not see them as advice.";
     var file = Model.Opened;
     string Anchor(string key) => "field-" + key.Replace('.', '-');
 }
 @section Head {
-    <link rel="stylesheet" href="~/css/desk.css" />
+    <link rel="stylesheet" href="~/css/desk.css" asp-append-version="true" />
 }
 @if (file is null)
 {
@@ -21,8 +22,14 @@ else
     var health = file.Board.Health;
     var meterScale = Math.Max(1, Math.Max(health.Risks, Math.Max(health.Warnings, health.Complete)));
     int Meter(int value) => value <= 0 ? 0 : Math.Clamp((int)Math.Round(8.0 * value / meterScale), 1, 8);
+    <p class="crumb"><a href="/t/@Model.Slug/work">Files</a> · @file.ApplicantName</p>
+    <p class="next-step">@StaffGuide.Next(file.Phase, file.ApplicantName, Math.Max(0, file.RequiredTotal - file.RequiredFilled), file.Changes.Count(item => item.Status == "Open"))</p>
     <div class="desk">
-        <p class="meta">@file.ApplicantEmail · @ApplicationRules.Summary(file.Applications, file.Program) · <span class="phase">@file.Phase</span></p>
+        <p class="meta">@file.ApplicantEmail · @ApplicationRules.Summary(file.Applications, file.Program) · <span class="phase">@StaffGuide.Phase(file.Phase)</span></p>
+        @if (!string.IsNullOrWhiteSpace(file.CarryNote))
+        {
+            <p class="banner" role="status">@file.CarryNote</p>
+        }
         @if (file.Provisional || Model.Notice is not null)
         {
             <details class="info-strip">
@@ -183,7 +190,7 @@ else
                 <div class="health-copy">
                     <p class="assistant-kicker">Case health</p>
                     <h2>@file.ApplicantName</h2>
-                    <p class="meta">Phase @health.Phase. Forms @health.FormsPercent%.</p>
+                    <p class="meta">@StaffGuide.Phase(health.Phase). Forms @health.FormsPercent%.</p>
                 </div>
                 <div class="ring-wrap" aria-label="Readiness @health.Readiness percent">
                     <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
@@ -258,7 +265,7 @@ else
                 <p class="meta"><span class="tone-icon tone-@card.Tone.ToString().ToLowerInvariant()" aria-hidden="true"></span> @card.ToneLabel. @card.Percent%.</p>
                 @if (card.Id == "forms")
                 {
-                    <p class="meta">IMM 5476 is included when this firm represents the applicant. The official files probed so far are XFA, so Generate downloads a field plan and a data sheet. It does not fill or submit the official PDF.</p>
+                    <p class="meta">Generate fills the official IMM forms on this file from the answers. Open each PDF in Acrobat Reader, review, validate the barcode, and sign. This app does not submit. Pathway sheets stay a data sheet in the same zip.</p>
                     @if (file.CanSetFamilyForm)
                     {
                         <form method="post" asp-page-handler="FamilyForm">
@@ -283,7 +290,7 @@ else
                     {
                         <p class="meta">Family information form: IMM @file.FamilyForm.</p>
                     }
-                    <p class="row"><a class="button" asp-page-handler="Plans">Generate field plans</a></p>
+                    <p class="row"><a class="button" asp-page-handler="Plans">Generate filled forms</a></p>
                     @foreach (var form in card.Forms)
                     {
                         var percent = form.Total == 0 ? 0 : (100 * form.Filled / form.Total);
@@ -391,7 +398,7 @@ else
                     var uploadedDocs = file.Documents.Count(doc => doc.Uploaded);
                     var documentTotal = file.Documents.Count;
                     <p class="meta">Replace keeps the earlier file. You see every version. The applicant sees only the current one.</p>
-                    <p class="hint">A passport or a resume can draft answers. The applicant accepts them before anything is saved.</p>
+                    <p class="hint">The applicant can tick Read this into my answers. Clear lines then go into the form, and they can change them.</p>
                     @if (file.Drafts is { Count: > 0 })
                     {
                         foreach (var batch in file.Drafts)
@@ -497,6 +504,6 @@ else
             </dialog>
         }
     </div>
-    <script src="~/js/desk.js"></script>
-    <script src="~/js/files.js"></script>
+    <script src="~/js/desk.js" asp-append-version="true"></script>
+    <script src="~/js/files.js" asp-append-version="true"></script>
 }

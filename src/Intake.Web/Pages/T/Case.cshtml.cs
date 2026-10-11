@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Intake.Web.Pages.T;
 
+[RequireProduct(ProductId.Intake)]
 public class CaseModel : PageModel
 {
     private readonly TenantContext _tenant;
@@ -20,6 +21,7 @@ public class CaseModel : PageModel
 
     public CaseFile? Opened { get; private set; }
     public string? Notice { get; private set; }
+    public string Slug => _tenant.Slug;
 
     public async Task<IActionResult> OnGet(Guid id)
     {
@@ -112,25 +114,43 @@ public class CaseModel : PageModel
         var plans = await _desk.PlansAsync(id);
         if (plans is null)
             return NotFound();
+        var official = new List<(string Name, byte[] Bytes)>();
+        var missed = new List<string>();
+        foreach (var plan in plans.Where(item => OfficialForms.HasBlank(item.FormCode)))
+        {
+            var filled = await _desk.TryOfficialAsync(id, plan.FormCode);
+            if (filled?.Pdf is not null)
+                official.Add((plan.FormCode + ".pdf", filled.Pdf));
+            else if (filled is not null)
+                missed.Add(plan.FormCode + (string.IsNullOrWhiteSpace(filled.Reason) ? "" : ": " + filled.Reason));
+        }
+
         var note = new StringBuilder();
         note.AppendLine("These files contain applicant answers.");
         note.AppendLine("Keep them on this computer. Do not paste them into a cloud chat.");
-        note.AppendLine("A desktop agent may type the field plan into Adobe Acrobat Reader on this machine.");
+        if (official.Count > 0)
+        {
+            note.AppendLine(string.Join(", ", official.Select(item => item.Name)) + (official.Count == 1 ? " is the official form with answers written in." : " are the official forms with answers written in."));
+            note.AppendLine("Open each PDF in Acrobat Reader, review every field, validate the barcode, and sign.");
+            note.AppendLine("This app does not submit the form.");
+        }
+
+        foreach (var line in missed)
+            note.AppendLine("The official " + line + " The field plan is included.");
         note.AppendLine("The professional reviews every field, validates the barcode, and signs.");
-        note.AppendLine("The agent does not submit the form.");
+        note.AppendLine("This app does not submit the form.");
         var files = new List<(string Name, byte[] Bytes)>
         {
             ("READ-ME.txt", Encoding.UTF8.GetBytes(note.ToString()))
         };
+        files.AddRange(official);
         foreach (var plan in plans)
         {
-            note.AppendLine(plan.FormCode + " kind " + plan.PdfKind + " mode " + plan.FillMode);
             files.Add((plan.FormCode + "-field-plan.json", Encoding.UTF8.GetBytes(FormRules.PlanJson(plan))));
             files.Add((plan.FormCode + "-data-sheet.pdf", DataSheet.Pdf(plan)));
         }
 
-        files[0] = ("READ-ME.txt", Encoding.UTF8.GetBytes(note.ToString()));
-        return File(DataSheet.Zip(files), "application/zip", "field-plans.zip");
+        return File(DataSheet.Zip(files), "application/zip", "form-pack.zip");
     }
 
     public async Task<IActionResult> OnGetExport(string slug, Guid id, string form, string format)

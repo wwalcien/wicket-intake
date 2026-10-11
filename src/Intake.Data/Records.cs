@@ -1,3 +1,5 @@
+using Intake.Domain.Products;
+using Intake.Domain.Tenancy;
 using Intake.Rules;
 using Microsoft.AspNetCore.Identity;
 
@@ -11,6 +13,9 @@ public interface ITenantOwned
 public sealed class TenantRecord
 {
     public Guid Id { get; set; }
+    public TenantKind Type { get; set; } = TenantKind.Firm;
+    public Guid? ParentTenantId { get; set; }
+    public string DataKey { get; set; } = "";
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public string PrimaryColor { get; set; } = "#1C1915";
@@ -32,12 +37,46 @@ public sealed class TenantRecord
     public string RepFee { get; set; } = "";
 }
 
+public sealed class TenantDomainRecord
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public string Host { get; set; } = "";
+    public bool IsPrimary { get; set; }
+}
+
+public sealed class FirmProductRecord : ITenantOwned
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public ProductId Product { get; set; }
+    public bool Enabled { get; set; }
+}
+
+public sealed class ClientRecord : ITenantOwned
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public string DisplayName { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public ClientStatus Status { get; set; } = ClientStatus.Lead;
+    public Guid? OwnerUserId { get; set; }
+    public string Notes { get; set; } = "";
+    public Guid? LinkedUserId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
 public sealed class AppUser : IdentityUser<Guid>
 {
     public string DisplayName { get; set; } = "";
     public string? TotpSecret { get; set; }
     public bool TotpConfirmed { get; set; }
     public bool IsPlatformAdmin { get; set; }
+    public string? EmailCodeHash { get; set; }
+    public DateTimeOffset? EmailCodeExpiresAt { get; set; }
+    public int EmailCodeAttempts { get; set; }
 }
 
 public sealed class MembershipRecord : ITenantOwned
@@ -58,6 +97,8 @@ public sealed class CaseRecord : ITenantOwned
     public string ApplicationsJson { get; set; } = "[]";
     public string ReleaseHash { get; set; } = "";
     public CasePhase Phase { get; set; }
+    public Guid? ClientId { get; set; }
+    public string? CarryNote { get; set; }
     public Guid ApplicantUserId { get; set; }
     public string ApplicantEmail { get; set; } = "";
     public string ApplicantName { get; set; } = "";
@@ -185,6 +226,11 @@ public sealed class InviteRecord : ITenantOwned
     public string FamilyForm { get; set; } = "5645";
     public string CaseMode { get; set; } = "targeted";
     public string ApplicationsJson { get; set; } = "[]";
+    public Guid? ClientId { get; set; }
+    public Guid? PendingUserId { get; set; }
+    public string? VerificationHash { get; set; }
+    public DateTimeOffset? VerificationExpiresAt { get; set; }
+    public int VerificationAttempts { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset? AcceptedAt { get; set; }
 }

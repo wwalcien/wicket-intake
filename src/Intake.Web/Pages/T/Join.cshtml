@@ -8,19 +8,49 @@
 {
     <p class="errors" role="alert">This invite is no longer valid.</p>
 }
+else if (Model.NeedsCode)
+{
+    <p class="lede">Enter the six-digit code emailed to @Model.Invite.Email.</p>
+    @if (Model.Error is not null)
+    {
+        <div class="errors" role="alert">@Model.Error</div>
+    }
+    @if (Model.DemoCode is not null)
+    {
+        <p class="banner">Development code @Model.DemoCode. It was also emailed.</p>
+    }
+    <form method="post" asp-page-handler="Confirm" class="card">
+        <label for="code">Email code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required />
+        <p class="row"><button type="submit">Confirm and open the file</button></p>
+    </form>
+    <form method="post" asp-page-handler="Resend">
+        <p class="row"><button class="secondary" type="submit">Email a new code</button></p>
+    </form>
+}
+else if (Model.UseLogin)
+{
+    <p class="lede">@Model.Invite.Email already has an account. Log in, and we email a code to finish signing in.</p>
+    @if (Model.Error is not null)
+    {
+        <div class="errors" role="alert">@Model.Error</div>
+    }
+    <p class="row"><a href="/t/@Model.Slug/login">Sign in</a></p>
+}
 else
 {
-    <p class="lede">@Model.Invite.Email is invited to a @Model.Invite.Program file at @Model.FirmName.</p>
+    <p class="lede">@Model.Invite.Email is invited to complete forms at @Model.FirmName. Choose a password. We email a code next. There is no authenticator app.</p>
     @if (Model.Error is not null)
     {
         <div class="errors" role="alert">@Model.Error</div>
     }
     <form method="post" class="card">
-        <label for="name">Your name</label>
-        <input id="name" name="displayName" autocomplete="name" required />
+        <label for="email">Email</label>
+        <input id="email" type="email" value="@Model.Invite.Email" autocomplete="username" readonly />
         <label for="password">Password</label>
         <input id="password" name="password" type="password" autocomplete="new-password" required />
+        <p class="meta">At least 10 characters, with a capital letter and a digit.</p>
         <label><input type="checkbox" name="consent" value="true" /> I agree that this firm may store my answers and documents in @Model.Region to prepare an immigration file.</label>
-        <p class="row"><button type="submit">Accept and open the file</button></p>
+        <p class="row"><button type="submit">Email me the code</button></p>
     </form>
 }

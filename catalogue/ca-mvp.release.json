@@ -186,8 +186,29 @@
     },
     {
       "key": "study.field",
-      "kind": "text",
-      "prompt": "Field of study."
+      "kind": "choice",
+      "prompt": "Field of study.",
+      "options": [
+        "Arts/Humanities/Social Science",
+        "Arts, Fine/Visual/Performing",
+        "Business/Commerce",
+        "Computing/IT",
+        "ESL/FSL",
+        "Flight Training",
+        "Hospitality/Tourism",
+        "Law",
+        "Medicine",
+        "Science, Applied",
+        "Sciences, General",
+        "Sciences, Health",
+        "Trades/Vocational",
+        "Theology/Religious Studies",
+        "Other",
+        "Agric/Agric Ops/Rel Sciences",
+        "Architecture and Rel Services",
+        "Biological/Biomed Sciences",
+        "Business/Mgmt/Marketing"
+      ]
     },
     {
       "key": "study.start_date",
@@ -510,6 +531,732 @@
       "key": "pathway.goal",
       "kind": "text",
       "prompt": "What you want the representative to sort out. This is not a choice of program."
+    },
+    {
+      "key": "person.uci",
+      "kind": "text",
+      "prompt": "Unique client identifier, if you have been given one."
+    },
+    {
+      "key": "person.city_of_birth",
+      "kind": "text",
+      "prompt": "City or town where you were born."
+    },
+    {
+      "key": "person.alias",
+      "kind": "yesNo",
+      "prompt": "Have you ever used any other name, such as a name at birth, a maiden name, or a nickname?"
+    },
+    {
+      "key": "person.alias_family_name",
+      "kind": "text",
+      "prompt": "That other family name."
+    },
+    {
+      "key": "person.alias_given_names",
+      "kind": "text",
+      "prompt": "Those other given names."
+    },
+    {
+      "key": "person.marital_date",
+      "kind": "date",
+      "prompt": "Date of the marriage, or the date the common-law relationship began."
+    },
+    {
+      "key": "person.native_name",
+      "kind": "text",
+      "prompt": "Your name written in your original language, if it uses another script."
+    },
+    {
+      "key": "language.native",
+      "kind": "text",
+      "prompt": "Your native language."
+    },
+    {
+      "key": "language.able",
+      "kind": "choice",
+      "prompt": "Which of English or French are you able to communicate in?",
+      "options": [
+        "English",
+        "French",
+        "Both",
+        "Neither"
+      ]
+    },
+    {
+      "key": "language.comfortable",
+      "kind": "text",
+      "prompt": "Language you are most at ease in."
+    },
+    {
+      "key": "language.tested",
+      "kind": "yesNo",
+      "prompt": "Have you taken a test from a designated testing agency to assess your English or French?"
+    },
+    {
+      "key": "residence.country",
+      "kind": "text",
+      "prompt": "Country or territory where you live now."
+    },
+    {
+      "key": "residence.status",
+      "kind": "choice",
+      "prompt": "Your status in that country or territory.",
+      "options": [
+        "Citizen",
+        "Permanent resident",
+        "Visitor",
+        "Worker",
+        "Student",
+        "Other",
+        "Protected person",
+        "Refugee claimant"
+      ]
+    },
+    {
+      "key": "residence.status_other",
+      "kind": "text",
+      "prompt": "Describe that other status."
+    },
+    {
+      "key": "residence.from",
+      "kind": "date",
+      "prompt": "Date you started living there."
+    },
+    {
+      "key": "residence.to",
+      "kind": "date",
+      "prompt": "Date that stay ends, if it has an end date."
+    },
+    {
+      "key": "residence.previous",
+      "kind": "yesNo",
+      "prompt": "During the past five years, have you lived in any country or territory other than your country of citizenship or the country where you live now, for more than six months?"
+    },
+    {
+      "key": "residence.previous_country",
+      "kind": "text",
+      "prompt": "That other country or territory."
+    },
+    {
+      "key": "residence.previous_status",
+      "kind": "choice",
+      "prompt": "Your status in that other country or territory.",
+      "options": [
+        "Citizen",
+        "Permanent resident",
+        "Visitor",
+        "Worker",
+        "Student",
+        "Other",
+        "Protected person",
+        "Refugee claimant"
+      ]
+    },
+    {
+      "key": "residence.previous_from",
+      "kind": "date",
+      "prompt": "Date you started living in that other country or territory."
+    },
+    {
+      "key": "residence.previous_to",
+      "kind": "date",
+      "prompt": "Date you stopped living in that other country or territory."
+    },
+    {
+      "key": "residence.applying_from_home",
+      "kind": "yesNo",
+      "prompt": "Are you applying from the country or territory where you live now?"
+    },
+    {
+      "key": "residence.applying_country",
+      "kind": "text",
+      "prompt": "Country or territory you are applying from."
+    },
+    {
+      "key": "residence.applying_status",
+      "kind": "choice",
+      "prompt": "Your status in the country or territory you are applying from.",
+      "options": [
+        "Citizen",
+        "Permanent resident",
+        "Visitor",
+        "Worker",
+        "Student",
+        "Other",
+        "Protected person",
+        "Refugee claimant"
+      ]
+    },
+    {
+      "key": "residence.applying_from",
+      "kind": "date",
+      "prompt": "Date you started living in the country or territory you are applying from."
+    },
+    {
+      "key": "residence.applying_to",
+      "kind": "date",
+      "prompt": "Date that stay ends, if it has an end date."
+    },
+    {
+      "key": "passport.taiwan",
+      "kind": "yesNo",
+      "prompt": "For this trip, will you use a passport issued by the Ministry of Foreign Affairs in Taiwan that includes your personal identification number?"
+    },
+    {
+      "key": "passport.israeli",
+      "kind": "yesNo",
+      "prompt": "For this trip, will you use a national Israeli passport?"
+    },
+    {
+      "key": "identity.has_document",
+      "kind": "yesNo",
+      "prompt": "Do you have a national identity document?"
+    },
+    {
+      "key": "identity.number",
+      "kind": "text",
+      "prompt": "National identity document number."
+    },
+    {
+      "key": "identity.country",
+      "kind": "text",
+      "prompt": "Country or territory that issued that document."
+    },
+    {
+      "key": "identity.issue_date",
+      "kind": "date",
+      "prompt": "Date that document was issued."
+    },
+    {
+      "key": "identity.expiry_date",
+      "kind": "date",
+      "prompt": "Date that document expires, if it has an expiry date."
+    },
+    {
+      "key": "us_pr.has_card",
+      "kind": "yesNo",
+      "prompt": "Are you a lawful permanent resident of the United States with a valid green card?"
+    },
+    {
+      "key": "us_pr.number",
+      "kind": "text",
+      "prompt": "Green card number."
+    },
+    {
+      "key": "us_pr.expiry",
+      "kind": "date",
+      "prompt": "Date the green card expires."
+    },
+    {
+      "key": "address.po_box",
+      "kind": "text",
+      "prompt": "Post office box, if you use one for mail."
+    },
+    {
+      "key": "address.unit",
+      "kind": "text",
+      "prompt": "Apartment or unit number."
+    },
+    {
+      "key": "address.street_number",
+      "kind": "text",
+      "prompt": "Street number."
+    },
+    {
+      "key": "address.street_name",
+      "kind": "text",
+      "prompt": "Street name."
+    },
+    {
+      "key": "address.province",
+      "kind": "choice",
+      "prompt": "Province or territory, when the address is in Canada.",
+      "options": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "key": "address.postal_code",
+      "kind": "text",
+      "prompt": "Postal code or zip code."
+    },
+    {
+      "key": "address.district",
+      "kind": "text",
+      "prompt": "District, if your address uses one."
+    },
+    {
+      "key": "address.same_as_mailing",
+      "kind": "yesNo",
+      "prompt": "Is your residential address the same as your mailing address?"
+    },
+    {
+      "key": "address.home_unit",
+      "kind": "text",
+      "prompt": "Apartment or unit at your residential address."
+    },
+    {
+      "key": "address.home_street_number",
+      "kind": "text",
+      "prompt": "Street number at your residential address."
+    },
+    {
+      "key": "address.home_street_name",
+      "kind": "text",
+      "prompt": "Street name at your residential address."
+    },
+    {
+      "key": "address.home_city",
+      "kind": "text",
+      "prompt": "City or town of your residential address."
+    },
+    {
+      "key": "address.home_country",
+      "kind": "text",
+      "prompt": "Country or territory of your residential address."
+    },
+    {
+      "key": "address.home_province",
+      "kind": "choice",
+      "prompt": "Province or territory of your residential address, when it is in Canada.",
+      "options": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "key": "address.home_postal_code",
+      "kind": "text",
+      "prompt": "Postal code of your residential address."
+    },
+    {
+      "key": "phone.type",
+      "kind": "choice",
+      "prompt": "Type of telephone number.",
+      "options": [
+        "Home",
+        "Mobile",
+        "Work"
+      ]
+    },
+    {
+      "key": "background.tuberculosis",
+      "kind": "yesNo",
+      "prompt": "Within the past two years, have you or a family member had tuberculosis of the lungs, or been in close contact with a person with tuberculosis?"
+    },
+    {
+      "key": "background.health_services",
+      "kind": "yesNo",
+      "prompt": "Do you have a physical or mental disorder that would require social or health services, other than medication, during a stay in Canada?"
+    },
+    {
+      "key": "background.health_details",
+      "kind": "longText",
+      "prompt": "If you answered yes to either health question, give the details and the family member's name if it applies."
+    },
+    {
+      "key": "background.overstay",
+      "kind": "yesNo",
+      "prompt": "Have you ever remained beyond the validity of your status, attended school without authorization, or worked without authorization in Canada?"
+    },
+    {
+      "key": "background.previous_canada",
+      "kind": "yesNo",
+      "prompt": "Have you previously applied to enter or remain in Canada?"
+    },
+    {
+      "key": "background.refusal_details",
+      "kind": "longText",
+      "prompt": "If you answered yes to a refusal, an overstay, or a previous application to Canada, give the details."
+    },
+    {
+      "key": "background.criminal",
+      "kind": "yesNo",
+      "prompt": "Have you ever committed, been arrested for, been charged with, or been convicted of any criminal offence in any country or territory?"
+    },
+    {
+      "key": "background.criminal_details",
+      "kind": "longText",
+      "prompt": "If you answered yes to the criminal offence question, give the details."
+    },
+    {
+      "key": "background.military",
+      "kind": "yesNo",
+      "prompt": "Did you serve in any military, militia, or civil defence unit, or in a security organization or police force, including non-obligatory national service, reserve, or volunteer units?"
+    },
+    {
+      "key": "background.military_details",
+      "kind": "longText",
+      "prompt": "If you answered yes, give the dates of service and the countries or territories where you served."
+    },
+    {
+      "key": "background.violent_group",
+      "kind": "yesNo",
+      "prompt": "Are you, or have you ever been, a member of or associated with any political party or other group that has engaged in or advocated violence, or that has been associated with criminal activity?"
+    },
+    {
+      "key": "background.ill_treatment",
+      "kind": "yesNo",
+      "prompt": "Have you ever witnessed or participated in the ill treatment of prisoners or civilians, looting, or desecration of religious buildings?"
+    },
+    {
+      "key": "education.post_secondary",
+      "kind": "yesNo",
+      "prompt": "Have you had any post-secondary education, including university, college, or apprenticeship?"
+    },
+    {
+      "key": "education.school",
+      "kind": "text",
+      "prompt": "Name of the school."
+    },
+    {
+      "key": "education.field",
+      "kind": "text",
+      "prompt": "Field of study at that school."
+    },
+    {
+      "key": "education.from",
+      "kind": "date",
+      "prompt": "Date those studies started."
+    },
+    {
+      "key": "education.to",
+      "kind": "date",
+      "prompt": "Date those studies ended."
+    },
+    {
+      "key": "education.city",
+      "kind": "text",
+      "prompt": "City or town of that school."
+    },
+    {
+      "key": "education.country",
+      "kind": "text",
+      "prompt": "Country or territory of that school."
+    },
+    {
+      "key": "education.province",
+      "kind": "choice",
+      "prompt": "Province or territory of that school, when it is in Canada.",
+      "options": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "key": "education.credential",
+      "kind": "text",
+      "prompt": "Certificate, diploma, or degree from that school."
+    },
+    {
+      "key": "education.years_elementary",
+      "kind": "number",
+      "prompt": "Number of years of elementary or primary school."
+    },
+    {
+      "key": "education.years_secondary",
+      "kind": "number",
+      "prompt": "Number of years of secondary or high school."
+    },
+    {
+      "key": "education.years_university",
+      "kind": "number",
+      "prompt": "Number of years of university or other post-secondary study."
+    },
+    {
+      "key": "education.years_trade",
+      "kind": "number",
+      "prompt": "Number of years of trade or apprenticeship training."
+    },
+    {
+      "key": "employment.job",
+      "kind": "text",
+      "prompt": "Your current job or activity."
+    },
+    {
+      "key": "employment.employer",
+      "kind": "text",
+      "prompt": "Name of your current employer, school, or facility."
+    },
+    {
+      "key": "employment.current_from",
+      "kind": "date",
+      "prompt": "Date that job or activity started."
+    },
+    {
+      "key": "employment.city",
+      "kind": "text",
+      "prompt": "City or town of that job or activity."
+    },
+    {
+      "key": "employment.country",
+      "kind": "text",
+      "prompt": "Country or territory of that job or activity."
+    },
+    {
+      "key": "employment.province",
+      "kind": "choice",
+      "prompt": "Province or territory of that job, when it is in Canada.",
+      "options": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "key": "visit.host_relationship",
+      "kind": "text",
+      "prompt": "Your relationship to the person you will stay with in Canada."
+    },
+    {
+      "key": "visit.host_address",
+      "kind": "text",
+      "prompt": "That person's address in Canada."
+    },
+    {
+      "key": "visit.purpose_details",
+      "kind": "text",
+      "prompt": "Describe the other purpose of the visit."
+    },
+    {
+      "key": "study.city",
+      "kind": "text",
+      "prompt": "City or town of the school."
+    },
+    {
+      "key": "study.address",
+      "kind": "text",
+      "prompt": "Street address of the school."
+    },
+    {
+      "key": "study.tuition",
+      "kind": "number",
+      "prompt": "Tuition amount, in Canadian dollars."
+    },
+    {
+      "key": "study.room_board",
+      "kind": "number",
+      "prompt": "Room and board amount, in Canadian dollars."
+    },
+    {
+      "key": "study.other_costs",
+      "kind": "number",
+      "prompt": "Other study costs, in Canadian dollars."
+    },
+    {
+      "key": "study.funds",
+      "kind": "number",
+      "prompt": "Funds available for your studies, in Canadian dollars."
+    },
+    {
+      "key": "study.expenses_paid_by",
+      "kind": "choice",
+      "prompt": "Who will pay these expenses?",
+      "options": [
+        "Myself",
+        "Parents",
+        "Other"
+      ]
+    },
+    {
+      "key": "study.expenses_other",
+      "kind": "text",
+      "prompt": "Who else will pay, if you chose other."
+    },
+    {
+      "key": "study.student_id",
+      "kind": "text",
+      "prompt": "Student number, if the school has given you one."
+    },
+    {
+      "key": "study.caq_expiry",
+      "kind": "date",
+      "prompt": "Date the Quebec acceptance certificate expires."
+    },
+    {
+      "key": "study.pal_number",
+      "kind": "text",
+      "prompt": "Provincial attestation letter number, if you have one."
+    },
+    {
+      "key": "study.pal_expiry",
+      "kind": "date",
+      "prompt": "Date that attestation letter expires, if it has an expiry date."
+    },
+    {
+      "key": "family.father_given",
+      "kind": "text",
+      "prompt": "Your father's given names."
+    },
+    {
+      "key": "family.father_dob",
+      "kind": "date",
+      "prompt": "Your father's date of birth."
+    },
+    {
+      "key": "family.father_city",
+      "kind": "text",
+      "prompt": "City or town where your father was born."
+    },
+    {
+      "key": "family.father_country",
+      "kind": "text",
+      "prompt": "Country or territory where your father was born."
+    },
+    {
+      "key": "family.father_death",
+      "kind": "date",
+      "prompt": "Your father's date of death, if he has died."
+    },
+    {
+      "key": "family.mother_given",
+      "kind": "text",
+      "prompt": "Your mother's given names."
+    },
+    {
+      "key": "family.mother_dob",
+      "kind": "date",
+      "prompt": "Your mother's date of birth."
+    },
+    {
+      "key": "family.mother_city",
+      "kind": "text",
+      "prompt": "City or town where your mother was born."
+    },
+    {
+      "key": "family.mother_country",
+      "kind": "text",
+      "prompt": "Country or territory where your mother was born."
+    },
+    {
+      "key": "family.mother_death",
+      "kind": "date",
+      "prompt": "Your mother's date of death, if she has died."
+    },
+    {
+      "key": "declaration.convicted",
+      "kind": "yesNo",
+      "prompt": "Have you been convicted of a crime or offence in Canada for which a pardon has not been granted under the Criminal Records Act of Canada?"
+    },
+    {
+      "key": "declaration.charged",
+      "kind": "yesNo",
+      "prompt": "Have you been convicted of, or are you currently charged with, on trial for, or party to a crime or offence, or subject of any criminal proceedings in any other country or territory?"
+    },
+    {
+      "key": "declaration.refugee_claim",
+      "kind": "yesNo",
+      "prompt": "Have you made a claim for refugee protection in Canada, at a Canadian visa office abroad, in any other country or territory, or with the United Nations High Commissioner for Refugees?"
+    },
+    {
+      "key": "declaration.refused_pr",
+      "kind": "yesNo",
+      "prompt": "Have you been refused refugee status, an immigrant or permanent resident visa, including a Certificat de selection du Quebec or a Provincial Nominee Program application, or a visitor or temporary resident visa, to Canada or any other country or territory?"
+    },
+    {
+      "key": "declaration.removed",
+      "kind": "yesNo",
+      "prompt": "Have you been refused admission to, or ordered to leave, Canada or any other country or territory?"
+    },
+    {
+      "key": "declaration.war_crime",
+      "kind": "yesNo",
+      "prompt": "Have you been involved in an act of genocide, a war crime, or a crime against humanity?"
+    },
+    {
+      "key": "declaration.violence",
+      "kind": "yesNo",
+      "prompt": "Have you used, planned, or advocated the use of armed struggle or violence to reach political, religious, or social objectives?"
+    },
+    {
+      "key": "declaration.violent_group",
+      "kind": "yesNo",
+      "prompt": "Have you been associated with a group that used, uses, advocated, or advocates armed struggle or violence to reach political, religious, or social objectives?"
+    },
+    {
+      "key": "declaration.criminal_group",
+      "kind": "yesNo",
+      "prompt": "Have you been a member of an organization that is or was engaged in an activity that is part of a pattern of criminal activity?"
+    },
+    {
+      "key": "declaration.detained",
+      "kind": "yesNo",
+      "prompt": "Have you been detained, incarcerated, or put in jail?"
+    },
+    {
+      "key": "declaration.health",
+      "kind": "yesNo",
+      "prompt": "Have you had any serious disease or physical or mental disorder?"
+    },
+    {
+      "key": "declaration.details",
+      "kind": "longText",
+      "prompt": "If you answered yes to any of those questions, give the details."
+    },
+    {
+      "key": "declaration.organizations",
+      "kind": "longText",
+      "prompt": "Organizations you have supported, belonged to, or been associated with. Include political, social, youth, student, union, and professional associations, and the city and country. Write NONE if there are none."
+    },
+    {
+      "key": "declaration.government",
+      "kind": "longText",
+      "prompt": "Government positions you have held, with the country, department, and activities. Write NONE if there are none."
+    },
+    {
+      "key": "declaration.military",
+      "kind": "longText",
+      "prompt": "Military or paramilitary service, with dates and countries. Write NONE if there is none."
+    },
+    {
+      "key": "declaration.addresses",
+      "kind": "longText",
+      "prompt": "Street and number of each address where you have lived since your 18th birthday, or for the past 10 years if that period is shorter. Do not use a post office box. Write NONE if you have no other address to list."
     }
   ],
   "forms": [
@@ -959,6 +1706,1433 @@
           "legalLabel": "Prior refusal",
           "csvColumn": "visa_refused",
           "pdfField": "PriorRefusal"
+        },
+        {
+          "key": "person.uci",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 20,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "UCI",
+          "csvColumn": "person_uci",
+          "pdfField": "UCI"
+        },
+        {
+          "key": "person.city_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 21,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "City of birth",
+          "csvColumn": "person_city_of_birth",
+          "pdfField": "CityOfBirth"
+        },
+        {
+          "key": "person.alias",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 22,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Other name",
+          "csvColumn": "person_alias",
+          "pdfField": "Alias"
+        },
+        {
+          "key": "person.alias_family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 23,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "legalLabel": "Other family name",
+          "csvColumn": "person_alias_family_name",
+          "pdfField": "AliasFamilyName"
+        },
+        {
+          "key": "person.alias_given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 24,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "legalLabel": "Other given names",
+          "csvColumn": "person_alias_given_names",
+          "pdfField": "AliasGivenNames"
+        },
+        {
+          "key": "person.marital_date",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 25,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Date of marriage or common-law",
+          "csvColumn": "person_marital_date",
+          "pdfField": "MarriageDate"
+        },
+        {
+          "key": "language.native",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 26,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Native language",
+          "csvColumn": "language_native",
+          "pdfField": "NativeLanguage"
+        },
+        {
+          "key": "language.able",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 27,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English or French",
+          "csvColumn": "language_able",
+          "pdfField": "AbleToCommunicate"
+        },
+        {
+          "key": "language.comfortable",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 28,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "language.able",
+            "value": "Both"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "language.able",
+            "value": "Both"
+          },
+          "legalLabel": "Language most at ease",
+          "csvColumn": "language_comfortable",
+          "pdfField": "LanguageAtEase"
+        },
+        {
+          "key": "language.tested",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 29,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Language test",
+          "csvColumn": "language_tested",
+          "pdfField": "LanguageTest"
+        },
+        {
+          "key": "residence.country",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 30,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Country of residence",
+          "csvColumn": "residence_country",
+          "pdfField": "CurrentCountry"
+        },
+        {
+          "key": "residence.status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 31,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Status",
+          "csvColumn": "residence_status",
+          "pdfField": "CurrentStatus"
+        },
+        {
+          "key": "residence.status_other",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 32,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.status",
+            "value": "Other"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.status",
+            "value": "Other"
+          },
+          "legalLabel": "Other status",
+          "csvColumn": "residence_status_other",
+          "pdfField": "CurrentStatusOther"
+        },
+        {
+          "key": "residence.from",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 33,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Residence from",
+          "csvColumn": "residence_from",
+          "pdfField": "ResidenceFrom"
+        },
+        {
+          "key": "residence.to",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 34,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Residence to",
+          "csvColumn": "residence_to",
+          "pdfField": "ResidenceTo"
+        },
+        {
+          "key": "residence.previous",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 35,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Previous country",
+          "csvColumn": "residence_previous",
+          "pdfField": "PreviousResidence"
+        },
+        {
+          "key": "residence.previous_country",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 36,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous country name",
+          "csvColumn": "residence_previous_country",
+          "pdfField": "PreviousCountry"
+        },
+        {
+          "key": "residence.previous_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 37,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous status",
+          "csvColumn": "residence_previous_status",
+          "pdfField": "PreviousStatus"
+        },
+        {
+          "key": "residence.previous_from",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 38,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous from",
+          "csvColumn": "residence_previous_from",
+          "pdfField": "PreviousFrom"
+        },
+        {
+          "key": "residence.previous_to",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 39,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous to",
+          "csvColumn": "residence_previous_to",
+          "pdfField": "PreviousTo"
+        },
+        {
+          "key": "residence.applying_from_home",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 40,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Applying from home",
+          "csvColumn": "residence_applying_from_home",
+          "pdfField": "ApplyingFromHome"
+        },
+        {
+          "key": "residence.applying_country",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 41,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "legalLabel": "Country where applying",
+          "csvColumn": "residence_applying_country",
+          "pdfField": "ApplyingCountry"
+        },
+        {
+          "key": "residence.applying_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 42,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "legalLabel": "Status where applying",
+          "csvColumn": "residence_applying_status",
+          "pdfField": "ApplyingStatus"
+        },
+        {
+          "key": "residence.applying_from",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 43,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "legalLabel": "Applying from date",
+          "csvColumn": "residence_applying_from",
+          "pdfField": "ApplyingFrom"
+        },
+        {
+          "key": "residence.applying_to",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 44,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Applying to date",
+          "csvColumn": "residence_applying_to",
+          "pdfField": "ApplyingTo"
+        },
+        {
+          "key": "address.po_box",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Post office box",
+          "csvColumn": "address_po_box",
+          "pdfField": "POBox"
+        },
+        {
+          "key": "address.unit",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Apartment",
+          "csvColumn": "address_unit",
+          "pdfField": "Apt"
+        },
+        {
+          "key": "address.street_number",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Street number",
+          "csvColumn": "address_street_number",
+          "pdfField": "StreetNum"
+        },
+        {
+          "key": "address.street_name",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 9,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Street name",
+          "csvColumn": "address_street_name",
+          "pdfField": "StreetName"
+        },
+        {
+          "key": "address.province",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Province",
+          "csvColumn": "address_province",
+          "pdfField": "Province"
+        },
+        {
+          "key": "address.postal_code",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 11,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Postal code",
+          "csvColumn": "address_postal_code",
+          "pdfField": "PostalCode"
+        },
+        {
+          "key": "address.district",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "District",
+          "csvColumn": "address_district",
+          "pdfField": "District"
+        },
+        {
+          "key": "address.same_as_mailing",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 13,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Same as mailing",
+          "csvColumn": "address_same_as_mailing",
+          "pdfField": "SameAsMailing"
+        },
+        {
+          "key": "address.home_unit",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 14,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Home apartment",
+          "csvColumn": "address_home_unit",
+          "pdfField": "HomeApt"
+        },
+        {
+          "key": "address.home_street_number",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 15,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home street number",
+          "csvColumn": "address_home_street_number",
+          "pdfField": "HomeStreetNum"
+        },
+        {
+          "key": "address.home_street_name",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 16,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home street name",
+          "csvColumn": "address_home_street_name",
+          "pdfField": "HomeStreetName"
+        },
+        {
+          "key": "address.home_city",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 17,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home city",
+          "csvColumn": "address_home_city",
+          "pdfField": "HomeCity"
+        },
+        {
+          "key": "address.home_country",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 18,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home country",
+          "csvColumn": "address_home_country",
+          "pdfField": "HomeCountry"
+        },
+        {
+          "key": "address.home_province",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 19,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Home province",
+          "csvColumn": "address_home_province",
+          "pdfField": "HomeProvince"
+        },
+        {
+          "key": "address.home_postal_code",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 20,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home postal code",
+          "csvColumn": "address_home_postal_code",
+          "pdfField": "HomePostalCode"
+        },
+        {
+          "key": "phone.type",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 21,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Phone type",
+          "csvColumn": "phone_type",
+          "pdfField": "PhoneType"
+        },
+        {
+          "key": "passport.taiwan",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Taiwan passport",
+          "csvColumn": "passport_taiwan",
+          "pdfField": "TaiwanPIN"
+        },
+        {
+          "key": "passport.israeli",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Israeli passport",
+          "csvColumn": "passport_israeli",
+          "pdfField": "IsraelPassport"
+        },
+        {
+          "key": "identity.has_document",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "National identity document",
+          "csvColumn": "identity_has_document",
+          "pdfField": "NationalId"
+        },
+        {
+          "key": "identity.number",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 8,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "legalLabel": "Identity document number",
+          "csvColumn": "identity_number",
+          "pdfField": "NationalIdNumber"
+        },
+        {
+          "key": "identity.country",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 9,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "legalLabel": "Identity document country",
+          "csvColumn": "identity_country",
+          "pdfField": "NationalIdCountry"
+        },
+        {
+          "key": "identity.issue_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 10,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "legalLabel": "Identity document issued",
+          "csvColumn": "identity_issue_date",
+          "pdfField": "NationalIdIssued"
+        },
+        {
+          "key": "identity.expiry_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 11,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Identity document expiry",
+          "csvColumn": "identity_expiry_date",
+          "pdfField": "NationalIdExpiry"
+        },
+        {
+          "key": "us_pr.has_card",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "US permanent resident card",
+          "csvColumn": "us_pr_has_card",
+          "pdfField": "UsCard"
+        },
+        {
+          "key": "us_pr.number",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 13,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "legalLabel": "Green card number",
+          "csvColumn": "us_pr_number",
+          "pdfField": "UsCardNumber"
+        },
+        {
+          "key": "us_pr.expiry",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 14,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "legalLabel": "Green card expiry",
+          "csvColumn": "us_pr_expiry",
+          "pdfField": "UsCardExpiry"
+        },
+        {
+          "key": "background.tuberculosis",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Tuberculosis",
+          "csvColumn": "background_tuberculosis",
+          "pdfField": "Tuberculosis"
+        },
+        {
+          "key": "background.health_services",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Health services",
+          "csvColumn": "background_health_services",
+          "pdfField": "HealthServices"
+        },
+        {
+          "key": "background.health_details",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 4,
+          "visibleWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.tuberculosis",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.health_services",
+                "value": "yes"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.tuberculosis",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.health_services",
+                "value": "yes"
+              }
+            ]
+          },
+          "legalLabel": "Health details",
+          "csvColumn": "background_health_details",
+          "pdfField": "HealthDetails"
+        },
+        {
+          "key": "background.overstay",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Overstay",
+          "csvColumn": "background_overstay",
+          "pdfField": "Overstay"
+        },
+        {
+          "key": "background.previous_canada",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Previous application to Canada",
+          "csvColumn": "background_previous_canada",
+          "pdfField": "PreviousCanada"
+        },
+        {
+          "key": "background.refusal_details",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 7,
+          "visibleWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.overstay",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.visa_refused",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.previous_canada",
+                "value": "yes"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.overstay",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.visa_refused",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.previous_canada",
+                "value": "yes"
+              }
+            ]
+          },
+          "legalLabel": "Refusal details",
+          "csvColumn": "background_refusal_details",
+          "pdfField": "RefusalDetails"
+        },
+        {
+          "key": "background.criminal",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Criminal offence",
+          "csvColumn": "background_criminal",
+          "pdfField": "Criminal"
+        },
+        {
+          "key": "background.criminal_details",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 9,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "background.criminal",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "background.criminal",
+            "value": "yes"
+          },
+          "legalLabel": "Criminal details",
+          "csvColumn": "background_criminal_details",
+          "pdfField": "CriminalDetails"
+        },
+        {
+          "key": "background.military",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Military service",
+          "csvColumn": "background_military",
+          "pdfField": "Military"
+        },
+        {
+          "key": "background.military_details",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 11,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "background.military",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "background.military",
+            "value": "yes"
+          },
+          "legalLabel": "Military details",
+          "csvColumn": "background_military_details",
+          "pdfField": "MilitaryDetails"
+        },
+        {
+          "key": "background.violent_group",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Group associated with violence",
+          "csvColumn": "background_violent_group",
+          "pdfField": "ViolentGroup"
+        },
+        {
+          "key": "background.ill_treatment",
+          "section": "Background",
+          "sectionOrder": 6,
+          "order": 13,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Ill treatment",
+          "csvColumn": "background_ill_treatment",
+          "pdfField": "IllTreatment"
+        },
+        {
+          "key": "education.post_secondary",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Post-secondary education",
+          "csvColumn": "education_post_secondary",
+          "pdfField": "PostSecondary"
+        },
+        {
+          "key": "education.school",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 2,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "School",
+          "csvColumn": "education_school",
+          "pdfField": "School"
+        },
+        {
+          "key": "education.field",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 3,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "Field of study",
+          "csvColumn": "education_field",
+          "pdfField": "EducationField"
+        },
+        {
+          "key": "education.from",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 4,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "Studies from",
+          "csvColumn": "education_from",
+          "pdfField": "EducationFrom"
+        },
+        {
+          "key": "education.to",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 5,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "Studies to",
+          "csvColumn": "education_to",
+          "pdfField": "EducationTo"
+        },
+        {
+          "key": "education.city",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 6,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "School city",
+          "csvColumn": "education_city",
+          "pdfField": "EducationCity"
+        },
+        {
+          "key": "education.country",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 7,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "School country",
+          "csvColumn": "education_country",
+          "pdfField": "EducationCountry"
+        },
+        {
+          "key": "education.province",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 8,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "School province",
+          "csvColumn": "education_province",
+          "pdfField": "EducationProvince"
+        },
+        {
+          "key": "employment.employer",
+          "section": "Employment",
+          "sectionOrder": 5,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employer",
+          "csvColumn": "employment_employer",
+          "pdfField": "Employer"
+        },
+        {
+          "key": "employment.current_from",
+          "section": "Employment",
+          "sectionOrder": 5,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employment from",
+          "csvColumn": "employment_current_from",
+          "pdfField": "EmploymentFrom"
+        },
+        {
+          "key": "employment.city",
+          "section": "Employment",
+          "sectionOrder": 5,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employment city",
+          "csvColumn": "employment_city",
+          "pdfField": "EmploymentCity"
+        },
+        {
+          "key": "employment.country",
+          "section": "Employment",
+          "sectionOrder": 5,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employment country",
+          "csvColumn": "employment_country",
+          "pdfField": "EmploymentCountry"
+        },
+        {
+          "key": "employment.province",
+          "section": "Employment",
+          "sectionOrder": 5,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Employment province",
+          "csvColumn": "employment_province",
+          "pdfField": "EmploymentProvince"
+        },
+        {
+          "key": "visit.host_relationship",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 6,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "legalLabel": "Host relationship",
+          "csvColumn": "visit_host_relationship",
+          "pdfField": "HostRelationship"
+        },
+        {
+          "key": "visit.host_address",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 7,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "family"
+          },
+          "legalLabel": "Host address",
+          "csvColumn": "visit_host_address",
+          "pdfField": "HostAddress"
+        },
+        {
+          "key": "visit.purpose_details",
+          "section": "Details of the visit",
+          "sectionOrder": 4,
+          "order": 8,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "other"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "visit.purpose",
+            "value": "other"
+          },
+          "legalLabel": "Other purpose",
+          "csvColumn": "visit_purpose_details",
+          "pdfField": "PurposeOther"
         }
       ],
       "documents": [
@@ -1511,6 +3685,1588 @@
           "legalLabel": "Prior refusal",
           "csvColumn": "visa_refused",
           "pdfField": "PriorRefusal"
+        },
+        {
+          "key": "person.uci",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 20,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "UCI",
+          "csvColumn": "person_uci",
+          "pdfField": "UCI"
+        },
+        {
+          "key": "person.city_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 21,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "City of birth",
+          "csvColumn": "person_city_of_birth",
+          "pdfField": "CityOfBirth"
+        },
+        {
+          "key": "person.alias",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 22,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Other name",
+          "csvColumn": "person_alias",
+          "pdfField": "Alias"
+        },
+        {
+          "key": "person.alias_family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 23,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "legalLabel": "Other family name",
+          "csvColumn": "person_alias_family_name",
+          "pdfField": "AliasFamilyName"
+        },
+        {
+          "key": "person.alias_given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 24,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "person.alias",
+            "value": "yes"
+          },
+          "legalLabel": "Other given names",
+          "csvColumn": "person_alias_given_names",
+          "pdfField": "AliasGivenNames"
+        },
+        {
+          "key": "person.marital_date",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 25,
+          "visibleWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "requiredWhen": {
+            "op": "anyOf",
+            "key": "person.marital_status",
+            "values": [
+              "married",
+              "common_law"
+            ]
+          },
+          "legalLabel": "Date of marriage or common-law",
+          "csvColumn": "person_marital_date",
+          "pdfField": "MarriageDate"
+        },
+        {
+          "key": "language.native",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 26,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Native language",
+          "csvColumn": "language_native",
+          "pdfField": "NativeLanguage"
+        },
+        {
+          "key": "language.able",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 27,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "English or French",
+          "csvColumn": "language_able",
+          "pdfField": "AbleToCommunicate"
+        },
+        {
+          "key": "language.comfortable",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 28,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "language.able",
+            "value": "Both"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "language.able",
+            "value": "Both"
+          },
+          "legalLabel": "Language most at ease",
+          "csvColumn": "language_comfortable",
+          "pdfField": "LanguageAtEase"
+        },
+        {
+          "key": "language.tested",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 29,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Language test",
+          "csvColumn": "language_tested",
+          "pdfField": "LanguageTest"
+        },
+        {
+          "key": "residence.country",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 30,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Country of residence",
+          "csvColumn": "residence_country",
+          "pdfField": "CurrentCountry"
+        },
+        {
+          "key": "residence.status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 31,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Status",
+          "csvColumn": "residence_status",
+          "pdfField": "CurrentStatus"
+        },
+        {
+          "key": "residence.status_other",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 32,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.status",
+            "value": "Other"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.status",
+            "value": "Other"
+          },
+          "legalLabel": "Other status",
+          "csvColumn": "residence_status_other",
+          "pdfField": "CurrentStatusOther"
+        },
+        {
+          "key": "residence.from",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 33,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Residence from",
+          "csvColumn": "residence_from",
+          "pdfField": "ResidenceFrom"
+        },
+        {
+          "key": "residence.to",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 34,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Residence to",
+          "csvColumn": "residence_to",
+          "pdfField": "ResidenceTo"
+        },
+        {
+          "key": "residence.previous",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 35,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Previous country",
+          "csvColumn": "residence_previous",
+          "pdfField": "PreviousResidence"
+        },
+        {
+          "key": "residence.previous_country",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 36,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous country name",
+          "csvColumn": "residence_previous_country",
+          "pdfField": "PreviousCountry"
+        },
+        {
+          "key": "residence.previous_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 37,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous status",
+          "csvColumn": "residence_previous_status",
+          "pdfField": "PreviousStatus"
+        },
+        {
+          "key": "residence.previous_from",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 38,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous from",
+          "csvColumn": "residence_previous_from",
+          "pdfField": "PreviousFrom"
+        },
+        {
+          "key": "residence.previous_to",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 39,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.previous",
+            "value": "yes"
+          },
+          "legalLabel": "Previous to",
+          "csvColumn": "residence_previous_to",
+          "pdfField": "PreviousTo"
+        },
+        {
+          "key": "residence.applying_from_home",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 40,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Applying from home",
+          "csvColumn": "residence_applying_from_home",
+          "pdfField": "ApplyingFromHome"
+        },
+        {
+          "key": "residence.applying_country",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 41,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "legalLabel": "Country where applying",
+          "csvColumn": "residence_applying_country",
+          "pdfField": "ApplyingCountry"
+        },
+        {
+          "key": "residence.applying_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 42,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "legalLabel": "Status where applying",
+          "csvColumn": "residence_applying_status",
+          "pdfField": "ApplyingStatus"
+        },
+        {
+          "key": "residence.applying_from",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 43,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "legalLabel": "Applying from date",
+          "csvColumn": "residence_applying_from",
+          "pdfField": "ApplyingFrom"
+        },
+        {
+          "key": "residence.applying_to",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 44,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "residence.applying_from_home",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Applying to date",
+          "csvColumn": "residence_applying_to",
+          "pdfField": "ApplyingTo"
+        },
+        {
+          "key": "address.po_box",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Post office box",
+          "csvColumn": "address_po_box",
+          "pdfField": "POBox"
+        },
+        {
+          "key": "address.unit",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Apartment",
+          "csvColumn": "address_unit",
+          "pdfField": "Apt"
+        },
+        {
+          "key": "address.street_number",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Street number",
+          "csvColumn": "address_street_number",
+          "pdfField": "StreetNum"
+        },
+        {
+          "key": "address.street_name",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 9,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Street name",
+          "csvColumn": "address_street_name",
+          "pdfField": "StreetName"
+        },
+        {
+          "key": "address.province",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Province",
+          "csvColumn": "address_province",
+          "pdfField": "Province"
+        },
+        {
+          "key": "address.postal_code",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 11,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Postal code",
+          "csvColumn": "address_postal_code",
+          "pdfField": "PostalCode"
+        },
+        {
+          "key": "address.district",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "District",
+          "csvColumn": "address_district",
+          "pdfField": "District"
+        },
+        {
+          "key": "address.same_as_mailing",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 13,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Same as mailing",
+          "csvColumn": "address_same_as_mailing",
+          "pdfField": "SameAsMailing"
+        },
+        {
+          "key": "address.home_unit",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 14,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Home apartment",
+          "csvColumn": "address_home_unit",
+          "pdfField": "HomeApt"
+        },
+        {
+          "key": "address.home_street_number",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 15,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home street number",
+          "csvColumn": "address_home_street_number",
+          "pdfField": "HomeStreetNum"
+        },
+        {
+          "key": "address.home_street_name",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 16,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home street name",
+          "csvColumn": "address_home_street_name",
+          "pdfField": "HomeStreetName"
+        },
+        {
+          "key": "address.home_city",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 17,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home city",
+          "csvColumn": "address_home_city",
+          "pdfField": "HomeCity"
+        },
+        {
+          "key": "address.home_country",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 18,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home country",
+          "csvColumn": "address_home_country",
+          "pdfField": "HomeCountry"
+        },
+        {
+          "key": "address.home_province",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 19,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Home province",
+          "csvColumn": "address_home_province",
+          "pdfField": "HomeProvince"
+        },
+        {
+          "key": "address.home_postal_code",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 20,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "address.same_as_mailing",
+            "value": "no"
+          },
+          "legalLabel": "Home postal code",
+          "csvColumn": "address_home_postal_code",
+          "pdfField": "HomePostalCode"
+        },
+        {
+          "key": "phone.type",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 21,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Phone type",
+          "csvColumn": "phone_type",
+          "pdfField": "PhoneType"
+        },
+        {
+          "key": "passport.taiwan",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Taiwan passport",
+          "csvColumn": "passport_taiwan",
+          "pdfField": "TaiwanPIN"
+        },
+        {
+          "key": "passport.israeli",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Israeli passport",
+          "csvColumn": "passport_israeli",
+          "pdfField": "IsraelPassport"
+        },
+        {
+          "key": "identity.has_document",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "National identity document",
+          "csvColumn": "identity_has_document",
+          "pdfField": "NationalId"
+        },
+        {
+          "key": "identity.number",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 8,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "legalLabel": "Identity document number",
+          "csvColumn": "identity_number",
+          "pdfField": "NationalIdNumber"
+        },
+        {
+          "key": "identity.country",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 9,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "legalLabel": "Identity document country",
+          "csvColumn": "identity_country",
+          "pdfField": "NationalIdCountry"
+        },
+        {
+          "key": "identity.issue_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 10,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "legalLabel": "Identity document issued",
+          "csvColumn": "identity_issue_date",
+          "pdfField": "NationalIdIssued"
+        },
+        {
+          "key": "identity.expiry_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 11,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "identity.has_document",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Identity document expiry",
+          "csvColumn": "identity_expiry_date",
+          "pdfField": "NationalIdExpiry"
+        },
+        {
+          "key": "us_pr.has_card",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "US permanent resident card",
+          "csvColumn": "us_pr_has_card",
+          "pdfField": "UsCard"
+        },
+        {
+          "key": "us_pr.number",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 13,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "legalLabel": "Green card number",
+          "csvColumn": "us_pr_number",
+          "pdfField": "UsCardNumber"
+        },
+        {
+          "key": "us_pr.expiry",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 14,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "us_pr.has_card",
+            "value": "yes"
+          },
+          "legalLabel": "Green card expiry",
+          "csvColumn": "us_pr_expiry",
+          "pdfField": "UsCardExpiry"
+        },
+        {
+          "key": "background.tuberculosis",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Tuberculosis",
+          "csvColumn": "background_tuberculosis",
+          "pdfField": "Tuberculosis"
+        },
+        {
+          "key": "background.health_services",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Health services",
+          "csvColumn": "background_health_services",
+          "pdfField": "HealthServices"
+        },
+        {
+          "key": "background.health_details",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 4,
+          "visibleWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.tuberculosis",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.health_services",
+                "value": "yes"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.tuberculosis",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.health_services",
+                "value": "yes"
+              }
+            ]
+          },
+          "legalLabel": "Health details",
+          "csvColumn": "background_health_details",
+          "pdfField": "HealthDetails"
+        },
+        {
+          "key": "background.overstay",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Overstay",
+          "csvColumn": "background_overstay",
+          "pdfField": "Overstay"
+        },
+        {
+          "key": "background.previous_canada",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Previous application to Canada",
+          "csvColumn": "background_previous_canada",
+          "pdfField": "PreviousCanada"
+        },
+        {
+          "key": "background.refusal_details",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 7,
+          "visibleWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.overstay",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.visa_refused",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.previous_canada",
+                "value": "yes"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "background.overstay",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.visa_refused",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "background.previous_canada",
+                "value": "yes"
+              }
+            ]
+          },
+          "legalLabel": "Refusal details",
+          "csvColumn": "background_refusal_details",
+          "pdfField": "RefusalDetails"
+        },
+        {
+          "key": "background.criminal",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Criminal offence",
+          "csvColumn": "background_criminal",
+          "pdfField": "Criminal"
+        },
+        {
+          "key": "background.criminal_details",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 9,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "background.criminal",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "background.criminal",
+            "value": "yes"
+          },
+          "legalLabel": "Criminal details",
+          "csvColumn": "background_criminal_details",
+          "pdfField": "CriminalDetails"
+        },
+        {
+          "key": "background.military",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Military service",
+          "csvColumn": "background_military",
+          "pdfField": "Military"
+        },
+        {
+          "key": "background.military_details",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 11,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "background.military",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "background.military",
+            "value": "yes"
+          },
+          "legalLabel": "Military details",
+          "csvColumn": "background_military_details",
+          "pdfField": "MilitaryDetails"
+        },
+        {
+          "key": "background.violent_group",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Group associated with violence",
+          "csvColumn": "background_violent_group",
+          "pdfField": "ViolentGroup"
+        },
+        {
+          "key": "background.ill_treatment",
+          "section": "Background",
+          "sectionOrder": 5,
+          "order": 13,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Ill treatment",
+          "csvColumn": "background_ill_treatment",
+          "pdfField": "IllTreatment"
+        },
+        {
+          "key": "education.post_secondary",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Post-secondary education",
+          "csvColumn": "education_post_secondary",
+          "pdfField": "PostSecondary"
+        },
+        {
+          "key": "education.school",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 2,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "School",
+          "csvColumn": "education_school",
+          "pdfField": "School"
+        },
+        {
+          "key": "education.field",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 3,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "Field of study",
+          "csvColumn": "education_field",
+          "pdfField": "EducationField"
+        },
+        {
+          "key": "education.from",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 4,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "Studies from",
+          "csvColumn": "education_from",
+          "pdfField": "EducationFrom"
+        },
+        {
+          "key": "education.to",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 5,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "Studies to",
+          "csvColumn": "education_to",
+          "pdfField": "EducationTo"
+        },
+        {
+          "key": "education.city",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 6,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "School city",
+          "csvColumn": "education_city",
+          "pdfField": "EducationCity"
+        },
+        {
+          "key": "education.country",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 7,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "legalLabel": "School country",
+          "csvColumn": "education_country",
+          "pdfField": "EducationCountry"
+        },
+        {
+          "key": "education.province",
+          "section": "Education",
+          "sectionOrder": 7,
+          "order": 8,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "education.post_secondary",
+            "value": "yes"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "School province",
+          "csvColumn": "education_province",
+          "pdfField": "EducationProvince"
+        },
+        {
+          "key": "employment.employer",
+          "section": "Employment",
+          "sectionOrder": 6,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employer",
+          "csvColumn": "employment_employer",
+          "pdfField": "Employer"
+        },
+        {
+          "key": "employment.current_from",
+          "section": "Employment",
+          "sectionOrder": 6,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employment from",
+          "csvColumn": "employment_current_from",
+          "pdfField": "EmploymentFrom"
+        },
+        {
+          "key": "employment.city",
+          "section": "Employment",
+          "sectionOrder": 6,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employment city",
+          "csvColumn": "employment_city",
+          "pdfField": "EmploymentCity"
+        },
+        {
+          "key": "employment.country",
+          "section": "Employment",
+          "sectionOrder": 6,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Employment country",
+          "csvColumn": "employment_country",
+          "pdfField": "EmploymentCountry"
+        },
+        {
+          "key": "employment.province",
+          "section": "Employment",
+          "sectionOrder": 6,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Employment province",
+          "csvColumn": "employment_province",
+          "pdfField": "EmploymentProvince"
+        },
+        {
+          "key": "employment.job",
+          "section": "Employment",
+          "sectionOrder": 6,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Current activity",
+          "csvColumn": "employment_job",
+          "pdfField": "Occupation"
+        },
+        {
+          "key": "study.city",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 20,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "School city",
+          "csvColumn": "study_city",
+          "pdfField": "StudyCity"
+        },
+        {
+          "key": "study.address",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 21,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "School address",
+          "csvColumn": "study_address",
+          "pdfField": "StudyAddress"
+        },
+        {
+          "key": "study.tuition",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 22,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Tuition",
+          "csvColumn": "study_tuition",
+          "pdfField": "Tuition"
+        },
+        {
+          "key": "study.room_board",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 23,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Room and board",
+          "csvColumn": "study_room_board",
+          "pdfField": "RoomBoard"
+        },
+        {
+          "key": "study.other_costs",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 24,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Other costs",
+          "csvColumn": "study_other_costs",
+          "pdfField": "OtherCosts"
+        },
+        {
+          "key": "study.funds",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 25,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Study funds",
+          "csvColumn": "study_funds",
+          "pdfField": "StudyFunds"
+        },
+        {
+          "key": "study.expenses_paid_by",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 26,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Expenses paid by",
+          "csvColumn": "study_expenses_paid_by",
+          "pdfField": "ExpensesPaidBy"
+        },
+        {
+          "key": "study.expenses_other",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 27,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "study.expenses_paid_by",
+            "value": "Other"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "study.expenses_paid_by",
+            "value": "Other"
+          },
+          "legalLabel": "Other payer",
+          "csvColumn": "study_expenses_other",
+          "pdfField": "ExpensesOther"
+        },
+        {
+          "key": "study.student_id",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 28,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Student number",
+          "csvColumn": "study_student_id",
+          "pdfField": "StudentId"
+        },
+        {
+          "key": "study.caq_expiry",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 29,
+          "visibleWhen": {
+            "op": "eq",
+            "key": "study.province",
+            "value": "QC"
+          },
+          "requiredWhen": {
+            "op": "eq",
+            "key": "study.province",
+            "value": "QC"
+          },
+          "legalLabel": "CAQ expiry",
+          "csvColumn": "study_caq_expiry",
+          "pdfField": "CaqExpiry"
+        },
+        {
+          "key": "study.pal_number",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 30,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Attestation number",
+          "csvColumn": "study_pal_number",
+          "pdfField": "PalNumber"
+        },
+        {
+          "key": "study.pal_expiry",
+          "section": "Intended study",
+          "sectionOrder": 4,
+          "order": 31,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Attestation expiry",
+          "csvColumn": "study_pal_expiry",
+          "pdfField": "PalExpiry"
         }
       ],
       "documents": [
@@ -1591,9 +5347,9 @@
           "prompt": "Quebec Acceptance Certificate."
         }
       ],
-      "edition": "",
-      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm1294.html",
-      "pdfKind": "unverified",
+      "edition": "2026-06",
+      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm1294/01-06-2026/imm1294e.pdf",
+      "pdfKind": "xfa",
       "includeWhen": {
         "op": "always"
       },
@@ -1868,8 +5624,8 @@
       "code": "IMM5476",
       "program": "shared",
       "title": "Use of a Representative",
-      "edition": "2021-11",
-      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5476/01-11-2021/imm5476e.pdf",
+      "edition": "2025-11",
+      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5476/01-11-2025/imm5476e.pdf",
       "pdfKind": "xfa",
       "representative": true,
       "includeWhen": {
@@ -1925,10 +5681,26 @@
           "source": "answer"
         },
         {
+          "key": "person.email",
+          "section": "Applicant",
+          "sectionOrder": 1,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Email address",
+          "csvColumn": "email",
+          "pdfField": "Email",
+          "source": "answer"
+        },
+        {
           "key": "representation.consent",
           "section": "Appointment",
           "sectionOrder": 1,
-          "order": 4,
+          "order": 5,
           "visibleWhen": {
             "op": "always"
           },
@@ -1944,7 +5716,7 @@
           "key": "representation.signature_date",
           "section": "Appointment",
           "sectionOrder": 1,
-          "order": 5,
+          "order": 6,
           "visibleWhen": {
             "op": "always"
           },
@@ -2939,7 +6711,7 @@
       "code": "IMM5669",
       "program": "ee",
       "title": "Schedule A, background declaration",
-      "edition": "2023-09",
+      "edition": "2021-05",
       "pdfKind": "xfa",
       "questions": [
         {
@@ -2955,10 +6727,1112 @@
           "source": "answer",
           "lookbackYears": 10,
           "detailLevel": "full"
+        },
+        {
+          "key": "person.native_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 20,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Name in original language",
+          "csvColumn": "person_native_name",
+          "pdfField": "NativeName"
+        },
+        {
+          "key": "family.father_name",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Father family name",
+          "csvColumn": "family_father_name",
+          "pdfField": "FatherFamilyName"
+        },
+        {
+          "key": "family.father_given",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Father given names",
+          "csvColumn": "family_father_given",
+          "pdfField": "FatherGivenNames"
+        },
+        {
+          "key": "family.father_dob",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Father date of birth",
+          "csvColumn": "family_father_dob",
+          "pdfField": "FatherDob"
+        },
+        {
+          "key": "family.father_city",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Father birth city",
+          "csvColumn": "family_father_city",
+          "pdfField": "FatherBirthCity"
+        },
+        {
+          "key": "family.father_country",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Father birth country",
+          "csvColumn": "family_father_country",
+          "pdfField": "FatherBirthCountry"
+        },
+        {
+          "key": "family.father_death",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Father date of death",
+          "csvColumn": "family_father_death",
+          "pdfField": "FatherDeath"
+        },
+        {
+          "key": "family.mother_name",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Mother family name",
+          "csvColumn": "family_mother_name",
+          "pdfField": "MotherFamilyName"
+        },
+        {
+          "key": "family.mother_given",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Mother given names",
+          "csvColumn": "family_mother_given",
+          "pdfField": "MotherGivenNames"
+        },
+        {
+          "key": "family.mother_dob",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 9,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Mother date of birth",
+          "csvColumn": "family_mother_dob",
+          "pdfField": "MotherDob"
+        },
+        {
+          "key": "family.mother_city",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Mother birth city",
+          "csvColumn": "family_mother_city",
+          "pdfField": "MotherBirthCity"
+        },
+        {
+          "key": "family.mother_country",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 11,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Mother birth country",
+          "csvColumn": "family_mother_country",
+          "pdfField": "MotherBirthCountry"
+        },
+        {
+          "key": "family.mother_death",
+          "section": "Family information",
+          "sectionOrder": 2,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Mother date of death",
+          "csvColumn": "family_mother_death",
+          "pdfField": "MotherDeath"
+        },
+        {
+          "key": "declaration.convicted",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Conviction in Canada",
+          "csvColumn": "declaration_convicted",
+          "pdfField": "Convicted"
+        },
+        {
+          "key": "declaration.charged",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Charges abroad",
+          "csvColumn": "declaration_charged",
+          "pdfField": "Charged"
+        },
+        {
+          "key": "declaration.refugee_claim",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Refugee claim",
+          "csvColumn": "declaration_refugee_claim",
+          "pdfField": "RefugeeClaim"
+        },
+        {
+          "key": "declaration.refused_pr",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Visa refusal",
+          "csvColumn": "declaration_refused_pr",
+          "pdfField": "RefusedVisa"
+        },
+        {
+          "key": "declaration.removed",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Removal or refusal of admission",
+          "csvColumn": "declaration_removed",
+          "pdfField": "Removed"
+        },
+        {
+          "key": "declaration.war_crime",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "War crime",
+          "csvColumn": "declaration_war_crime",
+          "pdfField": "WarCrime"
+        },
+        {
+          "key": "declaration.violence",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Armed struggle",
+          "csvColumn": "declaration_violence",
+          "pdfField": "Violence"
+        },
+        {
+          "key": "declaration.violent_group",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Association with violence",
+          "csvColumn": "declaration_violent_group",
+          "pdfField": "ViolentAssociation"
+        },
+        {
+          "key": "declaration.criminal_group",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 9,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Criminal organization",
+          "csvColumn": "declaration_criminal_group",
+          "pdfField": "CriminalGroup"
+        },
+        {
+          "key": "declaration.detained",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Detention",
+          "csvColumn": "declaration_detained",
+          "pdfField": "Detained"
+        },
+        {
+          "key": "declaration.health",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 11,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Serious disease",
+          "csvColumn": "declaration_health",
+          "pdfField": "SeriousDisease"
+        },
+        {
+          "key": "declaration.details",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 12,
+          "visibleWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "declaration.convicted",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.charged",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.refugee_claim",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.refused_pr",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.removed",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.war_crime",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.violence",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.violent_group",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.criminal_group",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.detained",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.health",
+                "value": "yes"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "op": "any",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "declaration.convicted",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.charged",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.refugee_claim",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.refused_pr",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.removed",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.war_crime",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.violence",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.violent_group",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.criminal_group",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.detained",
+                "value": "yes"
+              },
+              {
+                "op": "eq",
+                "key": "declaration.health",
+                "value": "yes"
+              }
+            ]
+          },
+          "legalLabel": "Declaration details",
+          "csvColumn": "declaration_details",
+          "pdfField": "DeclarationDetails"
+        },
+        {
+          "key": "declaration.organizations",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 20,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Organizations",
+          "csvColumn": "declaration_organizations",
+          "pdfField": "Organizations"
+        },
+        {
+          "key": "declaration.government",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 21,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Government positions",
+          "csvColumn": "declaration_government",
+          "pdfField": "Government"
+        },
+        {
+          "key": "declaration.military",
+          "section": "Background",
+          "sectionOrder": 4,
+          "order": 22,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Military service",
+          "csvColumn": "declaration_military",
+          "pdfField": "MilitaryService"
+        },
+        {
+          "key": "declaration.addresses",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 30,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Addresses",
+          "csvColumn": "declaration_addresses",
+          "pdfField": "Addresses"
+        },
+        {
+          "key": "education.years_elementary",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 1,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Elementary years",
+          "csvColumn": "education_years_elementary",
+          "pdfField": "ElementaryYears"
+        },
+        {
+          "key": "education.years_secondary",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 2,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Secondary years",
+          "csvColumn": "education_years_secondary",
+          "pdfField": "SecondaryYears"
+        },
+        {
+          "key": "education.years_university",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 3,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "University years",
+          "csvColumn": "education_years_university",
+          "pdfField": "UniversityYears"
+        },
+        {
+          "key": "education.years_trade",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 4,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "always"
+          },
+          "legalLabel": "Trade years",
+          "csvColumn": "education_years_trade",
+          "pdfField": "TradeYears"
+        },
+        {
+          "key": "education.school",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 5,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "School",
+          "csvColumn": "education_school",
+          "pdfField": "School"
+        },
+        {
+          "key": "education.from",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 6,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Studies from",
+          "csvColumn": "education_from",
+          "pdfField": "EducationFrom"
+        },
+        {
+          "key": "education.to",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 7,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Studies to",
+          "csvColumn": "education_to",
+          "pdfField": "EducationTo"
+        },
+        {
+          "key": "education.city",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 8,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "School city",
+          "csvColumn": "education_city",
+          "pdfField": "EducationCity"
+        },
+        {
+          "key": "education.country",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 9,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "School country",
+          "csvColumn": "education_country",
+          "pdfField": "EducationCountry"
+        },
+        {
+          "key": "education.credential",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Credential",
+          "csvColumn": "education_credential",
+          "pdfField": "Credential"
+        },
+        {
+          "key": "education.field",
+          "section": "Education",
+          "sectionOrder": 5,
+          "order": 11,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Field of study",
+          "csvColumn": "education_field",
+          "pdfField": "EducationField"
+        },
+        {
+          "key": "employment.job",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 10,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Current activity",
+          "csvColumn": "employment_job",
+          "pdfField": "Occupation"
+        },
+        {
+          "key": "employment.current_from",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 11,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Employment from",
+          "csvColumn": "employment_current_from",
+          "pdfField": "EmploymentFrom"
+        },
+        {
+          "key": "employment.city",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 12,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Employment city",
+          "csvColumn": "employment_city",
+          "pdfField": "EmploymentCity"
+        },
+        {
+          "key": "employment.country",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 13,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Employment country",
+          "csvColumn": "employment_country",
+          "pdfField": "EmploymentCountry"
+        },
+        {
+          "key": "employment.employer",
+          "section": "Employment",
+          "sectionOrder": 3,
+          "order": 14,
+          "visibleWhen": {
+            "op": "always"
+          },
+          "requiredWhen": {
+            "op": "not",
+            "rule": {
+              "op": "always"
+            }
+          },
+          "legalLabel": "Employer",
+          "csvColumn": "employment_employer",
+          "pdfField": "Employer"
         }
       ],
       "documents": [],
-      "pdfUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm5669.html"
+      "pdfUrl": "https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5669/01-05-2021/imm5669e.pdf"
+    },
+    {
+      "code": "IDENTITY",
+      "program": "shared",
+      "title": "Identity, passport, and contact",
+      "edition": "2026-10",
+      "pdfKind": "unknown",
+      "questions": [
+        {
+          "key": "person.family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 1,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Family name",
+          "csvColumn": "family_name",
+          "pdfField": "FamilyName"
+        },
+        {
+          "key": "person.given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 2,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Given names",
+          "csvColumn": "given_names",
+          "pdfField": "GivenNames"
+        },
+        {
+          "key": "person.date_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 3,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Date of birth",
+          "csvColumn": "date_of_birth",
+          "pdfField": "DOB"
+        },
+        {
+          "key": "person.sex",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 4,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Sex",
+          "csvColumn": "sex",
+          "pdfField": "Sex"
+        },
+        {
+          "key": "person.citizenship",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 5,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Citizenship",
+          "csvColumn": "citizenship",
+          "pdfField": "Citizenship"
+        },
+        {
+          "key": "person.country_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 6,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Country of birth",
+          "csvColumn": "country_of_birth",
+          "pdfField": "CountryOfBirth"
+        },
+        {
+          "key": "person.marital_status",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 7,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Marital status",
+          "csvColumn": "marital_status",
+          "pdfField": "MaritalStatus"
+        },
+        {
+          "key": "spouse.family_name",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 8,
+          "visibleWhen": { "op": "anyOf", "key": "person.marital_status", "values": ["married", "common_law"] },
+          "requiredWhen": { "op": "anyOf", "key": "person.marital_status", "values": ["married", "common_law"] },
+          "legalLabel": "Spouse family name",
+          "csvColumn": "spouse_family_name",
+          "pdfField": "SpouseFamilyName"
+        },
+        {
+          "key": "spouse.given_names",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 9,
+          "visibleWhen": { "op": "anyOf", "key": "person.marital_status", "values": ["married", "common_law"] },
+          "requiredWhen": { "op": "anyOf", "key": "person.marital_status", "values": ["married", "common_law"] },
+          "legalLabel": "Spouse given names",
+          "csvColumn": "spouse_given_names",
+          "pdfField": "SpouseGivenNames"
+        },
+        {
+          "key": "spouse.date_of_birth",
+          "section": "Personal details",
+          "sectionOrder": 1,
+          "order": 10,
+          "visibleWhen": { "op": "anyOf", "key": "person.marital_status", "values": ["married", "common_law"] },
+          "requiredWhen": { "op": "anyOf", "key": "person.marital_status", "values": ["married", "common_law"] },
+          "legalLabel": "Spouse date of birth",
+          "csvColumn": "spouse_date_of_birth",
+          "pdfField": "SpouseDOB"
+        },
+        {
+          "key": "correspondence.language",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 1,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Correspondence language",
+          "csvColumn": "language",
+          "pdfField": "Language"
+        },
+        {
+          "key": "person.email",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 2,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Email",
+          "csvColumn": "email",
+          "pdfField": "Email"
+        },
+        {
+          "key": "person.phone",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 3,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Telephone",
+          "csvColumn": "phone",
+          "pdfField": "Phone"
+        },
+        {
+          "key": "address.city",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 4,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "City",
+          "csvColumn": "city",
+          "pdfField": "City"
+        },
+        {
+          "key": "address.country",
+          "section": "Contact",
+          "sectionOrder": 2,
+          "order": 5,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Country",
+          "csvColumn": "country",
+          "pdfField": "Country"
+        },
+        {
+          "key": "passport.number",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 1,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Passport number",
+          "csvColumn": "passport_number",
+          "pdfField": "PassportNumber"
+        },
+        {
+          "key": "passport.issuing_country",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 2,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Passport country of issue",
+          "csvColumn": "passport_country",
+          "pdfField": "PassportCountry"
+        },
+        {
+          "key": "passport.issue_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 3,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Passport issue date",
+          "csvColumn": "passport_issue_date",
+          "pdfField": "PassportIssue"
+        },
+        {
+          "key": "passport.expiry_date",
+          "section": "Passport",
+          "sectionOrder": 3,
+          "order": 4,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "legalLabel": "Passport expiry date",
+          "csvColumn": "passport_expiry_date",
+          "pdfField": "PassportExpiry"
+        }
+      ],
+      "documents": [
+        {
+          "key": "doc.passport",
+          "section": "Documents",
+          "order": 1,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "prompt": "Passport bio page. The photo page, readable, not a screenshot of a screen."
+        },
+        {
+          "key": "doc.resume",
+          "section": "Documents",
+          "order": 2,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "prompt": "Resume or CV. Work and study you can check before it is saved."
+        },
+        {
+          "key": "doc.photo",
+          "section": "Documents",
+          "order": 3,
+          "visibleWhen": { "op": "always" },
+          "requiredWhen": { "op": "always" },
+          "prompt": "Passport-style photograph taken in the last six months."
+        }
+      ]
     }
   ]
 }

@@ -65,6 +65,14 @@
             {
                 <form method="post" enctype="multipart/form-data" asp-page-handler="@Model.UploadHandler" class="file-form" data-file-form>
                     <input type="hidden" name="requirementKey" value="@Model.Key" />
+                    @if (Model.OfferRead)
+                    {
+                        var fillId = "fill-" + Model.Key.Replace('.', '-');
+                        <label class="read-option" for="@fillId">
+                            <input type="checkbox" id="@fillId" name="fill" value="true" checked />
+                            Read this into my answers
+                        </label>
+                    }
                     <input class="file-native" type="file" name="file" accept="image/jpeg,image/png,image/*,application/pdf" tabindex="-1" aria-hidden="true" />
                     <button type="button" class="secondary" data-pick>@verb</button>
                     <p class="file-drop-hint">Or drop a PDF, JPEG, or PNG.</p>

@@ -1,0 +1,166 @@
+@page "/t/{slug}/clients/{id:guid}"
+@model Intake.Web.Pages.T.ClientModel
+@using Intake.Rules
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = Model.Client?.DisplayName ?? "Client";
+    ViewData["Guide"] = "Save the person, then invite them to fill out the forms.";
+    var client = Model.Client;
+}
+<p class="crumb"><a href="/t/@Model.Slug/clients">Clients</a></p>
+@if (Model.Error is not null)
+{
+    <p class="errors" role="alert">@Model.Error</p>
+}
+@if (client is null)
+{
+    <h1>Client</h1>
+    <p class="card">That client was not found.</p>
+}
+else
+{
+    <h1>@client.DisplayName</h1>
+    @if (!string.IsNullOrEmpty(client.OwnerName))
+    {
+        <p class="lede">Owner @client.OwnerName</p>
+    }
+    <form method="post" class="card">
+        <label for="displayName">Name</label>
+        <input id="displayName" name="displayName" value="@client.DisplayName" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="@client.Email" required />
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" value="@client.Phone" />
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <!option value="Lead" @(client.Status == "Lead" ? "selected" : null)>Lead</!option>
+            <!option value="Active" @(client.Status == "Active" ? "selected" : null)>Active</!option>
+            <!option value="Closed" @(client.Status == "Closed" ? "selected" : null)>Closed</!option>
+        </select>
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="4">@client.Notes</textarea>
+        <p><button type="submit">Save</button></p>
+    </form>
+    @if (Model.CanInvite)
+    {
+        var ticks = ApplicationRules.All.Where(item => !item.Exploratory).ToArray();
+        var pathway = ApplicationRules.All.Single(item => item.Exploratory);
+        <h2 id="invite">Invite to fill out the forms</h2>
+        @if (string.IsNullOrWhiteSpace(client.Email) || !client.Email.Contains('@'))
+        {
+            <p class="card">Add an email and save. The invite goes to that address.</p>
+        }
+        else
+        {
+            @if (Model.Returning)
+            {
+                <p class="lede">This emails @client.Email. They already have an account, so the message asks them to log in. A code is emailed when they sign in.</p>
+            }
+            else
+            {
+                <p class="lede">This emails @client.Email. They choose a password, then enter a code from that inbox.</p>
+            }
+            @if (Model.Sent)
+            {
+                <p class="banner">@(Model.Returning ? "Emailed " + client.Email + " to log in." : "Emailed to " + client.Email + ".")</p>
+            }
+            else if (Model.Link is not null)
+            {
+                <p class="banner">@(Model.Returning ? "Sign-in link" : "Invite link"): <a href="@Model.Link">@Model.Link</a></p>
+            }
+            <form method="post" asp-page-handler="Invite" class="card" id="invite-form">
+                <fieldset>
+                    <legend>Applications</legend>
+                    @foreach (var item in ticks)
+                    {
+                        var on = Model.Codes.Contains(item.Code);
+                        <label class="tick">
+                            <input type="checkbox" name="codes" value="@item.Code" checked="@on" />
+                            <span>@item.Label</span>
+                        </label>
+                    }
+                </fieldset>
+                <fieldset>
+                    <legend>Best PR pathway</legend>
+                    <label class="tick">
+                        <input type="checkbox" name="codes" value="@pathway.Code" checked="@Model.Codes.Contains(pathway.Code)" />
+                        <span>@pathway.Label</span>
+                    </label>
+                    <p class="meta">This is its own invite. It asks what you need in order to compare pathways. It does not tell the client to apply.</p>
+                </fieldset>
+                <label for="familyForm">Family information form</label>
+                <select id="familyForm" name="familyForm">
+                    @if (Model.FamilyForm == "5707")
+                    {
+                        <option value="5645">IMM 5645, the usual family information form</option>
+                        <option value="5707" selected>IMM 5707, when the country package names it</option>
+                    }
+                    else
+                    {
+                        <option value="5645" selected>IMM 5645, the usual family information form</option>
+                        <option value="5707">IMM 5707, when the country package names it</option>
+                    }
+                </select>
+                <p class="meta">You choose this. The applicant is not asked.</p>
+                <div id="preview" class="preview" aria-live="polite"></div>
+                <div id="ack-row" hidden>
+                    <label class="tick">
+                        <input type="checkbox" name="acknowledgeWarnings" value="true" />
+                        <span>I have read the warning and still want to send this combination.</span>
+                    </label>
+                </div>
+                <p class="row"><button type="submit" id="create-link">Send the invite</button></p>
+            </form>
+            <script src="~/js/invite.js" asp-append-version="true"></script>
+        }
+    }
+    <h2>Files and form packs</h2>
+    @if (!string.IsNullOrEmpty(Model.Notice))
+    {
+        <p class="banner" role="status">@Model.Notice</p>
+    }
+    @if (Model.CanArchive)
+    {
+        <p class="meta">Archive takes a file off this list and deletes its uploads, including the passport and CV.</p>
+    }
+    @if (client.Files.Count == 0)
+    {
+        <p class="card">Nothing is linked yet.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>File</th><th>Phase</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var file in client.Files)
+                {
+                    <tr>
+                        <td>@file.Summary</td>
+                        <td>@StaffGuide.Phase(file.Phase)</td>
+                        <td>
+                            <div class="row">
+                                @if (Model.Intake)
+                                {
+                                    <a href="/t/@Model.Slug/cases/@file.Id">Open the file</a>
+                                }
+                                @if (Model.Forms)
+                                {
+                                    <a href="/t/@Model.Slug/forms/@file.Id">Open the form pack</a>
+                                }
+                                @if (Model.CanArchive)
+                                {
+                                    <form method="post" asp-page-handler="Archive" onsubmit="return confirm('Archive this file? The passport, CV, and other uploads are deleted.');">
+                                        <input type="hidden" name="fileId" value="@file.Id" />
+                                        <button type="submit" class="secondary">Archive</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+}

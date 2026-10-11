@@ -1,3 +1,5 @@
+using Intake.Domain.Products;
+using Intake.Domain.Tenancy;
 using Intake.Rules;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +20,7 @@ public static class DemoIds
     public static readonly Guid StudyCase = Guid.Parse("99999999-9999-9999-9999-999999999999");
     public static readonly Guid MultiCase = Guid.Parse("12121212-1212-1212-1212-121212121212");
     public static readonly Guid PathwayCase = Guid.Parse("13131313-1313-1313-1313-131313131313");
+    public static readonly Guid MeiClient = Guid.Parse("15151515-1515-1515-1515-151515151515");
     public const string Password = "Northline-demo-1";
     public const string TotpSecret = "JBSWY3DPEHPK3PXP";
     public const string VisitorFormUrl = "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm5257.html";
@@ -382,6 +385,176 @@ public static class IntakeSeeder
             WHERE NOT EXISTS (SELECT 1 FROM DocumentVersions v WHERE v.DocumentId = d.Id);
             """,
             cancellationToken);
+    }
+
+    public static async Task PatchPlatformAsync(AppDbContext db, CancellationToken cancellationToken = default)
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            IF COL_LENGTH('Tenants', 'Type') IS NULL
+                ALTER TABLE Tenants ADD Type nvarchar(16) NOT NULL CONSTRAINT DF_Tenants_Type DEFAULT 'Firm';
+            IF COL_LENGTH('Tenants', 'ParentTenantId') IS NULL
+                ALTER TABLE Tenants ADD ParentTenantId uniqueidentifier NULL;
+            IF COL_LENGTH('Tenants', 'DataKey') IS NULL
+                ALTER TABLE Tenants ADD DataKey nvarchar(64) NOT NULL CONSTRAINT DF_Tenants_DataKey DEFAULT '';
+            IF COL_LENGTH('Cases', 'ClientId') IS NULL
+                ALTER TABLE Cases ADD ClientId uniqueidentifier NULL;
+            IF COL_LENGTH('Cases', 'CarryNote') IS NULL
+                ALTER TABLE Cases ADD CarryNote nvarchar(300) NULL;
+            IF COL_LENGTH('Invites', 'ClientId') IS NULL
+                ALTER TABLE Invites ADD ClientId uniqueidentifier NULL;
+            IF COL_LENGTH('Invites', 'PendingUserId') IS NULL
+                ALTER TABLE Invites ADD PendingUserId uniqueidentifier NULL;
+            IF COL_LENGTH('Invites', 'VerificationHash') IS NULL
+                ALTER TABLE Invites ADD VerificationHash nvarchar(128) NULL;
+            IF COL_LENGTH('Invites', 'VerificationExpiresAt') IS NULL
+                ALTER TABLE Invites ADD VerificationExpiresAt datetimeoffset NULL;
+            IF COL_LENGTH('Invites', 'VerificationAttempts') IS NULL
+                ALTER TABLE Invites ADD VerificationAttempts int NOT NULL CONSTRAINT DF_Invites_VerificationAttempts DEFAULT 0;
+            IF COL_LENGTH('AspNetUsers', 'EmailCodeHash') IS NULL
+                ALTER TABLE AspNetUsers ADD EmailCodeHash nvarchar(128) NULL;
+            IF COL_LENGTH('AspNetUsers', 'EmailCodeExpiresAt') IS NULL
+                ALTER TABLE AspNetUsers ADD EmailCodeExpiresAt datetimeoffset NULL;
+            IF COL_LENGTH('AspNetUsers', 'EmailCodeAttempts') IS NULL
+                ALTER TABLE AspNetUsers ADD EmailCodeAttempts int NOT NULL CONSTRAINT DF_AspNetUsers_EmailCodeAttempts DEFAULT 0;
+            IF OBJECT_ID('TenantDomains', 'U') IS NULL
+            CREATE TABLE TenantDomains (
+                Id uniqueidentifier NOT NULL CONSTRAINT PK_TenantDomains PRIMARY KEY,
+                TenantId uniqueidentifier NOT NULL,
+                Host nvarchar(255) NOT NULL,
+                IsPrimary bit NOT NULL
+            );
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TenantDomains_Host' AND object_id = OBJECT_ID('TenantDomains'))
+                CREATE UNIQUE INDEX IX_TenantDomains_Host ON TenantDomains (Host);
+            IF OBJECT_ID('FirmProducts', 'U') IS NULL
+            CREATE TABLE FirmProducts (
+                Id uniqueidentifier NOT NULL CONSTRAINT PK_FirmProducts PRIMARY KEY,
+                TenantId uniqueidentifier NOT NULL,
+                Product nvarchar(16) NOT NULL,
+                Enabled bit NOT NULL
+            );
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_FirmProducts_TenantId_Product' AND object_id = OBJECT_ID('FirmProducts'))
+                CREATE UNIQUE INDEX IX_FirmProducts_TenantId_Product ON FirmProducts (TenantId, Product);
+            IF OBJECT_ID('Clients', 'U') IS NULL
+            CREATE TABLE Clients (
+                Id uniqueidentifier NOT NULL CONSTRAINT PK_Clients PRIMARY KEY,
+                TenantId uniqueidentifier NOT NULL,
+                DisplayName nvarchar(200) NOT NULL,
+                Email nvarchar(200) NOT NULL,
+                Phone nvarchar(40) NOT NULL,
+                Status nvarchar(16) NOT NULL,
+                OwnerUserId uniqueidentifier NULL,
+                Notes nvarchar(max) NOT NULL,
+                LinkedUserId uniqueidentifier NULL,
+                CreatedAt datetimeoffset NOT NULL,
+                UpdatedAt datetimeoffset NOT NULL
+            );
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Clients_TenantId_Email' AND object_id = OBJECT_ID('Clients'))
+                CREATE INDEX IX_Clients_TenantId_Email ON Clients (TenantId, Email);
+            """,
+            cancellationToken);
+    }
+
+    public static async Task EnsurePlatformAsync(IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        var db = services.GetRequiredService<AppDbContext>();
+        var tenant = services.GetRequiredService<TenantContext>();
+        if (!await db.Tenants.AnyAsync(item => item.Id == WellKnownTenants.PlatformId, cancellationToken))
+        {
+            db.Tenants.Add(new TenantRecord
+            {
+                Id = WellKnownTenants.PlatformId,
+                Type = TenantKind.Platform,
+                DataKey = DataKey.Platform,
+                Slug = WellKnownTenants.PlatformSlug,
+                Name = WellKnownTenants.PlatformName,
+                PrimaryColor = "#171b22",
+                AccentColor = "#e0a01a",
+                DataRegion = "CanadaCentral",
+                SubscriptionStatus = "Active",
+                PolicyVersion = "2026-10"
+            });
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        await LinkFirmAsync(db, tenant, DemoIds.Northline, "1.1.", true, true, true, cancellationToken);
+        await LinkFirmAsync(db, tenant, DemoIds.Harbour, "1.2.", true, false, false, cancellationToken);
+        await EnsureMeiAsync(db, tenant, cancellationToken);
+        tenant.Clear();
+    }
+
+    private static async Task LinkFirmAsync(AppDbContext db, TenantContext tenant, Guid id, string dataKey, bool intake, bool forms, bool crm, CancellationToken cancellationToken)
+    {
+        var firm = await db.Tenants.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        if (firm is null || firm.Type == TenantKind.Platform)
+            return;
+        firm.Type = TenantKind.Firm;
+        firm.ParentTenantId ??= WellKnownTenants.PlatformId;
+        if (string.IsNullOrWhiteSpace(firm.DataKey))
+            firm.DataKey = dataKey;
+        if (!await db.TenantDomains.AnyAsync(item => item.TenantId == id, cancellationToken))
+        {
+            db.TenantDomains.Add(new TenantDomainRecord
+            {
+                Id = Guid.NewGuid(),
+                TenantId = id,
+                Host = firm.Slug + ".localhost",
+                IsPrimary = true
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        tenant.BindForQuery(id, true, FirmRole.FirmAdmin, Guid.Empty);
+        await EnsureProductAsync(db, ProductId.Intake, intake, cancellationToken);
+        await EnsureProductAsync(db, ProductId.Forms, forms, cancellationToken);
+        await EnsureProductAsync(db, ProductId.Crm, crm, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        tenant.Clear();
+    }
+
+    private static async Task EnsureProductAsync(AppDbContext db, ProductId product, bool enabled, CancellationToken cancellationToken)
+    {
+        var row = await db.FirmProducts.FirstOrDefaultAsync(item => item.Product == product, cancellationToken);
+        if (row is null)
+        {
+            db.FirmProducts.Add(new FirmProductRecord
+            {
+                Id = Guid.NewGuid(),
+                Product = product,
+                Enabled = enabled
+            });
+        }
+    }
+
+    private static async Task EnsureMeiAsync(AppDbContext db, TenantContext tenant, CancellationToken cancellationToken)
+    {
+        if (!await db.Tenants.AnyAsync(item => item.Id == DemoIds.Northline, cancellationToken))
+            return;
+        tenant.BindForQuery(DemoIds.Northline, true, FirmRole.Professional, DemoIds.Rita);
+        if (!await db.Clients.AnyAsync(item => item.Id == DemoIds.MeiClient, cancellationToken))
+        {
+            var now = DateTimeOffset.UtcNow;
+            db.Clients.Add(new ClientRecord
+            {
+                Id = DemoIds.MeiClient,
+                DisplayName = "Mei Nguyen",
+                Email = "mei@northline.example",
+                Phone = "",
+                Status = ClientStatus.Active,
+                OwnerUserId = DemoIds.Rita,
+                Notes = "Demo client for the visitor and study files.",
+                LinkedUserId = DemoIds.Mei,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
+        }
+
+        var ids = new[] { DemoIds.VisitorCase, DemoIds.StudyCase, DemoIds.MultiCase, DemoIds.PathwayCase };
+        var rows = await db.Cases.Where(item => ids.Contains(item.Id) && item.ClientId == null).ToListAsync(cancellationToken);
+        foreach (var row in rows)
+            row.ClientId = DemoIds.MeiClient;
+        await db.SaveChangesAsync(cancellationToken);
+        tenant.Clear();
     }
 
     private static CaseRecord Case(Guid id, string program, string hash, CasePhase phase, string name, string email, DateTimeOffset created, string familyForm)

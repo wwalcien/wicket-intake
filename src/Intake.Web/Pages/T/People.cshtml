@@ -1,0 +1,26 @@
+@page "/t/{slug}/people"
+@model Intake.Web.Pages.T.PeopleModel
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = "People";
+    ViewData["Guide"] = "Staff who can sign in. Applicants are not in this list.";
+}
+<h1>People</h1>
+<p class="lede">Staff on this firm. Applicants are not listed here.</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Name</th><th>Email</th><th>Role</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var person in Model.People)
+        {
+            <tr>
+                <td>@person.Name</td>
+                <td>@person.Email</td>
+                <td>@person.RoleLabel</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

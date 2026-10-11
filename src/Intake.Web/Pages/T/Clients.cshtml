@@ -1,0 +1,35 @@
+@page "/t/{slug}/clients"
+@model Intake.Web.Pages.T.ClientsModel
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = "Clients";
+    ViewData["Guide"] = "Start a person here. Their interview and their form pack hang off this record.";
+}
+<h1>Clients</h1>
+<p class="lede">Add someone before you invite them. Open a name to send the invite and see their files.</p>
+<p><a class="button" href="/t/@Model.Slug/clients/new">New client</a></p>
+@if (Model.Clients.Count == 0)
+{
+    <p class="card">No clients yet.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Status</th><th>Files</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var client in Model.Clients)
+            {
+                <tr>
+                    <td><a href="/t/@Model.Slug/clients/@client.Id">@client.DisplayName</a></td>
+                    <td>@client.Email</td>
+                    <td>@client.Status</td>
+                    <td>@client.Files</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

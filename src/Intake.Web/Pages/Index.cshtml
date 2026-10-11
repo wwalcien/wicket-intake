@@ -1,31 +1,119 @@
 @page "/"
 @model Intake.Web.Pages.IndexModel
 @{
-    ViewData["Title"] = "Intake for immigration firms";
+    ViewData["Title"] = "Hexagon Forms";
+    ViewData["MainClass"] = "home";
 }
-<h1>Wicket</h1>
-<p class="lede">Web sells this window to immigration firms. An applicant answers the questions once. The firm sees what is missing, and suggestions a professional can accept or ignore.</p>
-<div class="firms">
-    <a class="firm" href="/t/northline">
-        <strong>Northline Immigration</strong>
-        <p>Canada Central. Automated review is on for the demo.</p>
-    </a>
-    <a class="firm" href="/t/harbour">
-        <strong>Harbour &amp; Co.</strong>
-        <p>Marked Australia East. Automated review is off.</p>
-    </a>
-</div>
-@if (Model.ShowDemo)
-{
-    <section class="card">
-        <h2>Demo sign-in</h2>
-        <p>Password for every demo account is <code>Northline-demo-1</code>. Staff also enter the authenticator code shown on the next screen.</p>
-        <ul>
-            <li>Rita Chen, professional at Northline. rita@northline.example</li>
-            <li>Mei Nguyen, applicant at Northline. mei@northline.example</li>
-            <li>Sam Okonkwo, firm admin at Northline. sam@northline.example</li>
-            <li>Leo Marsh, professional at Harbour. leo@harbour.example</li>
-            <li>Ada Pell, platform admin. <a href="/admin/login">Admin sign-in</a>, ada@webern.example</li>
-        </ul>
-    </section>
-}
+<section class="product-hero">
+    <svg class="hero-hex" viewBox="0 0 640 640" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="rgba(247,243,236,0.16)" stroke-width="1.4">
+            <polygon points="320,40 470,126 470,300 320,386 170,300 170,126" />
+            <polygon points="470,126 620,212 620,386 470,472 320,386 320,212" />
+            <polygon points="170,300 320,386 320,560 170,646 20,560 20,386" />
+            <polygon points="320,212 430,276 430,404 320,468 210,404 210,276" />
+        </g>
+        <polygon points="320,212 430,276 430,404 320,468 210,404 210,276" fill="#e0a01a" />
+    </svg>
+    <div class="hero-copy">
+        <p class="eyebrow">Immigration practices</p>
+        <h1>One interview. The forms follow.</h1>
+        <p>Hexagon Forms is the window a practice gives its clients. The applicant answers once. The practice keeps the file, the gaps, and the immigration forms.</p>
+        <div class="hero-pills">
+            <span>Intake</span>
+            <span>Immigration forms</span>
+            <span>CRM</span>
+        </div>
+        @if (Model.Platform)
+        {
+            <p class="hero-actions"><a class="button" href="/admin">Open the platform desk</a></p>
+        }
+    </div>
+</section>
+
+<section class="trust" aria-label="What the product holds to">
+    <div><strong>One interview</strong><span>Shared questions are asked once</span></div>
+    <div><strong>Suggestions stay put</strong><span>The applicant never sees them as advice</span></div>
+    <div><strong>Own address</strong><span>Each practice opens its own site</span></div>
+    <div><strong>A person signs it</strong><span>A licensed professional checks the file</span></div>
+</section>
+
+<section class="band">
+    <div class="band-head">
+        <div>
+            <p class="eyebrow">Products</p>
+            <h2>Three products. One practice.</h2>
+        </div>
+        <p>A platform desk turns each one on for a practice. Intake is the interview. Forms is the pack. CRM is the client book.</p>
+    </div>
+    <div class="product-grid">
+        <article>
+            <p class="kicker">01</p>
+            <h3>Intake</h3>
+            <p>The applicant answers the questions and sends documents. The practice sees what is missing. Suggestions sit on the desk for a professional to accept or ignore.</p>
+        </article>
+        <article>
+            <p class="kicker">02</p>
+            <h3>Immigration forms</h3>
+            <p>Staff open a form pack from the same answers and fill the official PDF. The screen does not give advice.</p>
+        </article>
+        <article>
+            <p class="kicker">03</p>
+            <h3>CRM</h3>
+            <p>Leads, active clients, and closed matters live with the practice. A file from intake or forms can sit on the same client.</p>
+        </article>
+    </div>
+</section>
+
+<section class="band band-cream">
+    <div class="split">
+        <div class="split-mark" aria-hidden="true">
+            <partial name="_Mark" />
+        </div>
+        <div>
+            <p class="eyebrow">The name</p>
+            <h2>Every cell shares a wall.</h2>
+            <p>A hexagon tessellates. Nothing is left over between the cells. Hexagon Forms is built the same way. Intake, forms, and the client book share one record, and each practice still has its own brand and its own address.</p>
+            <p>If a practice has given you an address, open that address. This page does not list who uses the product.</p>
+        </div>
+    </div>
+</section>
+
+<section class="band band-navy">
+    <div class="band-head">
+        <div>
+            <p class="eyebrow">How a file moves</p>
+            <h2>Four steps, then the professional decides.</h2>
+        </div>
+    </div>
+    <ol class="steps">
+        <li><span>01</span><h3>Invite</h3><p>The practice sends a link for the applications it chose. Shared questions are not asked twice.</p></li>
+        <li><span>02</span><h3>Answer</h3><p>The applicant starts with documents. A passport or a CV can be read into the answers. They choose that on the upload, and they can change any field.</p></li>
+        <li><span>03</span><h3>Review</h3><p>The desk shows the gaps and the suggestions. The applicant does not see those suggestions as advice.</p></li>
+        <li><span>04</span><h3>Forms</h3><p>When forms are on, staff open a pack from the same answers and fill the official PDF.</p></li>
+    </ol>
+</section>
+
+<section class="band">
+    <div class="close">
+        <div>
+            <p class="eyebrow">Already a practice</p>
+            <h2>Use the address you were given.</h2>
+            <p>Staff and applicants sign in on their practice site. Platform staff sign in here.</p>
+            <p><a class="button button-gold" href="/admin/login">Platform sign-in</a></p>
+        </div>
+        <div class="faq">
+            <details open>
+                <summary>Who sees the suggestions?</summary>
+                <p>The professional, on the intake desk. The applicant does not.</p>
+            </details>
+            <details>
+                <summary>Does a form pack fill the official PDF?</summary>
+                <p>Yes. The pack fills the official PDF from the answers. A licensed professional still reviews it before it is filed.</p>
+            </details>
+            <details>
+                <summary>Can one practice see another practice?</summary>
+                <p>No. Each practice has its own site, its own clients, and its own files.</p>
+            </details>
+        </div>
+    </div>
+</section>

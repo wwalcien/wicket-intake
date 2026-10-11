@@ -1,0 +1,38 @@
+@page "/t/{slug}/forms"
+@model Intake.Web.Pages.T.PacksModel
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = "Form packs";
+    ViewData["Guide"] = "A pack is the form side of a file you already have. Suggestions stay on the intake file.";
+}
+<h1>Form packs</h1>
+<p class="lede">Open a name to fill the forms from the answers already on that file.</p>
+@if (Model.Cards.Count == 0)
+{
+    <p class="card">No packs yet.</p>
+    @if (Model.Crm)
+    {
+        <p><a class="button" href="/t/@Model.Slug/clients">Choose a client</a></p>
+    }
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Client</th><th>Applications</th><th>Phase</th><th>Missing</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var card in Model.Cards)
+            {
+                <tr>
+                    <td><a href="/t/@Model.Slug/forms/@card.Id">@card.ApplicantName</a></td>
+                    <td>@card.Program</td>
+                    <td>@StaffGuide.Phase(card.Phase)</td>
+                    <td>@card.Missing</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

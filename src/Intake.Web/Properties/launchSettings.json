@@ -1,8 +1,11 @@
 {
+  "$schema": "https://json.schemastore.org/launchsettings.json",
   "profiles": {
     "Intake.Web": {
       "commandName": "Project",
-      "applicationUrl": "http://127.0.0.1:47231",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:47231",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }

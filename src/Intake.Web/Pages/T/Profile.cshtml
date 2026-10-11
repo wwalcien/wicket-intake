@@ -1,7 +1,9 @@
 @page "/t/{slug}/profile"
 @model Intake.Web.Pages.T.ProfileModel
 @{
+    Layout = "_Layout.Admin";
     ViewData["Title"] = "Representative";
+    ViewData["Guide"] = "These details print on the representative form. The applicant still signs the appointment.";
 }
 <h1>Representative</h1>
 <p class="lede">These details print on IMM 5476. The applicant still signs the appointment.</p>

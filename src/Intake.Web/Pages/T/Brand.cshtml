@@ -1,0 +1,53 @@
+@page "/t/{slug}/brand"
+@model Intake.Web.Pages.T.BrandModel
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = "Brand";
+    ViewData["Guide"] = "This look is what applicants see. Intake and forms share it.";
+    var brand = Model.Brand;
+}
+<h1>Brand</h1>
+<p class="lede">One brand for the intake interview and the immigration forms.</p>
+@if (Model.Error is not null)
+{
+    <p class="errors" role="alert">@Model.Error</p>
+}
+@if (Model.Saved)
+{
+    <p class="banner" role="status">Brand saved.</p>
+}
+<form method="post" class="card">
+    <label for="primaryColor">Primary color</label>
+    <input id="primaryColor" name="primaryColor" type="color" value="@brand.PrimaryColor" />
+    <label for="accentColor">Accent color</label>
+    <input id="accentColor" name="accentColor" type="color" value="@brand.AccentColor" />
+    <label for="logoPath">Logo path</label>
+    <input id="logoPath" name="logoPath" value="@brand.LogoPath" />
+    <label for="contactEmail">Contact email</label>
+    <input id="contactEmail" name="contactEmail" value="@brand.ContactEmail" />
+    <label for="contactPhone">Contact phone</label>
+    <input id="contactPhone" name="contactPhone" value="@brand.ContactPhone" />
+    <label for="repName">Representative name</label>
+    <input id="repName" name="repName" value="@brand.RepName" />
+    <label for="repMembershipId">Membership id</label>
+    <input id="repMembershipId" name="repMembershipId" value="@brand.RepMembershipId" />
+    <label for="repBody">Membership body</label>
+    <input id="repBody" name="repBody" value="@brand.RepBody" />
+    <label for="repEmail">Representative email</label>
+    <input id="repEmail" name="repEmail" value="@brand.RepEmail" />
+    <label for="repPhone">Representative phone</label>
+    <input id="repPhone" name="repPhone" value="@brand.RepPhone" />
+    <label for="repFee">Fee</label>
+    <input id="repFee" name="repFee" value="@brand.RepFee" />
+    <p><button type="submit">Save brand</button></p>
+</form>
+<div class="preview" aria-label="Brand preview">
+    <div class="bar" style="background:@Model.Primary">
+        <span>@Model.FirmName</span>
+        <span>Intake</span>
+    </div>
+    <div class="bar" style="background:@Model.Primary">
+        <span>@Model.FirmName</span>
+        <span style="color:@Model.Accent">Forms</span>
+    </div>
+</div>

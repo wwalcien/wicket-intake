@@ -32,6 +32,11 @@
   animation: aurora 16s ease-in-out infinite;
 }
 .desk > * { position: relative; z-index: 1; }
+/* Beats `.desk > *`, which otherwise pins the sheet in document flow and the window scrolls up to it. */
+.desk > dialog.sheet {
+  position: fixed;
+  z-index: auto;
+}
 @keyframes aurora {
   50% { transform: translate3d(12%, 18px, 0) scale(1.08); opacity: 0.75; }
 }
@@ -217,7 +222,7 @@
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 .board-card .card-title {
-  font-family: Georgia, Palatino, serif;
+  font-family: var(--font-serif);
   font-size: 1.2rem;
 }
 .card-top { display: flex; align-items: center; gap: 0.4rem; }
@@ -288,6 +293,10 @@
 }
 .ring-unit { font-size: 0.65rem; margin-left: 0.1rem; font-weight: 600; }
 dialog.sheet {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
   width: min(40rem, calc(100% - 2rem));
   max-height: min(80vh, 44rem);
   color: var(--ink);
@@ -333,7 +342,7 @@ dialog.sheet .flag {
 .file-tile.is-over { outline: 2px solid var(--accent); outline-offset: 2px; }
 .file-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
 .file-tile h3 {
-  font-family: Georgia, Palatino, serif;
+  font-family: var(--font-serif);
   font-size: 1.05rem;
   margin: 0;
   line-height: 1.3;
@@ -420,6 +429,13 @@ input.file-native {
   clip: rect(0, 0, 0, 0);
   border: 0;
   white-space: nowrap;
+}
+.read-option {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0.15rem 0 0.35rem;
+  font-weight: 650;
 }
 .file-drop-hint { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.88rem; }
 .file-progress {

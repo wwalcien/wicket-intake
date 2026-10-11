@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Intake.Application\Intake.Application.csproj" />
     <ProjectReference Include="..\Intake.Rules\Intake.Rules.csproj" />
   </ItemGroup>
 

@@ -47,6 +47,25 @@ public sealed class TenantContext
             UserId = id;
     }
 
+    public void Clear()
+    {
+        TenantId = null;
+        Slug = "";
+        Name = "";
+        PrimaryColor = "#1C1915";
+        AccentColor = "#8A5A44";
+        ContactEmail = "";
+        ContactPhone = "";
+        LogoPath = "";
+        DataRegion = "";
+        AiReviewEnabled = false;
+        SubscriptionStatus = "Active";
+        PolicyVersion = "";
+        Role = null;
+        UserId = null;
+        IsMember = false;
+    }
+
     private void Copy(TenantRecord tenant)
     {
         TenantId = tenant.Id;

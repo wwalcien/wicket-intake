@@ -1,0 +1,125 @@
+@page "/t/{slug}/desk"
+@model Intake.Web.Pages.T.DeskModel
+@{
+    Layout = "_Layout.Admin";
+    ViewData["Title"] = "Today";
+    ViewData["Guide"] = "Do the step in the dark panel. The list under it is every open file. The path under that is the whole practice.";
+    var first = Model.Files.FirstOrDefault();
+    string Count(int value, string one, string many) => value == 1 ? $"1 {one}" : $"{value} {many}";
+}
+<h1>Today</h1>
+<p class="lede">@Model.FirmName. One next step, then the open files.</p>
+
+@if (first is not null)
+{
+    <section class="card now" id="start">
+        <p class="eyebrow">Start here</p>
+        <h2>@StaffGuide.Headline(first.Phase, first.ApplicantName)</h2>
+        <p>@first.Program. @StaffGuide.Next(first.Phase, first.ApplicantName, first.Missing, first.OpenRequests)</p>
+        <p><a class="button" href="/t/@Model.Slug/cases/@first.Id">Open the file</a></p>
+    </section>
+}
+else if (Model.Crm)
+{
+    <section class="card now" id="start">
+        <p class="eyebrow">Start here</p>
+        <h2>Add the person first</h2>
+        <p>A client holds the interview and the form pack. There is no file on the desk yet.</p>
+        <p><a class="button" href="/t/@Model.Slug/clients/new">New client</a></p>
+    </section>
+}
+else if (Model.Intake)
+{
+    <section class="card now" id="start">
+        <p class="eyebrow">Start here</p>
+        <h2>Invite an applicant</h2>
+        <p>One link opens the interview. Shared questions are asked once.</p>
+        <p><a class="button" href="/t/@Model.Slug/invite">Create an invite</a></p>
+    </section>
+}
+
+@if (Model.Files.Count > 0)
+{
+    <h2>Open files</h2>
+    <div class="queue">
+        @foreach (var card in Model.Files)
+        {
+            <a href="/t/@Model.Slug/cases/@card.Id">
+                <span class="phase">@StaffGuide.Phase(card.Phase)</span>
+                <strong>@card.ApplicantName</strong>
+                <span class="queue-program">@card.Program</span>
+                <p>@StaffGuide.Next(card.Phase, card.ApplicantName, card.Missing, card.OpenRequests)</p>
+                <span class="go">Open the file</span>
+            </a>
+        }
+    </div>
+}
+
+<h2>How a file moves</h2>
+<ol class="path">
+    @if (Model.Crm)
+    {
+        <li>
+            <a href="/t/@Model.Slug/clients">Add the person</a>
+            <p>Create the client, then invite them from their page.</p>
+        </li>
+    }
+    else if (Model.Intake)
+    {
+        <li>
+            <a href="/t/@Model.Slug/invite">Invite the applicant</a>
+            <p>One link. Shared questions are asked once.</p>
+        </li>
+    }
+    @if (Model.Intake)
+    {
+        <li>
+            <a href="/t/@Model.Slug/work">Review the file</a>
+            <p>Open a file to see the gaps. Suggestions stay with you.</p>
+        </li>
+    }
+    @if (Model.Forms)
+    {
+        <li>
+            <a href="/t/@Model.Slug/forms">Fill the forms</a>
+            <p>The pack uses the answers already on the file.</p>
+        </li>
+    }
+</ol>
+
+<h2>Where to go</h2>
+<div class="cards">
+    @if (Model.Intake)
+    {
+        <section class="card">
+            <h2>Intake</h2>
+            <p>The interviews. @Count(Model.Files.Count, "file", "files") on the desk.</p>
+            <a class="button" href="/t/@Model.Slug/work">Open files</a>
+        </section>
+    }
+    @if (Model.Forms)
+    {
+        <section class="card">
+            <h2>Forms</h2>
+            <p>The form pack for a file you already have. Suggestions stay on the intake file.</p>
+            <a class="button" href="/t/@Model.Slug/forms">Open packs</a>
+        </section>
+    }
+    @if (Model.Crm)
+    {
+        <section class="card">
+            <h2>CRM</h2>
+            <p>The people. @Count(Model.ClientCount, "client", "clients") on the book.</p>
+            <a class="button" href="/t/@Model.Slug/clients">Open clients</a>
+        </section>
+    }
+    <section class="card">
+        <h2>Brand</h2>
+        <p>Logo, colors, and the representative shown on the forms.</p>
+        <a class="button secondary" href="/t/@Model.Slug/brand">Edit brand</a>
+    </section>
+</div>
+@if (!Model.Intake && !Model.Forms && !Model.Crm)
+{
+    <p class="card">No products are turned on for this firm yet.</p>
+}
